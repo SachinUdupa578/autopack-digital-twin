@@ -1,0 +1,542 @@
+{
+  "metadata": {
+    "format": "autopack",
+    "format_version": "1.0.0",
+    "project_name": "restart_safety_test_1795931175",
+    "exported_at": 1795931175.869337,
+    "exported_iso": "2026-11-29T05:46:15Z",
+    "platform_version": "10.1.0"
+  },
+  "conditions": {
+    "ambient_temp_mdeg": 25000,
+    "nominal_dispense_rate": 10,
+    "nominal_conveyor_speed": 50.0,
+    "active_agent": "rule_based",
+    "clock_multiplier": 1.0,
+    "provisional_hold_timeout_s": 120.0
+  },
+  "path_graph": {
+    "nodes": [
+      {
+        "node_id": "source",
+        "node_type": "NodeType.SOURCE",
+        "line": null
+      },
+      {
+        "node_id": "fill-L1-P1",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 1
+      },
+      {
+        "node_id": "stop-L1-P1",
+        "node_type": "NodeType.STOP",
+        "line": 1
+      },
+      {
+        "node_id": "fill-L1-P2",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 1
+      },
+      {
+        "node_id": "stop-L1-P2",
+        "node_type": "NodeType.STOP",
+        "line": 1
+      },
+      {
+        "node_id": "fill-L1-P3",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 1
+      },
+      {
+        "node_id": "stop-L1-P3",
+        "node_type": "NodeType.STOP",
+        "line": 1
+      },
+      {
+        "node_id": "fill-L1-P4",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 1
+      },
+      {
+        "node_id": "stop-L1-P4",
+        "node_type": "NodeType.STOP",
+        "line": 1
+      },
+      {
+        "node_id": "fill-L2-P1",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 2
+      },
+      {
+        "node_id": "stop-L2-P1",
+        "node_type": "NodeType.STOP",
+        "line": 2
+      },
+      {
+        "node_id": "fill-L2-P2",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 2
+      },
+      {
+        "node_id": "stop-L2-P2",
+        "node_type": "NodeType.STOP",
+        "line": 2
+      },
+      {
+        "node_id": "fill-L2-P3",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 2
+      },
+      {
+        "node_id": "stop-L2-P3",
+        "node_type": "NodeType.STOP",
+        "line": 2
+      },
+      {
+        "node_id": "fill-L2-P4",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 2
+      },
+      {
+        "node_id": "stop-L2-P4",
+        "node_type": "NodeType.STOP",
+        "line": 2
+      },
+      {
+        "node_id": "fill-L3-P1",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 3
+      },
+      {
+        "node_id": "stop-L3-P1",
+        "node_type": "NodeType.STOP",
+        "line": 3
+      },
+      {
+        "node_id": "fill-L3-P2",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 3
+      },
+      {
+        "node_id": "stop-L3-P2",
+        "node_type": "NodeType.STOP",
+        "line": 3
+      },
+      {
+        "node_id": "fill-L3-P3",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 3
+      },
+      {
+        "node_id": "stop-L3-P3",
+        "node_type": "NodeType.STOP",
+        "line": 3
+      },
+      {
+        "node_id": "fill-L3-P4",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 3
+      },
+      {
+        "node_id": "stop-L3-P4",
+        "node_type": "NodeType.STOP",
+        "line": 3
+      },
+      {
+        "node_id": "jct-return",
+        "node_type": "NodeType.JUNCTION",
+        "line": null
+      },
+      {
+        "node_id": "jct-L2",
+        "node_type": "NodeType.JUNCTION",
+        "line": null
+      },
+      {
+        "node_id": "jct-L3",
+        "node_type": "NodeType.JUNCTION",
+        "line": null
+      },
+      {
+        "node_id": "sink",
+        "node_type": "NodeType.SINK",
+        "line": null
+      }
+    ],
+    "edges": [
+      {
+        "edge_id": "e-feed-L1-P1",
+        "from_node": "stop-L1-P1",
+        "to_node": "fill-L1-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L1-P1",
+        "from_node": "fill-L1-P1",
+        "to_node": "stop-L1-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L1-P2",
+        "from_node": "stop-L1-P2",
+        "to_node": "fill-L1-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L1-P2",
+        "from_node": "fill-L1-P2",
+        "to_node": "stop-L1-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L1-P3",
+        "from_node": "stop-L1-P3",
+        "to_node": "fill-L1-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L1-P3",
+        "from_node": "fill-L1-P3",
+        "to_node": "stop-L1-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L1-P4",
+        "from_node": "stop-L1-P4",
+        "to_node": "fill-L1-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L1-P4",
+        "from_node": "fill-L1-P4",
+        "to_node": "stop-L1-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-src-L1-s1",
+        "from_node": "source",
+        "to_node": "stop-L1-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 60.0
+      },
+      {
+        "edge_id": "e-L1-s1-s2",
+        "from_node": "stop-L1-P1",
+        "to_node": "stop-L1-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-L1-s2-s3",
+        "from_node": "stop-L1-P2",
+        "to_node": "stop-L1-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-L1-s3-s4",
+        "from_node": "stop-L1-P3",
+        "to_node": "stop-L1-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-feed-L2-P1",
+        "from_node": "stop-L2-P1",
+        "to_node": "fill-L2-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L2-P1",
+        "from_node": "fill-L2-P1",
+        "to_node": "stop-L2-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L2-P2",
+        "from_node": "stop-L2-P2",
+        "to_node": "fill-L2-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L2-P2",
+        "from_node": "fill-L2-P2",
+        "to_node": "stop-L2-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L2-P3",
+        "from_node": "stop-L2-P3",
+        "to_node": "fill-L2-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L2-P3",
+        "from_node": "fill-L2-P3",
+        "to_node": "stop-L2-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L2-P4",
+        "from_node": "stop-L2-P4",
+        "to_node": "fill-L2-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L2-P4",
+        "from_node": "fill-L2-P4",
+        "to_node": "stop-L2-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L3-P1",
+        "from_node": "stop-L3-P1",
+        "to_node": "fill-L3-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L3-P1",
+        "from_node": "fill-L3-P1",
+        "to_node": "stop-L3-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L3-P2",
+        "from_node": "stop-L3-P2",
+        "to_node": "fill-L3-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L3-P2",
+        "from_node": "fill-L3-P2",
+        "to_node": "stop-L3-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L3-P3",
+        "from_node": "stop-L3-P3",
+        "to_node": "fill-L3-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L3-P3",
+        "from_node": "fill-L3-P3",
+        "to_node": "stop-L3-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L3-P4",
+        "from_node": "stop-L3-P4",
+        "to_node": "fill-L3-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L3-P4",
+        "from_node": "fill-L3-P4",
+        "to_node": "stop-L3-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-L1-ret",
+        "from_node": "stop-L1-P4",
+        "to_node": "jct-return",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 135.0
+      },
+      {
+        "edge_id": "e-ret-L2",
+        "from_node": "jct-return",
+        "to_node": "jct-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 57.0
+      },
+      {
+        "edge_id": "e-L2-enter",
+        "from_node": "jct-L2",
+        "to_node": "stop-L2-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 60.0
+      },
+      {
+        "edge_id": "e-L2-s4-s3",
+        "from_node": "stop-L2-P4",
+        "to_node": "stop-L2-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-L2-s3-s2",
+        "from_node": "stop-L2-P3",
+        "to_node": "stop-L2-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-L2-s2-s1",
+        "from_node": "stop-L2-P2",
+        "to_node": "stop-L2-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-ret-L3",
+        "from_node": "jct-L2",
+        "to_node": "jct-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 57.0
+      },
+      {
+        "edge_id": "e-L3-enter",
+        "from_node": "jct-L3",
+        "to_node": "stop-L3-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 60.0
+      },
+      {
+        "edge_id": "e-L3-s4-s3",
+        "from_node": "stop-L3-P4",
+        "to_node": "stop-L3-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-L3-s3-s2",
+        "from_node": "stop-L3-P3",
+        "to_node": "stop-L3-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-L3-s2-s1",
+        "from_node": "stop-L3-P2",
+        "to_node": "stop-L3-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-sink",
+        "from_node": "jct-L3",
+        "to_node": "sink",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 75.0
+      }
+    ]
+  },
+  "inventory": {
+    "hoppers": {
+      "hopper-L1-P1": 294,
+      "hopper-L1-P2": 294,
+      "hopper-L1-P3": 294,
+      "hopper-L1-P4": 294,
+      "hopper-L2-P1": 294,
+      "hopper-L2-P2": 294,
+      "hopper-L2-P3": 294,
+      "hopper-L2-P4": 294,
+      "hopper-L3-P1": 294,
+      "hopper-L3-P2": 294,
+      "hopper-L3-P3": 294,
+      "hopper-L3-P4": 294
+    },
+    "total_balls": 3528,
+    "conservation_verified": true
+  },
+  "orders": [],
+  "wallets": [
+    {
+      "balance_paise": 1300000,
+      "customer_id": "ERqa9Mcr0KN4z7iSog8gMAFK6rnF",
+      "updated_at": 1795931158.209124,
+      "version": 2,
+      "created_at": 1795931158.1785774,
+      "balance_inr": 13000.0
+    },
+    {
+      "balance_paise": 980000,
+      "customer_id": "azxXtQNWqlQ27MQZCFGCcE6c5HAK",
+      "updated_at": 1795931123.7547767,
+      "version": 2,
+      "created_at": 1795931123.71227,
+      "balance_inr": 9800.0
+    },
+    {
+      "balance_paise": 910000,
+      "customer_id": "e9R2g0sU1ie2XR7VmzDoxOBvMiTZ",
+      "updated_at": 1795931139.5500178,
+      "version": 2,
+      "created_at": 1795931139.5103362,
+      "balance_inr": 9100.0
+    },
+    {
+      "balance_paise": 1000000,
+      "customer_id": "oR4cBGJPnYpdxIwft8GP04ITHHAn",
+      "updated_at": 1795931156.102543,
+      "version": 3,
+      "created_at": 1795931155.9874618,
+      "balance_inr": 10000.0
+    }
+  ]
+}

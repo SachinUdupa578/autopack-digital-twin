@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "inventory_baseline": {
+    "initial_balls_per_hopper": 294,
+    "hopper_capacity": 294,
+    "lines_count": 3,
+    "hoppers_per_line": 4,
+    "total_hoppers": 12,
+    "status": "CONFIGURED_PROVISIONAL",
+    "provenance_note": "Current workspace seed/mapping uses 294 balls/hopper (3,528 total across 12 hoppers; 1,176 corresponds to 4 hoppers / 1 line). Unresolved pending physical BOM confirmation."
+  },
+  "ball_geometry": {
+    "diameter_mm": 3.0,
+    "pitch_mm": 3.05,
+    "status": "UNCONFIRMED_PROVISIONAL",
+    "provenance_note": "Provisional 3.0 mm nominal diameter used for visualization and box packing calculations; SolidWorks chute opening (16x18 mm) accommodates multiple sizes and exact marble BOM is unconfirmed."
+  },
+  "box_fleet": {
+    "fleet_size": 6,
+    "box_capacity": 80,
+    "box_dimensions_mm": [17.2, 8.0, 14.15],
+    "max_per_sku": 20
+  },
+  "cad_route_calibration": {
+    "coordinate_convention": "SolidWorks Canonical (X: production belt travel, Y: vertical up, Z: cross-line)",
+    "unit": "millimeter",
+    "source_inventory": "cad/assembly-mesh-inventory.csv",
+    "main_conveyor_x_mm": 121.0,
+    "main_conveyor_y_top_mm": -33.0,
+    "box_center_y_mm": -29.0,
+    "storage_z_mm": 28.0,
+    "terminal_sink_z_mm": -122.0,
+    "filling_x_mm": 89.6,
+    "production_discharge_x_mm": 80.956,
+    "line_z_mm": {
+      "1": 10.0,
+      "2": -47.0,
+      "3": -104.0
+    },
+    "hopper_x_mm": {
+      "1": -60.0,
+      "2": -20.0,
+      "3": 20.0,
+      "4": 60.0
+    }
+  }
+}

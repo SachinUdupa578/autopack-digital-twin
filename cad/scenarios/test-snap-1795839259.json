@@ -1,0 +1,98 @@
+{
+  "version": "1.0",
+  "sim_tick_us": 0,
+  "boxes": {
+    "box-1": {
+      "box_id": "box-1",
+      "capacity": 40,
+      "current_node": "source",
+      "state": "IDLE",
+      "balls": [],
+      "assigned_line": null
+    },
+    "box-2": {
+      "box_id": "box-2",
+      "capacity": 40,
+      "current_node": "source",
+      "state": "IDLE",
+      "balls": [],
+      "assigned_line": null
+    },
+    "box-3": {
+      "box_id": "box-3",
+      "capacity": 40,
+      "current_node": "source",
+      "state": "IDLE",
+      "balls": [],
+      "assigned_line": null
+    },
+    "box-4": {
+      "box_id": "box-4",
+      "capacity": 40,
+      "current_node": "source",
+      "state": "IDLE",
+      "balls": [],
+      "assigned_line": null
+    },
+    "box-5": {
+      "box_id": "box-5",
+      "capacity": 40,
+      "current_node": "source",
+      "state": "IDLE",
+      "balls": [],
+      "assigned_line": null
+    },
+    "box-6": {
+      "box_id": "box-6",
+      "capacity": 40,
+      "current_node": "source",
+      "state": "IDLE",
+      "balls": [],
+      "assigned_line": null
+    }
+  },
+  "thermal_states": {
+    "1": {
+      "motor_id": "motor-line-1",
+      "t_motor_mdeg": 25000,
+      "t_ambient_mdeg": 25000,
+      "duty_ppm": 0,
+      "tripped": false,
+      "derated": false
+    },
+    "2": {
+      "motor_id": "motor-line-2",
+      "t_motor_mdeg": 25000,
+      "t_ambient_mdeg": 25000,
+      "duty_ppm": 0,
+      "tripped": false,
+      "derated": false
+    },
+    "3": {
+      "motor_id": "motor-line-3",
+      "t_motor_mdeg": 25000,
+      "t_ambient_mdeg": 25000,
+      "duty_ppm": 0,
+      "tripped": false,
+      "derated": false
+    }
+  },
+  "hoppers": {
+    "hopper-L1-P1": 294,
+    "hopper-L1-P2": 294,
+    "hopper-L1-P3": 294,
+    "hopper-L1-P4": 294,
+    "hopper-L2-P1": 294,
+    "hopper-L2-P2": 294,
+    "hopper-L2-P3": 294,
+    "hopper-L2-P4": 294,
+    "hopper-L3-P1": 294,
+    "hopper-L3-P2": 294,
+    "hopper-L3-P3": 294,
+    "hopper-L3-P4": 294
+  },
+  "active_agent": "rule_based",
+  "pending_batches_count": 0,
+  "orders_count": 0,
+  "created_at": 1795839259.9821887
+}

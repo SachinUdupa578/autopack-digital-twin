@@ -1,0 +1,205 @@
+{
+  "metadata": {
+    "format": "autopack",
+    "format_version": "1.0.0",
+    "project_name": "restart_safety_test_1796473183",
+    "exported_at": 1796473183.3735619,
+    "exported_iso": "2026-12-05T12:19:43Z",
+    "platform_version": "10.1.0"
+  },
+  "conditions": {
+    "ambient_temp_mdeg": 25000,
+    "nominal_dispense_rate": 10,
+    "nominal_conveyor_speed": 50.0,
+    "active_agent": "rule_based",
+    "clock_multiplier": 1.0,
+    "provisional_hold_timeout_s": 120.0
+  },
+  "path_graph": {
+    "nodes": [
+      {
+        "node_id": "node-storage",
+        "node_type": "NodeType.STORAGE",
+        "line": null
+      },
+      {
+        "node_id": "jct-branch-L1",
+        "node_type": "NodeType.JUNCTION",
+        "line": 1
+      },
+      {
+        "node_id": "jct-branch-L2",
+        "node_type": "NodeType.JUNCTION",
+        "line": 2
+      },
+      {
+        "node_id": "jct-branch-L3",
+        "node_type": "NodeType.JUNCTION",
+        "line": 3
+      },
+      {
+        "node_id": "terminal-sink",
+        "node_type": "NodeType.SINK",
+        "line": null
+      },
+      {
+        "node_id": "fill-L1",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 1
+      },
+      {
+        "node_id": "fill-L2",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 2
+      },
+      {
+        "node_id": "fill-L3",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 3
+      }
+    ],
+    "edges": [
+      {
+        "edge_id": "e-storage-L1",
+        "from_node": "node-storage",
+        "to_node": "jct-branch-L1",
+        "speed_mm_s": 75.0,
+        "capacity": 2,
+        "length_mm": 55.0
+      },
+      {
+        "edge_id": "e-main-L1-L2",
+        "from_node": "jct-branch-L1",
+        "to_node": "jct-branch-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 57.0
+      },
+      {
+        "edge_id": "e-main-L2-L3",
+        "from_node": "jct-branch-L2",
+        "to_node": "jct-branch-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 57.0
+      },
+      {
+        "edge_id": "e-main-L3-sink",
+        "from_node": "jct-branch-L3",
+        "to_node": "terminal-sink",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 18.0
+      },
+      {
+        "edge_id": "e-br1-enter",
+        "from_node": "jct-branch-L1",
+        "to_node": "fill-L1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br1-return",
+        "from_node": "fill-L1",
+        "to_node": "jct-branch-L1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br2-enter",
+        "from_node": "jct-branch-L2",
+        "to_node": "fill-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br3-enter",
+        "from_node": "jct-branch-L3",
+        "to_node": "fill-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br3-return",
+        "from_node": "fill-L3",
+        "to_node": "jct-branch-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br2-return",
+        "from_node": "fill-L2",
+        "to_node": "jct-branch-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      }
+    ]
+  },
+  "inventory": {
+    "hoppers": {
+      "hopper-L1-P1": 294,
+      "hopper-L1-P2": 294,
+      "hopper-L1-P3": 294,
+      "hopper-L1-P4": 294,
+      "hopper-L2-P1": 294,
+      "hopper-L2-P2": 294,
+      "hopper-L2-P3": 294,
+      "hopper-L2-P4": 294,
+      "hopper-L3-P1": 294,
+      "hopper-L3-P2": 294,
+      "hopper-L3-P3": 294,
+      "hopper-L3-P4": 294
+    },
+    "total_balls": 3528,
+    "conservation_verified": true
+  },
+  "orders": [],
+  "wallets": [
+    {
+      "customer_id": "2mUAttXU9gx7IfupGyOpSckl1pXV",
+      "balance_paise": 340000,
+      "balance_inr": 3400.0,
+      "created_at": 1796473100.844736,
+      "updated_at": 1796473100.9255092,
+      "version": 2
+    },
+    {
+      "customer_id": "EI3i6WYPf4sN47PrKHaDKADRS9KK",
+      "balance_paise": 980000,
+      "balance_inr": 9800.0,
+      "created_at": 1796473150.723119,
+      "updated_at": 1796473150.7711897,
+      "version": 2
+    },
+    {
+      "customer_id": "K3YsWaAlBvnrizWPWyuFcDsCVTqX",
+      "balance_paise": 1000000,
+      "balance_inr": 10000.0,
+      "created_at": 1796473119.751766,
+      "updated_at": 1796473119.8970644,
+      "version": 3
+    },
+    {
+      "customer_id": "iAC0l9zcfPGJzQGc3ccCBz2DrNyM",
+      "balance_paise": 1300000,
+      "balance_inr": 13000.0,
+      "created_at": 1796473121.9795995,
+      "updated_at": 1796473122.012263,
+      "version": 2
+    },
+    {
+      "customer_id": "u9xKpD0nMc25FhC1XNsyryYtmhej",
+      "balance_paise": 910000,
+      "balance_inr": 9100.0,
+      "created_at": 1796473103.361747,
+      "updated_at": 1796473103.3931928,
+      "version": 2
+    }
+  ]
+}

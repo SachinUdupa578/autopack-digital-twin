@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0.0",
+  "model_version": "health-model-v1.0.0",
+  "provenance": "SIMULATED_MODELLED",
+  "provenance_note": "No physical sensors or OEM motor datasheets exist in this prototype. All physical, thermal, vibration, current, and degradation coefficients are explicitly configured, versioned simulation parameters labeled SIMULATED.",
+  "global": {
+    "ambient_temp_c": 25.0,
+    "nominal_dispense_rate_balls_per_s": 10.0,
+    "nominal_conveyor_speed_mm_per_s": 50.0,
+    "sensor_timeout_s": 5.0,
+    "history_persist_interval_s": 1.0,
+    "websocket_target_hz": 10.0,
+    "hysteresis_fraction": 0.08
+  },
+  "asset_classes": {
+    "hopper_chute_dispenser": {
+      "label": "Hopper + Chute + Dispenser Feed Unit",
+      "motorized_subcomponent": "dispenser_drive_motor",
+      "applicable_signals": [
+        "vibration_mms",
+        "temperature_c",
+        "current_amps",
+        "hopper_level",
+        "hopper_fill_pct",
+        "dispenser_state",
+        "dispenser_rate",
+        "optical_ball_count",
+        "jam_detected"
+      ],
+      "no_load_current_a": 0.45,
+      "rated_current_a": 2.4,
+      "stall_current_a": 4.8,
+      "nominal_speed_or_rate": 10.0,
+      "thermal_tau_s": 300.0,
+      "rated_delta_t_c": 42.0,
+      "base_vibration_mms": 0.35,
+      "load_vibration_gain": 1.15,
+      "wear_vibration_gain": 2.6,
+      "wear_rate_base_per_hr": 0.45,
+      "wear_rate_load_coeff": 0.75,
+      "wear_rate_temp_coeff": 0.08,
+      "wear_rate_vib_coeff": 0.35,
+      "wear_rate_curr_coeff": 0.55,
+      "wear_per_cycle": 0.002,
+      "noise_sigma": {
+        "temperature_c": 0.18,
+        "vibration_mms": 0.06,
+        "current_amps": 0.04,
+        "hopper_level": 0.25,
+        "dispenser_rate": 0.15
+      },
+      "thresholds": {
+        "temperature_c": { "warning": 65.0, "error": 80.0, "critical": 95.0, "reset": 70.0 },
+        "vibration_mms": { "warning": 2.8, "error": 4.5, "critical": 7.1, "reset": 2.4 },
+        "current_amps": { "warning": 2.8, "error": 3.4, "critical": 4.2, "reset": 2.5 },
+        "hopper_fill_pct": { "warning": 20.0, "critical": 10.0, "reset": 22.0 }
+      }
+    },
+    "production_conveyor": {
+      "label": "Shared Line Production Conveyor",
+      "motorized_subcomponent": "belt_drive_motor",
+      "applicable_signals": [
+        "vibration_mms",
+        "temperature_c",
+        "current_amps",
+        "conveyor_speed",
+        "conveyor_position",
+        "optical_ball_count",
+        "jam_detected"
+      ],
+      "no_load_current_a": 0.9,
+      "rated_current_a": 3.8,
+      "stall_current_a": 7.5,
+      "nominal_speed_or_rate": 50.0,
+      "thermal_tau_s": 360.0,
+      "rated_delta_t_c": 38.0,
+      "base_vibration_mms": 0.55,
+      "load_vibration_gain": 1.3,
+      "wear_vibration_gain": 3.0,
+      "wear_rate_base_per_hr": 0.35,
+      "wear_rate_load_coeff": 0.65,
+      "wear_rate_temp_coeff": 0.07,
+      "wear_rate_vib_coeff": 0.30,
+      "wear_rate_curr_coeff": 0.45,
+      "wear_per_cycle": 0.001,
+      "noise_sigma": {
+        "temperature_c": 0.20,
+        "vibration_mms": 0.08,
+        "current_amps": 0.05,
+        "conveyor_speed": 0.35
+      },
+      "thresholds": {
+        "temperature_c": { "warning": 65.0, "error": 80.0, "critical": 95.0, "reset": 70.0 },
+        "vibration_mms": { "warning": 3.2, "error": 5.0, "critical": 7.5, "reset": 2.8 },
+        "current_amps": { "warning": 4.4, "error": 5.3, "critical": 6.4, "reset": 3.9 }
+      }
+    },
+    "main_conveyor": {
+      "label": "Main Box Conveyor",
+      "motorized_subcomponent": "main_box_drive_motor",
+      "applicable_signals": [
+        "vibration_mms",
+        "temperature_c",
+        "current_amps",
+        "conveyor_speed",
+        "conveyor_position",
+        "box_presence",
+        "jam_detected"
+      ],
+      "no_load_current_a": 1.2,
+      "rated_current_a": 5.0,
+      "stall_current_a": 9.5,
+      "nominal_speed_or_rate": 50.0,
+      "thermal_tau_s": 420.0,
+      "rated_delta_t_c": 36.0,
+      "base_vibration_mms": 0.65,
+      "load_vibration_gain": 1.4,
+      "wear_vibration_gain": 3.2,
+      "wear_rate_base_per_hr": 0.30,
+      "wear_rate_load_coeff": 0.60,
+      "wear_rate_temp_coeff": 0.07,
+      "wear_rate_vib_coeff": 0.30,
+      "wear_rate_curr_coeff": 0.40,
+      "wear_per_cycle": 0.001,
+      "noise_sigma": {
+        "temperature_c": 0.20,
+        "vibration_mms": 0.08,
+        "current_amps": 0.06,
+        "conveyor_speed": 0.35
+      },
+      "thresholds": {
+        "temperature_c": { "warning": 65.0, "error": 80.0, "critical": 95.0, "reset": 70.0 },
+        "vibration_mms": { "warning": 3.5, "error": 5.5, "critical": 8.0, "reset": 3.0 },
+        "current_amps": { "warning": 5.8, "error": 7.0, "critical": 8.2, "reset": 5.1 }
+      }
+    },
+    "transfer_branch": {
+      "label": "Bidirectional Box Transfer Branch",
+      "motorized_subcomponent": "branch_actuator_drive",
+      "applicable_signals": [
+        "vibration_mms",
+        "temperature_c",
+        "current_amps",
+        "conveyor_speed",
+        "branch_occupancy",
+        "box_presence",
+        "box_position_mm",
+        "jam_detected"
+      ],
+      "no_load_current_a": 0.65,
+      "rated_current_a": 2.9,
+      "stall_current_a": 5.8,
+      "nominal_speed_or_rate": 50.0,
+      "thermal_tau_s": 320.0,
+      "rated_delta_t_c": 38.0,
+      "base_vibration_mms": 0.45,
+      "load_vibration_gain": 1.25,
+      "wear_vibration_gain": 2.8,
+      "wear_rate_base_per_hr": 0.40,
+      "wear_rate_load_coeff": 0.70,
+      "wear_rate_temp_coeff": 0.08,
+      "wear_rate_vib_coeff": 0.32,
+      "wear_rate_curr_coeff": 0.48,
+      "wear_per_cycle": 0.0025,
+      "noise_sigma": {
+        "temperature_c": 0.18,
+        "vibration_mms": 0.07,
+        "current_amps": 0.04,
+        "conveyor_speed": 0.35,
+        "box_position_mm": 0.20
+      },
+      "thresholds": {
+        "temperature_c": { "warning": 65.0, "error": 80.0, "critical": 95.0, "reset": 70.0 },
+        "vibration_mms": { "warning": 3.0, "error": 4.8, "critical": 7.2, "reset": 2.6 },
+        "current_amps": { "warning": 3.4, "error": 4.1, "critical": 5.0, "reset": 3.0 }
+      }
+    }
+  }
+}

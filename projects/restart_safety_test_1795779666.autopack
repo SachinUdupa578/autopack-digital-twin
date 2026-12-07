@@ -1,0 +1,675 @@
+{
+  "metadata": {
+    "format": "autopack",
+    "format_version": "1.0.0",
+    "project_name": "restart_safety_test_1795779666",
+    "exported_at": 1795779666.7130747,
+    "exported_iso": "2026-11-27T11:41:06Z",
+    "platform_version": "10.1.0"
+  },
+  "conditions": {
+    "ambient_temp_mdeg": 25000,
+    "nominal_dispense_rate": 10,
+    "nominal_conveyor_speed": 50.0,
+    "active_agent": "rule_based",
+    "clock_multiplier": 1.0,
+    "provisional_hold_timeout_s": 120.0
+  },
+  "path_graph": {
+    "nodes": [
+      {
+        "node_id": "source",
+        "node_type": "NodeType.SOURCE",
+        "line": null
+      },
+      {
+        "node_id": "fill-L1-P1",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 1
+      },
+      {
+        "node_id": "stop-L1-P1",
+        "node_type": "NodeType.STOP",
+        "line": 1
+      },
+      {
+        "node_id": "fill-L1-P2",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 1
+      },
+      {
+        "node_id": "stop-L1-P2",
+        "node_type": "NodeType.STOP",
+        "line": 1
+      },
+      {
+        "node_id": "fill-L1-P3",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 1
+      },
+      {
+        "node_id": "stop-L1-P3",
+        "node_type": "NodeType.STOP",
+        "line": 1
+      },
+      {
+        "node_id": "fill-L1-P4",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 1
+      },
+      {
+        "node_id": "stop-L1-P4",
+        "node_type": "NodeType.STOP",
+        "line": 1
+      },
+      {
+        "node_id": "fill-L2-P1",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 2
+      },
+      {
+        "node_id": "stop-L2-P1",
+        "node_type": "NodeType.STOP",
+        "line": 2
+      },
+      {
+        "node_id": "fill-L2-P2",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 2
+      },
+      {
+        "node_id": "stop-L2-P2",
+        "node_type": "NodeType.STOP",
+        "line": 2
+      },
+      {
+        "node_id": "fill-L2-P3",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 2
+      },
+      {
+        "node_id": "stop-L2-P3",
+        "node_type": "NodeType.STOP",
+        "line": 2
+      },
+      {
+        "node_id": "fill-L2-P4",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 2
+      },
+      {
+        "node_id": "stop-L2-P4",
+        "node_type": "NodeType.STOP",
+        "line": 2
+      },
+      {
+        "node_id": "fill-L3-P1",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 3
+      },
+      {
+        "node_id": "stop-L3-P1",
+        "node_type": "NodeType.STOP",
+        "line": 3
+      },
+      {
+        "node_id": "fill-L3-P2",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 3
+      },
+      {
+        "node_id": "stop-L3-P2",
+        "node_type": "NodeType.STOP",
+        "line": 3
+      },
+      {
+        "node_id": "fill-L3-P3",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 3
+      },
+      {
+        "node_id": "stop-L3-P3",
+        "node_type": "NodeType.STOP",
+        "line": 3
+      },
+      {
+        "node_id": "fill-L3-P4",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 3
+      },
+      {
+        "node_id": "stop-L3-P4",
+        "node_type": "NodeType.STOP",
+        "line": 3
+      },
+      {
+        "node_id": "jct-return",
+        "node_type": "NodeType.JUNCTION",
+        "line": null
+      },
+      {
+        "node_id": "jct-L2",
+        "node_type": "NodeType.JUNCTION",
+        "line": null
+      },
+      {
+        "node_id": "jct-L3",
+        "node_type": "NodeType.JUNCTION",
+        "line": null
+      },
+      {
+        "node_id": "sink",
+        "node_type": "NodeType.SINK",
+        "line": null
+      }
+    ],
+    "edges": [
+      {
+        "edge_id": "e-feed-L1-P1",
+        "from_node": "stop-L1-P1",
+        "to_node": "fill-L1-P1",
+        "speed_mm_s": 75.0,
+        "capacity": 2,
+        "length_mm": 55.0
+      },
+      {
+        "edge_id": "e-ret-L1-P1",
+        "from_node": "fill-L1-P1",
+        "to_node": "stop-L1-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L1-P2",
+        "from_node": "stop-L1-P2",
+        "to_node": "fill-L1-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L1-P2",
+        "from_node": "fill-L1-P2",
+        "to_node": "stop-L1-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L1-P3",
+        "from_node": "stop-L1-P3",
+        "to_node": "fill-L1-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L1-P3",
+        "from_node": "fill-L1-P3",
+        "to_node": "stop-L1-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L1-P4",
+        "from_node": "stop-L1-P4",
+        "to_node": "fill-L1-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L1-P4",
+        "from_node": "fill-L1-P4",
+        "to_node": "stop-L1-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-src-L1-s1",
+        "from_node": "source",
+        "to_node": "stop-L1-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 60.0
+      },
+      {
+        "edge_id": "e-L1-s1-s2",
+        "from_node": "stop-L1-P1",
+        "to_node": "stop-L1-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-L1-s2-s3",
+        "from_node": "stop-L1-P2",
+        "to_node": "stop-L1-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-L1-s3-s4",
+        "from_node": "stop-L1-P3",
+        "to_node": "stop-L1-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-feed-L2-P1",
+        "from_node": "stop-L2-P1",
+        "to_node": "fill-L2-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L2-P1",
+        "from_node": "fill-L2-P1",
+        "to_node": "stop-L2-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L2-P2",
+        "from_node": "stop-L2-P2",
+        "to_node": "fill-L2-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L2-P2",
+        "from_node": "fill-L2-P2",
+        "to_node": "stop-L2-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L2-P3",
+        "from_node": "stop-L2-P3",
+        "to_node": "fill-L2-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L2-P3",
+        "from_node": "fill-L2-P3",
+        "to_node": "stop-L2-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L2-P4",
+        "from_node": "stop-L2-P4",
+        "to_node": "fill-L2-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L2-P4",
+        "from_node": "fill-L2-P4",
+        "to_node": "stop-L2-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L3-P1",
+        "from_node": "stop-L3-P1",
+        "to_node": "fill-L3-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L3-P1",
+        "from_node": "fill-L3-P1",
+        "to_node": "stop-L3-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L3-P2",
+        "from_node": "stop-L3-P2",
+        "to_node": "fill-L3-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L3-P2",
+        "from_node": "fill-L3-P2",
+        "to_node": "stop-L3-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L3-P3",
+        "from_node": "stop-L3-P3",
+        "to_node": "fill-L3-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L3-P3",
+        "from_node": "fill-L3-P3",
+        "to_node": "stop-L3-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-feed-L3-P4",
+        "from_node": "stop-L3-P4",
+        "to_node": "fill-L3-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-ret-L3-P4",
+        "from_node": "fill-L3-P4",
+        "to_node": "stop-L3-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 20.0
+      },
+      {
+        "edge_id": "e-L1-ret",
+        "from_node": "stop-L1-P4",
+        "to_node": "jct-return",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 135.0
+      },
+      {
+        "edge_id": "e-ret-L2",
+        "from_node": "jct-return",
+        "to_node": "jct-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 57.0
+      },
+      {
+        "edge_id": "e-L2-enter",
+        "from_node": "jct-L2",
+        "to_node": "stop-L2-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 60.0
+      },
+      {
+        "edge_id": "e-L2-s4-s3",
+        "from_node": "stop-L2-P4",
+        "to_node": "stop-L2-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-L2-s3-s2",
+        "from_node": "stop-L2-P3",
+        "to_node": "stop-L2-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-L2-s2-s1",
+        "from_node": "stop-L2-P2",
+        "to_node": "stop-L2-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-ret-L3",
+        "from_node": "jct-L2",
+        "to_node": "jct-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 57.0
+      },
+      {
+        "edge_id": "e-L3-enter",
+        "from_node": "jct-L3",
+        "to_node": "stop-L3-P4",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 60.0
+      },
+      {
+        "edge_id": "e-L3-s4-s3",
+        "from_node": "stop-L3-P4",
+        "to_node": "stop-L3-P3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-L3-s3-s2",
+        "from_node": "stop-L3-P3",
+        "to_node": "stop-L3-P2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-L3-s2-s1",
+        "from_node": "stop-L3-P2",
+        "to_node": "stop-L3-P1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 40.0
+      },
+      {
+        "edge_id": "e-sink",
+        "from_node": "jct-L3",
+        "to_node": "sink",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 75.0
+      }
+    ]
+  },
+  "inventory": {
+    "hoppers": {
+      "hopper-L1-P1": 294,
+      "hopper-L1-P2": 294,
+      "hopper-L1-P3": 294,
+      "hopper-L1-P4": 294,
+      "hopper-L2-P1": 294,
+      "hopper-L2-P2": 294,
+      "hopper-L2-P3": 294,
+      "hopper-L2-P4": 294,
+      "hopper-L3-P1": 294,
+      "hopper-L3-P2": 294,
+      "hopper-L3-P3": 294,
+      "hopper-L3-P4": 294
+    },
+    "total_balls": 3528,
+    "conservation_verified": true
+  },
+  "orders": [
+    {
+      "order_id": "ord-10e7486a43d3",
+      "order_type": "standard",
+      "remaining_wallet_paise": 1000000,
+      "total_paise": 20000,
+      "idempotency_key": "cancel-tx-2c52eb30b50e4580b79f591c94172a8f",
+      "customer_id": "cust-cancel-2c52eb30b50e4580b79f591c94172a8f",
+      "cancelled_at": 1795779661.79361,
+      "refund_transaction_id": "refund-txn-ord-10e7486a43d3",
+      "total_inr": 200.0,
+      "unloaded_cycle_time_us": 15200000,
+      "created_at": 1795779661.741264,
+      "cancellation_reason": "Admin cancellation",
+      "items": {
+        "P1": 2
+      },
+      "firebase_uid": "anon-user-001",
+      "state": "CANCELLED",
+      "deadline_us": 22800000
+    },
+    {
+      "unloaded_cycle_time_us": 17000000,
+      "remaining_wallet_paise": 340000,
+      "order_id": "ord-4b6cd2b6454b",
+      "firebase_uid": "anon-user-001",
+      "order_type": "rush",
+      "created_at": 1795779454.5057828,
+      "customer_id": "demo-cust-acceptance-1795779454443301000",
+      "total_paise": 660000,
+      "idempotency_key": "tx-demo-1795779454487461000",
+      "items": {
+        "P3": 5,
+        "P2": 5,
+        "P4": 5,
+        "P1": 5
+      },
+      "deadline_us": 19550000,
+      "state": "ACCEPTED",
+      "total_inr": 6600.0
+    },
+    {
+      "unloaded_cycle_time_us": 15700000,
+      "remaining_wallet_paise": 910000,
+      "order_id": "ord-854fdfda1d66",
+      "firebase_uid": "anon-user-001",
+      "order_type": "standard",
+      "created_at": 1795779661.6638649,
+      "customer_id": "test-customer-d15b586a28714b278d24db9aeda4469a",
+      "total_paise": 90000,
+      "idempotency_key": "unique-tx-d15b586a28714b278d24db9aeda4469a",
+      "items": {
+        "P2": 2,
+        "P1": 5
+      },
+      "deadline_us": 23550000,
+      "state": "ACCEPTED",
+      "total_inr": 900.0
+    },
+    {
+      "unloaded_cycle_time_us": 15700000,
+      "remaining_wallet_paise": 910000,
+      "order_id": "ord-8e33c490bd21",
+      "firebase_uid": "anon-user-001",
+      "order_type": "standard",
+      "created_at": 1795779400.7466996,
+      "customer_id": "test-customer-bec3fcdd6b7b4ebabb383aacf2493dcf",
+      "total_paise": 90000,
+      "idempotency_key": "unique-tx-bec3fcdd6b7b4ebabb383aacf2493dcf",
+      "items": {
+        "P2": 2,
+        "P1": 5
+      },
+      "deadline_us": 23550000,
+      "state": "ACCEPTED",
+      "total_inr": 900.0
+    },
+    {
+      "order_id": "ord-9e690454b297",
+      "order_type": "standard",
+      "remaining_wallet_paise": 1000000,
+      "total_paise": 20000,
+      "idempotency_key": "cancel-tx-cff833e7d5d64c1196ed515d4a5bd8d3",
+      "customer_id": "cust-cancel-cff833e7d5d64c1196ed515d4a5bd8d3",
+      "cancelled_at": 1795779400.9318476,
+      "refund_transaction_id": "refund-txn-ord-9e690454b297",
+      "total_inr": 200.0,
+      "unloaded_cycle_time_us": 15200000,
+      "created_at": 1795779400.8826299,
+      "cancellation_reason": "Admin cancellation",
+      "items": {
+        "P1": 2
+      },
+      "firebase_uid": "anon-user-001",
+      "state": "CANCELLED",
+      "deadline_us": 22800000
+    },
+    {
+      "unloaded_cycle_time_us": 17000000,
+      "remaining_wallet_paise": 340000,
+      "order_id": "ord-c351458e571d",
+      "firebase_uid": "anon-user-001",
+      "order_type": "rush",
+      "created_at": 1795779661.1316981,
+      "customer_id": "demo-cust-acceptance-1795779661030508300",
+      "total_paise": 660000,
+      "idempotency_key": "tx-demo-1795779661097795700",
+      "items": {
+        "P3": 5,
+        "P2": 5,
+        "P4": 5,
+        "P1": 5
+      },
+      "deadline_us": 19550000,
+      "state": "ACCEPTED",
+      "total_inr": 6600.0
+    }
+  ],
+  "wallets": [
+    {
+      "balance_paise": 1000000,
+      "customer_id": "cust-cancel-2c52eb30b50e4580b79f591c94172a8f",
+      "updated_at": 1795779661.7884562,
+      "version": 3,
+      "created_at": 1795779661.7350461,
+      "balance_inr": 10000.0
+    },
+    {
+      "balance_paise": 1000000,
+      "customer_id": "cust-cancel-cff833e7d5d64c1196ed515d4a5bd8d3",
+      "updated_at": 1795779400.926311,
+      "version": 3,
+      "created_at": 1795779400.8775928,
+      "balance_inr": 10000.0
+    },
+    {
+      "balance_paise": 340000,
+      "customer_id": "demo-cust-acceptance-1795779454443301000",
+      "updated_at": 1795779454.5012012,
+      "version": 2,
+      "created_at": 1795779454.4652507,
+      "balance_inr": 3400.0
+    },
+    {
+      "balance_paise": 340000,
+      "customer_id": "demo-cust-acceptance-1795779661030508300",
+      "updated_at": 1795779661.1224506,
+      "version": 2,
+      "created_at": 1795779661.0634015,
+      "balance_inr": 3400.0
+    },
+    {
+      "balance_paise": 910000,
+      "customer_id": "test-customer-bec3fcdd6b7b4ebabb383aacf2493dcf",
+      "updated_at": 1795779400.7401412,
+      "version": 2,
+      "created_at": 1795779400.716636,
+      "balance_inr": 9100.0
+    },
+    {
+      "balance_paise": 910000,
+      "customer_id": "test-customer-d15b586a28714b278d24db9aeda4469a",
+      "updated_at": 1795779661.657931,
+      "version": 2,
+      "created_at": 1795779661.6398702,
+      "balance_inr": 9100.0
+    }
+  ]
+}

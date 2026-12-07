@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "weights_version": "scoring-v1.0.0",
+  "provenance": "SIMULATED_MODELLED",
+  "order_completion": {
+    "default_batch_service_target_s": 45.0,
+    "rush_target_multiplier": 0.65,
+    "incomplete_penalty_exponent": 1.0
+  },
+  "health_preservation": {
+    "mean_weight": 0.5,
+    "worst_asset_weight": 0.5,
+    "allowed_degradation_budget": {
+      "hopper_chute_dispenser": 0.08,
+      "production_conveyor": 0.06,
+      "main_conveyor": 0.06,
+      "transfer_branch": 0.07
+    }
+  },
+  "final_score": {
+    "order_completion_weight": 0.5,
+    "health_preservation_weight": 0.5,
+    "tie_break_rule": "faster_predicted_makespan_s"
+  }
+}

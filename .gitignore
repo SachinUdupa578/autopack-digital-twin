@@ -1,0 +1,52 @@
+﻿# Environment files and local secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+
+# Firebase Admin credentials
+**/serviceAccountKey.json
+**/*service-account*.json
+**/*firebase-adminsdk*.json
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dependencies
+node_modules/
+.venv/
+venv/
+
+# Python caches and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage/
+
+# Build outputs
+dist/
+build/
+
+# Firebase local cache
+.firebase/
+
+# Logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db
+
+# SQLite databases and WAL
+*.db
+*.db-wal
+*.db-shm
+.autopack_pids.json

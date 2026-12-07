@@ -1,0 +1,8999 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-11-27T03:45:00.386Z",
+  "cad_source": "./cad/factory-assembly.step",
+  "total_mesh_occurrences": 168,
+  "assembly_bounds_mm": {
+    "min": [
+      -81,
+      -46,
+      -128
+    ],
+    "max": [
+      156.364,
+      80,
+      34
+    ]
+  },
+  "coordinate_convention": "SolidWorks Canonical (Length: mm)",
+  "primary_hoppers": [
+    {
+      "hopper_id": "hopper-L1-P1",
+      "line": 1,
+      "position": 1,
+      "product": "P1",
+      "component_id": "storage-13",
+      "center_mm": [
+        -60,
+        60,
+        10
+      ],
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "capacity": 294,
+      "initial_balls": 294,
+      "status": "READY"
+    },
+    {
+      "hopper_id": "hopper-L1-P2",
+      "line": 1,
+      "position": 2,
+      "product": "P2",
+      "component_id": "storage-26",
+      "center_mm": [
+        -20,
+        60,
+        10
+      ],
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "capacity": 294,
+      "initial_balls": 294,
+      "status": "READY"
+    },
+    {
+      "hopper_id": "hopper-L1-P3",
+      "line": 1,
+      "position": 3,
+      "product": "P3",
+      "component_id": "storage-27",
+      "center_mm": [
+        20,
+        60,
+        10
+      ],
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "capacity": 294,
+      "initial_balls": 294,
+      "status": "READY"
+    },
+    {
+      "hopper_id": "hopper-L1-P4",
+      "line": 1,
+      "position": 4,
+      "product": "P4",
+      "component_id": "storage-28",
+      "center_mm": [
+        60,
+        60,
+        10
+      ],
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "capacity": 294,
+      "initial_balls": 294,
+      "status": "READY"
+    },
+    {
+      "hopper_id": "hopper-L2-P1",
+      "line": 2,
+      "position": 1,
+      "product": "P1",
+      "component_id": "storage-137",
+      "center_mm": [
+        -60,
+        60,
+        -47
+      ],
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "capacity": 294,
+      "initial_balls": 294,
+      "status": "READY"
+    },
+    {
+      "hopper_id": "hopper-L2-P2",
+      "line": 2,
+      "position": 2,
+      "product": "P2",
+      "component_id": "storage-93",
+      "center_mm": [
+        -20,
+        60,
+        -47
+      ],
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "capacity": 294,
+      "initial_balls": 294,
+      "status": "READY"
+    },
+    {
+      "hopper_id": "hopper-L2-P3",
+      "line": 2,
+      "position": 3,
+      "product": "P3",
+      "component_id": "storage-99",
+      "center_mm": [
+        20,
+        60,
+        -47
+      ],
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "capacity": 294,
+      "initial_balls": 294,
+      "status": "READY"
+    },
+    {
+      "hopper_id": "hopper-L2-P4",
+      "line": 2,
+      "position": 4,
+      "product": "P4",
+      "component_id": "storage-101",
+      "center_mm": [
+        60,
+        60,
+        -47
+      ],
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "capacity": 294,
+      "initial_balls": 294,
+      "status": "READY"
+    },
+    {
+      "hopper_id": "hopper-L3-P1",
+      "line": 3,
+      "position": 1,
+      "product": "P1",
+      "component_id": "storage-138",
+      "center_mm": [
+        -60,
+        60,
+        -104
+      ],
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "capacity": 294,
+      "initial_balls": 294,
+      "status": "READY"
+    },
+    {
+      "hopper_id": "hopper-L3-P2",
+      "line": 3,
+      "position": 2,
+      "product": "P2",
+      "component_id": "storage-94",
+      "center_mm": [
+        -20,
+        60,
+        -104
+      ],
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "capacity": 294,
+      "initial_balls": 294,
+      "status": "READY"
+    },
+    {
+      "hopper_id": "hopper-L3-P3",
+      "line": 3,
+      "position": 3,
+      "product": "P3",
+      "component_id": "storage-100",
+      "center_mm": [
+        20,
+        60,
+        -104
+      ],
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "capacity": 294,
+      "initial_balls": 294,
+      "status": "READY"
+    },
+    {
+      "hopper_id": "hopper-L3-P4",
+      "line": 3,
+      "position": 4,
+      "product": "P4",
+      "component_id": "storage-102",
+      "center_mm": [
+        60,
+        60,
+        -104
+      ],
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "capacity": 294,
+      "initial_balls": 294,
+      "status": "READY"
+    }
+  ],
+  "components": [
+    {
+      "cad_hash": "d12ae5d3b4be80d1",
+      "component_id": "conveyer-belt-0",
+      "original_name": "Patched Conveyor",
+      "mesh_index": 0,
+      "hierarchy_path": "factory-assembly/Conveyer Belt_0",
+      "transform": {
+        "translation_mm": [
+          -0.022,
+          -6,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 161.956,
+        "y": 12,
+        "z": 20
+      },
+      "bounds_mm": {
+        "min": [
+          -81,
+          -12,
+          0
+        ],
+        "max": [
+          80.95625305175781,
+          0,
+          20
+        ]
+      },
+      "proposed_role": "conveyor",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "APPROVED",
+      "vertices": 252,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "aeb5127ae78277e6",
+      "component_id": "roller-for-belt-1",
+      "original_name": "Roller for Belt",
+      "mesh_index": 1,
+      "hierarchy_path": "factory-assembly/Roller for Belt_1",
+      "transform": {
+        "translation_mm": [
+          -75,
+          -6,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 10,
+        "y": 9.927,
+        "z": 24
+      },
+      "bounds_mm": {
+        "min": [
+          -80,
+          -10.963544845581055,
+          -2
+        ],
+        "max": [
+          -70,
+          -1.0364556312561035,
+          22
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "341c5e7a01e3fc0c",
+      "component_id": "roller-for-belt-2",
+      "original_name": "Roller for Belt",
+      "mesh_index": 2,
+      "hierarchy_path": "factory-assembly/Roller for Belt_2",
+      "transform": {
+        "translation_mm": [
+          75,
+          -6,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 10,
+        "y": 9.927,
+        "z": 24
+      },
+      "bounds_mm": {
+        "min": [
+          70,
+          -10.963544845581055,
+          -2
+        ],
+        "max": [
+          80,
+          -1.0364556312561035,
+          22
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "4a51a4f132640842",
+      "component_id": "roller-shaft-for-belt-3",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 3,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_3",
+      "transform": {
+        "translation_mm": [
+          -75,
+          -6,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 32
+      },
+      "bounds_mm": {
+        "min": [
+          -76,
+          -6.992708683013916,
+          -6
+        ],
+        "max": [
+          -74,
+          -5.007291316986084,
+          26
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "d8c70579e90843a7",
+      "component_id": "roller-shaft-for-belt-4",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 4,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_4",
+      "transform": {
+        "translation_mm": [
+          75,
+          -6,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 32
+      },
+      "bounds_mm": {
+        "min": [
+          74,
+          -6.992708683013916,
+          -6
+        ],
+        "max": [
+          76,
+          -5.007291316986084,
+          26
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "726403eb32dfb468",
+      "component_id": "roller-housing-for-belt-5",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 5,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_5",
+      "transform": {
+        "translation_mm": [
+          -75,
+          -6,
+          22
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          -81,
+          -13,
+          20
+        ],
+        "max": [
+          -69,
+          1,
+          24
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "d158b5bb2858aaab",
+      "component_id": "roller-housing-for-belt-6",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 6,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_6",
+      "transform": {
+        "translation_mm": [
+          75,
+          -6,
+          22
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          69,
+          -13,
+          20
+        ],
+        "max": [
+          81,
+          1,
+          24
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "1454302cb2ad7abf",
+      "component_id": "roller-housing-for-belt-7",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 7,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_7",
+      "transform": {
+        "translation_mm": [
+          -75,
+          -6,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          -81,
+          -13,
+          -4
+        ],
+        "max": [
+          -69,
+          1,
+          5.656199792390681e-13
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "e599c69db9e38af6",
+      "component_id": "roller-housing-for-belt-8",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 8,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_8",
+      "transform": {
+        "translation_mm": [
+          75,
+          -6,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          69,
+          -13,
+          -4
+        ],
+        "max": [
+          81,
+          1,
+          -4.805497362883604e-13
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "a94837651f5c49b3",
+      "component_id": "dispenser-housing-9",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 9,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_9",
+      "transform": {
+        "translation_mm": [
+          -60,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -68,
+          22,
+          1
+        ],
+        "max": [
+          -52,
+          40,
+          19
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "c84d827b0499ecb1",
+      "component_id": "chute-10",
+      "original_name": "Chute",
+      "mesh_index": 10,
+      "hierarchy_path": "factory-assembly/Chute_10",
+      "transform": {
+        "translation_mm": [
+          -60,
+          14,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -68,
+          6,
+          1
+        ],
+        "max": [
+          -52,
+          22,
+          19
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "31ad3be16536006a",
+      "component_id": "dispenser-11",
+      "original_name": "Dispenser",
+      "mesh_index": 11,
+      "hierarchy_path": "factory-assembly/Dispenser_11",
+      "transform": {
+        "translation_mm": [
+          -60,
+          31.009,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          -67,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          -53,
+          37.967376708984375,
+          13
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "6a7c57311039f6ce",
+      "component_id": "dispenser-shaft-12",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 12,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_12",
+      "transform": {
+        "translation_mm": [
+          -60,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          -61,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          -59,
+          31.992708206176758,
+          15
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "4c6fae6c54d1f389",
+      "component_id": "storage-13",
+      "original_name": "Storage",
+      "mesh_index": 13,
+      "hierarchy_path": "factory-assembly/Storage_13",
+      "transform": {
+        "translation_mm": [
+          -60,
+          60,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          -75,
+          40,
+          -5
+        ],
+        "max": [
+          -45,
+          80,
+          25
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": 1,
+      "proposed_product_mapping": "P1",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "dab3b5ed8508ab07",
+      "component_id": "dispenser-shaft-14",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 14,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_14",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          -21,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          -19,
+          31.992708206176758,
+          15
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "60a4cb64c4393843",
+      "component_id": "dispenser-shaft-15",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 15,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_15",
+      "transform": {
+        "translation_mm": [
+          20,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          19,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          21,
+          31.992708206176758,
+          15
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "ee662f215f96738b",
+      "component_id": "dispenser-shaft-16",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 16,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_16",
+      "transform": {
+        "translation_mm": [
+          60,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          59,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          61,
+          31.992708206176758,
+          15
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "2d3d8d3964718e7b",
+      "component_id": "chute-17",
+      "original_name": "Chute",
+      "mesh_index": 17,
+      "hierarchy_path": "factory-assembly/Chute_17",
+      "transform": {
+        "translation_mm": [
+          -20,
+          14,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -28,
+          6,
+          1
+        ],
+        "max": [
+          -12,
+          22,
+          19
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "eb6b30b1954d40ec",
+      "component_id": "chute-18",
+      "original_name": "Chute",
+      "mesh_index": 18,
+      "hierarchy_path": "factory-assembly/Chute_18",
+      "transform": {
+        "translation_mm": [
+          20,
+          14,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          12,
+          6,
+          1
+        ],
+        "max": [
+          28,
+          22,
+          19
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "f043df15ee9c5a64",
+      "component_id": "chute-19",
+      "original_name": "Chute",
+      "mesh_index": 19,
+      "hierarchy_path": "factory-assembly/Chute_19",
+      "transform": {
+        "translation_mm": [
+          60,
+          14,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          52,
+          6,
+          1
+        ],
+        "max": [
+          68,
+          22,
+          19
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "0cedc5de62711cfa",
+      "component_id": "dispenser-housing-20",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 20,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_20",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -28,
+          22,
+          1
+        ],
+        "max": [
+          -12,
+          40,
+          19
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "1c1b0a55a0c54c98",
+      "component_id": "dispenser-housing-21",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 21,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_21",
+      "transform": {
+        "translation_mm": [
+          20,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          12,
+          22,
+          1
+        ],
+        "max": [
+          28,
+          40,
+          19
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "58f9e7e6db1d4e73",
+      "component_id": "dispenser-housing-22",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 22,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_22",
+      "transform": {
+        "translation_mm": [
+          60,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          52,
+          22,
+          1
+        ],
+        "max": [
+          68,
+          40,
+          19
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "249728d36d1de6ef",
+      "component_id": "dispenser-23",
+      "original_name": "Dispenser",
+      "mesh_index": 23,
+      "hierarchy_path": "factory-assembly/Dispenser_23",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31.009,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          -27,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          -13,
+          37.967376708984375,
+          13
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "1d224376ba279d96",
+      "component_id": "dispenser-24",
+      "original_name": "Dispenser",
+      "mesh_index": 24,
+      "hierarchy_path": "factory-assembly/Dispenser_24",
+      "transform": {
+        "translation_mm": [
+          20,
+          31.009,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          13,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          27,
+          37.967376708984375,
+          13
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "f6a8fdfb9eadda12",
+      "component_id": "dispenser-25",
+      "original_name": "Dispenser",
+      "mesh_index": 25,
+      "hierarchy_path": "factory-assembly/Dispenser_25",
+      "transform": {
+        "translation_mm": [
+          60,
+          31.009,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          53,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          67,
+          37.967376708984375,
+          13
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "15f26b0f81d2a533",
+      "component_id": "storage-26",
+      "original_name": "Storage",
+      "mesh_index": 26,
+      "hierarchy_path": "factory-assembly/Storage_26",
+      "transform": {
+        "translation_mm": [
+          -20,
+          60,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          -35,
+          40,
+          -5
+        ],
+        "max": [
+          -5,
+          80,
+          25
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": 2,
+      "proposed_product_mapping": "P2",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "0b57bdf65b6cbc75",
+      "component_id": "storage-27",
+      "original_name": "Storage",
+      "mesh_index": 27,
+      "hierarchy_path": "factory-assembly/Storage_27",
+      "transform": {
+        "translation_mm": [
+          20,
+          60,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          5,
+          40,
+          -5
+        ],
+        "max": [
+          35,
+          80,
+          25
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": 3,
+      "proposed_product_mapping": "P3",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "599f49e66ebb04c6",
+      "component_id": "storage-28",
+      "original_name": "Storage",
+      "mesh_index": 28,
+      "hierarchy_path": "factory-assembly/Storage_28",
+      "transform": {
+        "translation_mm": [
+          60,
+          60,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          45,
+          40,
+          -5
+        ],
+        "max": [
+          75,
+          80,
+          25
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": 4,
+      "proposed_product_mapping": "P4",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "580252ac0ed818aa",
+      "component_id": "conveyer-belt-29",
+      "original_name": "Conveyer Belt",
+      "mesh_index": 29,
+      "hierarchy_path": "factory-assembly/Conveyer Belt_29",
+      "transform": {
+        "translation_mm": [
+          121,
+          -39,
+          -46.978
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 20,
+        "y": 12,
+        "z": 161.956
+      },
+      "bounds_mm": {
+        "min": [
+          111,
+          -45,
+          -127.95625305175781
+        ],
+        "max": [
+          131,
+          -33,
+          34
+        ]
+      },
+      "proposed_role": "conveyor",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 252,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "b149a01670186056",
+      "component_id": "roller-for-belt-30",
+      "original_name": "Roller for Belt",
+      "mesh_index": 30,
+      "hierarchy_path": "factory-assembly/Roller for Belt_30",
+      "transform": {
+        "translation_mm": [
+          121,
+          -39,
+          -122
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 24,
+        "y": 9.927,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          109,
+          -43.96354293823242,
+          -127
+        ],
+        "max": [
+          133,
+          -34.03645706176758,
+          -117
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "c2a1c60e40568e21",
+      "component_id": "roller-housing-for-belt-31",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 31,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_31",
+      "transform": {
+        "translation_mm": [
+          133,
+          -39,
+          -122
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 4,
+        "y": 14,
+        "z": 12
+      },
+      "bounds_mm": {
+        "min": [
+          131,
+          -46,
+          -128
+        ],
+        "max": [
+          135,
+          -32,
+          -116
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "eacedd66acdc5f98",
+      "component_id": "roller-shaft-for-belt-32",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 32,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_32",
+      "transform": {
+        "translation_mm": [
+          121,
+          -39,
+          28
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 32,
+        "y": 1.985,
+        "z": 2
+      },
+      "bounds_mm": {
+        "min": [
+          105,
+          -39.99271011352539,
+          27
+        ],
+        "max": [
+          137,
+          -38.00728988647461,
+          29
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "ee8cf40d5149baf9",
+      "component_id": "roller-for-belt-33",
+      "original_name": "Roller for Belt",
+      "mesh_index": 33,
+      "hierarchy_path": "factory-assembly/Roller for Belt_33",
+      "transform": {
+        "translation_mm": [
+          121,
+          -39,
+          28
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 24,
+        "y": 9.927,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          109,
+          -43.96354293823242,
+          23
+        ],
+        "max": [
+          133,
+          -34.03645706176758,
+          33
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "4ef33a9ad20293f1",
+      "component_id": "roller-shaft-for-belt-34",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 34,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_34",
+      "transform": {
+        "translation_mm": [
+          121,
+          -39,
+          -122
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 32,
+        "y": 1.985,
+        "z": 2
+      },
+      "bounds_mm": {
+        "min": [
+          105,
+          -39.99271011352539,
+          -123
+        ],
+        "max": [
+          137,
+          -38.00728988647461,
+          -121
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "aed2aecfe427081d",
+      "component_id": "roller-housing-for-belt-35",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 35,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_35",
+      "transform": {
+        "translation_mm": [
+          133,
+          -39,
+          28
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 4,
+        "y": 14,
+        "z": 12
+      },
+      "bounds_mm": {
+        "min": [
+          131,
+          -46,
+          22
+        ],
+        "max": [
+          135,
+          -32,
+          34
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "a9fbe050fd84069f",
+      "component_id": "roller-housing-for-belt-36",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 36,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_36",
+      "transform": {
+        "translation_mm": [
+          109,
+          -39,
+          28
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 4,
+        "y": 14,
+        "z": 12
+      },
+      "bounds_mm": {
+        "min": [
+          107,
+          -46,
+          22
+        ],
+        "max": [
+          111,
+          -32,
+          34
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "d6fa8f59c2c82d55",
+      "component_id": "roller-housing-for-belt-37",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 37,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_37",
+      "transform": {
+        "translation_mm": [
+          109,
+          -39,
+          -122
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 4,
+        "y": 14,
+        "z": 12
+      },
+      "bounds_mm": {
+        "min": [
+          107,
+          -46,
+          -128
+        ],
+        "max": [
+          111,
+          -32,
+          -116
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "7e8598be9cedd320",
+      "component_id": "dispenser-housing-38",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 38,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_38",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -28,
+          22,
+          1
+        ],
+        "max": [
+          -12,
+          40,
+          19
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "3676790285d45f47",
+      "component_id": "dispenser-housing-39",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 39,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_39",
+      "transform": {
+        "translation_mm": [
+          20,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          12,
+          22,
+          1
+        ],
+        "max": [
+          28,
+          40,
+          19
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "d098625d4cec7fed",
+      "component_id": "dispenser-housing-40",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 40,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_40",
+      "transform": {
+        "translation_mm": [
+          60,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          52,
+          22,
+          1
+        ],
+        "max": [
+          68,
+          40,
+          19
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "f20ae959368a4789",
+      "component_id": "chute-41",
+      "original_name": "Chute",
+      "mesh_index": 41,
+      "hierarchy_path": "factory-assembly/Chute_41",
+      "transform": {
+        "translation_mm": [
+          -20,
+          14,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -28,
+          6,
+          1
+        ],
+        "max": [
+          -12,
+          22,
+          19
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "08a665df4d2a62cb",
+      "component_id": "chute-42",
+      "original_name": "Chute",
+      "mesh_index": 42,
+      "hierarchy_path": "factory-assembly/Chute_42",
+      "transform": {
+        "translation_mm": [
+          20,
+          14,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          12,
+          6,
+          1
+        ],
+        "max": [
+          28,
+          22,
+          19
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "b08d6b7953552c60",
+      "component_id": "chute-43",
+      "original_name": "Chute",
+      "mesh_index": 43,
+      "hierarchy_path": "factory-assembly/Chute_43",
+      "transform": {
+        "translation_mm": [
+          60,
+          14,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          52,
+          6,
+          1
+        ],
+        "max": [
+          68,
+          22,
+          19
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "4b5767731c6fa9d9",
+      "component_id": "dispenser-44",
+      "original_name": "Dispenser",
+      "mesh_index": 44,
+      "hierarchy_path": "factory-assembly/Dispenser_44",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31.009,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          -27,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          -13,
+          37.967376708984375,
+          13
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "620f741e722a92d3",
+      "component_id": "dispenser-45",
+      "original_name": "Dispenser",
+      "mesh_index": 45,
+      "hierarchy_path": "factory-assembly/Dispenser_45",
+      "transform": {
+        "translation_mm": [
+          20,
+          31.009,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          13,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          27,
+          37.967376708984375,
+          13
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "d98805ce7ee6fbe1",
+      "component_id": "dispenser-46",
+      "original_name": "Dispenser",
+      "mesh_index": 46,
+      "hierarchy_path": "factory-assembly/Dispenser_46",
+      "transform": {
+        "translation_mm": [
+          60,
+          31.009,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          53,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          67,
+          37.967376708984375,
+          13
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "fccfa1dc773c03cd",
+      "component_id": "dispenser-shaft-47",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 47,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_47",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          -21,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          -19,
+          31.992708206176758,
+          15
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "09078dcee0c73d46",
+      "component_id": "dispenser-shaft-48",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 48,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_48",
+      "transform": {
+        "translation_mm": [
+          20,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          19,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          21,
+          31.992708206176758,
+          15
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "ac2739702e40af52",
+      "component_id": "dispenser-shaft-49",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 49,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_49",
+      "transform": {
+        "translation_mm": [
+          60,
+          31,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          59,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          61,
+          31.992708206176758,
+          15
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "87278e77b696b831",
+      "component_id": "storage-50",
+      "original_name": "Storage",
+      "mesh_index": 50,
+      "hierarchy_path": "factory-assembly/Storage_50",
+      "transform": {
+        "translation_mm": [
+          -20,
+          60,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          -35,
+          40,
+          -5
+        ],
+        "max": [
+          -5,
+          80,
+          25
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": 2,
+      "proposed_product_mapping": "P2",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "0c25530e50fae41d",
+      "component_id": "storage-51",
+      "original_name": "Storage",
+      "mesh_index": 51,
+      "hierarchy_path": "factory-assembly/Storage_51",
+      "transform": {
+        "translation_mm": [
+          20,
+          60,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          5,
+          40,
+          -5
+        ],
+        "max": [
+          35,
+          80,
+          25
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": 3,
+      "proposed_product_mapping": "P3",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "1818dbf2138f36ab",
+      "component_id": "storage-52",
+      "original_name": "Storage",
+      "mesh_index": 52,
+      "hierarchy_path": "factory-assembly/Storage_52",
+      "transform": {
+        "translation_mm": [
+          60,
+          60,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          45,
+          40,
+          -5
+        ],
+        "max": [
+          75,
+          80,
+          25
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": 4,
+      "proposed_product_mapping": "P4",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "a17bee0702e44d42",
+      "component_id": "roller-shaft-for-belt-53",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 53,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_53",
+      "transform": {
+        "translation_mm": [
+          75,
+          -6,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 32
+      },
+      "bounds_mm": {
+        "min": [
+          74,
+          -6.992708683013916,
+          -63
+        ],
+        "max": [
+          76,
+          -5.007291316986084,
+          -31
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "25dbb17794beaa79",
+      "component_id": "roller-shaft-for-belt-54",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 54,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_54",
+      "transform": {
+        "translation_mm": [
+          75,
+          -6,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 32
+      },
+      "bounds_mm": {
+        "min": [
+          74,
+          -6.992708683013916,
+          -120
+        ],
+        "max": [
+          76,
+          -5.007291316986084,
+          -88
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "520535de5ac14fb0",
+      "component_id": "roller-housing-for-belt-55",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 55,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_55",
+      "transform": {
+        "translation_mm": [
+          -75,
+          -6,
+          -35
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          -81,
+          -13,
+          -37
+        ],
+        "max": [
+          -69,
+          1,
+          -33
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "ce72ad782f105160",
+      "component_id": "roller-housing-for-belt-56",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 56,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_56",
+      "transform": {
+        "translation_mm": [
+          -75,
+          -6,
+          -92
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          -81,
+          -13,
+          -94
+        ],
+        "max": [
+          -69,
+          1,
+          -90
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "67c6ceafc68d20eb",
+      "component_id": "roller-for-belt-57",
+      "original_name": "Roller for Belt",
+      "mesh_index": 57,
+      "hierarchy_path": "factory-assembly/Roller for Belt_57",
+      "transform": {
+        "translation_mm": [
+          75,
+          -6,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 10,
+        "y": 9.927,
+        "z": 24
+      },
+      "bounds_mm": {
+        "min": [
+          70,
+          -10.963544845581055,
+          -59
+        ],
+        "max": [
+          80,
+          -1.0364556312561035,
+          -35
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "c8fb128e27d11f8c",
+      "component_id": "roller-for-belt-58",
+      "original_name": "Roller for Belt",
+      "mesh_index": 58,
+      "hierarchy_path": "factory-assembly/Roller for Belt_58",
+      "transform": {
+        "translation_mm": [
+          75,
+          -6,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 10,
+        "y": 9.927,
+        "z": 24
+      },
+      "bounds_mm": {
+        "min": [
+          70,
+          -10.963544845581055,
+          -116
+        ],
+        "max": [
+          80,
+          -1.0364556312561035,
+          -92
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "78f49ad9a63fcd34",
+      "component_id": "roller-shaft-for-belt-59",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 59,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_59",
+      "transform": {
+        "translation_mm": [
+          -75,
+          -6,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 32
+      },
+      "bounds_mm": {
+        "min": [
+          -76,
+          -6.992708683013916,
+          -63
+        ],
+        "max": [
+          -74,
+          -5.007291316986084,
+          -31
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "f1659dfd606b2105",
+      "component_id": "roller-shaft-for-belt-60",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 60,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_60",
+      "transform": {
+        "translation_mm": [
+          -75,
+          -6,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 32
+      },
+      "bounds_mm": {
+        "min": [
+          -76,
+          -6.992708683013916,
+          -120
+        ],
+        "max": [
+          -74,
+          -5.007291316986084,
+          -88
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "ea2ab17c6e07b803",
+      "component_id": "conveyer-belt-61",
+      "original_name": "Conveyer Belt",
+      "mesh_index": 61,
+      "hierarchy_path": "factory-assembly/Conveyer Belt_61",
+      "transform": {
+        "translation_mm": [
+          -0.022,
+          -6,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 161.956,
+        "y": 12,
+        "z": 20
+      },
+      "bounds_mm": {
+        "min": [
+          -81,
+          -12,
+          -57
+        ],
+        "max": [
+          80.95625305175781,
+          0,
+          -37
+        ]
+      },
+      "proposed_role": "conveyor",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 252,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "f4aedf5dc64cbb8d",
+      "component_id": "conveyer-belt-62",
+      "original_name": "Conveyer Belt",
+      "mesh_index": 62,
+      "hierarchy_path": "factory-assembly/Conveyer Belt_62",
+      "transform": {
+        "translation_mm": [
+          -0.022,
+          -6,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 161.956,
+        "y": 12,
+        "z": 20
+      },
+      "bounds_mm": {
+        "min": [
+          -81,
+          -12,
+          -114
+        ],
+        "max": [
+          80.95625305175781,
+          0,
+          -94
+        ]
+      },
+      "proposed_role": "conveyor",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 252,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "3143bc8b150baa29",
+      "component_id": "roller-for-belt-63",
+      "original_name": "Roller for Belt",
+      "mesh_index": 63,
+      "hierarchy_path": "factory-assembly/Roller for Belt_63",
+      "transform": {
+        "translation_mm": [
+          -75,
+          -6,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 10,
+        "y": 9.927,
+        "z": 24
+      },
+      "bounds_mm": {
+        "min": [
+          -80,
+          -10.963544845581055,
+          -59
+        ],
+        "max": [
+          -70,
+          -1.0364556312561035,
+          -35
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "dc0219dad63081f9",
+      "component_id": "roller-for-belt-64",
+      "original_name": "Roller for Belt",
+      "mesh_index": 64,
+      "hierarchy_path": "factory-assembly/Roller for Belt_64",
+      "transform": {
+        "translation_mm": [
+          -75,
+          -6,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 10,
+        "y": 9.927,
+        "z": 24
+      },
+      "bounds_mm": {
+        "min": [
+          -80,
+          -10.963544845581055,
+          -116
+        ],
+        "max": [
+          -70,
+          -1.0364556312561035,
+          -92
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "6f1a67e13c6cc8ba",
+      "component_id": "dispenser-65",
+      "original_name": "Dispenser",
+      "mesh_index": 65,
+      "hierarchy_path": "factory-assembly/Dispenser_65",
+      "transform": {
+        "translation_mm": [
+          60,
+          31.009,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          53,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          67,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "60aedad1807b728b",
+      "component_id": "dispenser-66",
+      "original_name": "Dispenser",
+      "mesh_index": 66,
+      "hierarchy_path": "factory-assembly/Dispenser_66",
+      "transform": {
+        "translation_mm": [
+          60,
+          31.009,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          53,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          67,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "098c54e165014d7a",
+      "component_id": "dispenser-housing-67",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 67,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_67",
+      "transform": {
+        "translation_mm": [
+          60,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          52,
+          22,
+          -56
+        ],
+        "max": [
+          68,
+          40,
+          -38
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "f5af7584e0295464",
+      "component_id": "dispenser-housing-68",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 68,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_68",
+      "transform": {
+        "translation_mm": [
+          60,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          52,
+          22,
+          -113
+        ],
+        "max": [
+          68,
+          40,
+          -95
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "695df18ef1016f3d",
+      "component_id": "dispenser-69",
+      "original_name": "Dispenser",
+      "mesh_index": 69,
+      "hierarchy_path": "factory-assembly/Dispenser_69",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31.009,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          -27,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          -13,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "8e9bd4128f560f8c",
+      "component_id": "dispenser-70",
+      "original_name": "Dispenser",
+      "mesh_index": 70,
+      "hierarchy_path": "factory-assembly/Dispenser_70",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31.009,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          -27,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          -13,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "e614cdd6eb3430b9",
+      "component_id": "dispenser-housing-71",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 71,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_71",
+      "transform": {
+        "translation_mm": [
+          20,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          12,
+          22,
+          -56
+        ],
+        "max": [
+          28,
+          40,
+          -38
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "859eeae9cbaabb92",
+      "component_id": "dispenser-housing-72",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 72,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_72",
+      "transform": {
+        "translation_mm": [
+          20,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          12,
+          22,
+          -113
+        ],
+        "max": [
+          28,
+          40,
+          -95
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "233b90081d379ea4",
+      "component_id": "dispenser-73",
+      "original_name": "Dispenser",
+      "mesh_index": 73,
+      "hierarchy_path": "factory-assembly/Dispenser_73",
+      "transform": {
+        "translation_mm": [
+          20,
+          31.009,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          13,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          27,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "30f3c18fa261585d",
+      "component_id": "dispenser-74",
+      "original_name": "Dispenser",
+      "mesh_index": 74,
+      "hierarchy_path": "factory-assembly/Dispenser_74",
+      "transform": {
+        "translation_mm": [
+          20,
+          31.009,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          13,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          27,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "b795a9de44370acc",
+      "component_id": "dispenser-shaft-75",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 75,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_75",
+      "transform": {
+        "translation_mm": [
+          20,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          19,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          21,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "759083051395320d",
+      "component_id": "dispenser-shaft-76",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 76,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_76",
+      "transform": {
+        "translation_mm": [
+          20,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          19,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          21,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "160403f9e5755647",
+      "component_id": "dispenser-shaft-77",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 77,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_77",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          -21,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          -19,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "683d22c934663a12",
+      "component_id": "dispenser-shaft-78",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 78,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_78",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          -21,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          -19,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "771d7a7d621cca9e",
+      "component_id": "dispenser-shaft-79",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 79,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_79",
+      "transform": {
+        "translation_mm": [
+          60,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          59,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          61,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "e7697bf74ae07ec9",
+      "component_id": "dispenser-shaft-80",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 80,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_80",
+      "transform": {
+        "translation_mm": [
+          60,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          59,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          61,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "4346023197420d98",
+      "component_id": "chute-81",
+      "original_name": "Chute",
+      "mesh_index": 81,
+      "hierarchy_path": "factory-assembly/Chute_81",
+      "transform": {
+        "translation_mm": [
+          -20,
+          14,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -28,
+          6,
+          -56
+        ],
+        "max": [
+          -12,
+          22,
+          -38
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "20cf8ed78cb4f908",
+      "component_id": "chute-82",
+      "original_name": "Chute",
+      "mesh_index": 82,
+      "hierarchy_path": "factory-assembly/Chute_82",
+      "transform": {
+        "translation_mm": [
+          -20,
+          14,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -28,
+          6,
+          -113
+        ],
+        "max": [
+          -12,
+          22,
+          -95
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "ff78bdea4407b5f0",
+      "component_id": "chute-83",
+      "original_name": "Chute",
+      "mesh_index": 83,
+      "hierarchy_path": "factory-assembly/Chute_83",
+      "transform": {
+        "translation_mm": [
+          20,
+          14,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          12,
+          6,
+          -56
+        ],
+        "max": [
+          28,
+          22,
+          -38
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "eb9de5c65b851873",
+      "component_id": "chute-84",
+      "original_name": "Chute",
+      "mesh_index": 84,
+      "hierarchy_path": "factory-assembly/Chute_84",
+      "transform": {
+        "translation_mm": [
+          20,
+          14,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          12,
+          6,
+          -113
+        ],
+        "max": [
+          28,
+          22,
+          -95
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "4818222984af2606",
+      "component_id": "chute-85",
+      "original_name": "Chute",
+      "mesh_index": 85,
+      "hierarchy_path": "factory-assembly/Chute_85",
+      "transform": {
+        "translation_mm": [
+          60,
+          14,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          52,
+          6,
+          -56
+        ],
+        "max": [
+          68,
+          22,
+          -38
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "d9ca937932d28a39",
+      "component_id": "chute-86",
+      "original_name": "Chute",
+      "mesh_index": 86,
+      "hierarchy_path": "factory-assembly/Chute_86",
+      "transform": {
+        "translation_mm": [
+          60,
+          14,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          52,
+          6,
+          -113
+        ],
+        "max": [
+          68,
+          22,
+          -95
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "2e24db0c22f51925",
+      "component_id": "dispenser-housing-87",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 87,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_87",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -28,
+          22,
+          -56
+        ],
+        "max": [
+          -12,
+          40,
+          -38
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "cb0ee1b051604a8a",
+      "component_id": "dispenser-housing-88",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 88,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_88",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -28,
+          22,
+          -113
+        ],
+        "max": [
+          -12,
+          40,
+          -95
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "45c60a423155b390",
+      "component_id": "dispenser-89",
+      "original_name": "Dispenser",
+      "mesh_index": 89,
+      "hierarchy_path": "factory-assembly/Dispenser_89",
+      "transform": {
+        "translation_mm": [
+          20,
+          31.009,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          13,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          27,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "802ad57a62c89404",
+      "component_id": "dispenser-90",
+      "original_name": "Dispenser",
+      "mesh_index": 90,
+      "hierarchy_path": "factory-assembly/Dispenser_90",
+      "transform": {
+        "translation_mm": [
+          20,
+          31.009,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          13,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          27,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "6bc91c03ac5b4d58",
+      "component_id": "chute-91",
+      "original_name": "Chute",
+      "mesh_index": 91,
+      "hierarchy_path": "factory-assembly/Chute_91",
+      "transform": {
+        "translation_mm": [
+          -20,
+          14,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -28,
+          6,
+          -56
+        ],
+        "max": [
+          -12,
+          22,
+          -38
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "d0b2faed03156261",
+      "component_id": "chute-92",
+      "original_name": "Chute",
+      "mesh_index": 92,
+      "hierarchy_path": "factory-assembly/Chute_92",
+      "transform": {
+        "translation_mm": [
+          -20,
+          14,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -28,
+          6,
+          -113
+        ],
+        "max": [
+          -12,
+          22,
+          -95
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "2d2dd9097a69f6e2",
+      "component_id": "storage-93",
+      "original_name": "Storage",
+      "mesh_index": 93,
+      "hierarchy_path": "factory-assembly/Storage_93",
+      "transform": {
+        "translation_mm": [
+          -20,
+          60,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          -35,
+          40,
+          -62
+        ],
+        "max": [
+          -5,
+          80,
+          -32
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": 2,
+      "proposed_product_mapping": "P2",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "4522cbed2ce018b0",
+      "component_id": "storage-94",
+      "original_name": "Storage",
+      "mesh_index": 94,
+      "hierarchy_path": "factory-assembly/Storage_94",
+      "transform": {
+        "translation_mm": [
+          -20,
+          60,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          -35,
+          40,
+          -119
+        ],
+        "max": [
+          -5,
+          80,
+          -89
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": 2,
+      "proposed_product_mapping": "P2",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "eeb51b2d2c2d4d65",
+      "component_id": "chute-95",
+      "original_name": "Chute",
+      "mesh_index": 95,
+      "hierarchy_path": "factory-assembly/Chute_95",
+      "transform": {
+        "translation_mm": [
+          20,
+          14,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          12,
+          6,
+          -56
+        ],
+        "max": [
+          28,
+          22,
+          -38
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "9dc7731ba01a954d",
+      "component_id": "chute-96",
+      "original_name": "Chute",
+      "mesh_index": 96,
+      "hierarchy_path": "factory-assembly/Chute_96",
+      "transform": {
+        "translation_mm": [
+          20,
+          14,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          12,
+          6,
+          -113
+        ],
+        "max": [
+          28,
+          22,
+          -95
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "8cb6e5caa8e5a847",
+      "component_id": "dispenser-housing-97",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 97,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_97",
+      "transform": {
+        "translation_mm": [
+          20,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          12,
+          22,
+          -56
+        ],
+        "max": [
+          28,
+          40,
+          -38
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "c897194ebc6baeca",
+      "component_id": "dispenser-housing-98",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 98,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_98",
+      "transform": {
+        "translation_mm": [
+          20,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          12,
+          22,
+          -113
+        ],
+        "max": [
+          28,
+          40,
+          -95
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "3dfb7fbc71cb014d",
+      "component_id": "storage-99",
+      "original_name": "Storage",
+      "mesh_index": 99,
+      "hierarchy_path": "factory-assembly/Storage_99",
+      "transform": {
+        "translation_mm": [
+          20,
+          60,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          5,
+          40,
+          -62
+        ],
+        "max": [
+          35,
+          80,
+          -32
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": 3,
+      "proposed_product_mapping": "P3",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "fd72f1c6f15d0cd3",
+      "component_id": "storage-100",
+      "original_name": "Storage",
+      "mesh_index": 100,
+      "hierarchy_path": "factory-assembly/Storage_100",
+      "transform": {
+        "translation_mm": [
+          20,
+          60,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          5,
+          40,
+          -119
+        ],
+        "max": [
+          35,
+          80,
+          -89
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": 3,
+      "proposed_product_mapping": "P3",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "1d26db61c118e414",
+      "component_id": "storage-101",
+      "original_name": "Storage",
+      "mesh_index": 101,
+      "hierarchy_path": "factory-assembly/Storage_101",
+      "transform": {
+        "translation_mm": [
+          60,
+          60,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          45,
+          40,
+          -62
+        ],
+        "max": [
+          75,
+          80,
+          -32
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": 4,
+      "proposed_product_mapping": "P4",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "09d733fe5f8a587d",
+      "component_id": "storage-102",
+      "original_name": "Storage",
+      "mesh_index": 102,
+      "hierarchy_path": "factory-assembly/Storage_102",
+      "transform": {
+        "translation_mm": [
+          60,
+          60,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          45,
+          40,
+          -119
+        ],
+        "max": [
+          75,
+          80,
+          -89
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": 4,
+      "proposed_product_mapping": "P4",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "eec6cab8bc4776c7",
+      "component_id": "dispenser-housing-103",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 103,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_103",
+      "transform": {
+        "translation_mm": [
+          60,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          52,
+          22,
+          -56
+        ],
+        "max": [
+          68,
+          40,
+          -38
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "01a00d63993239ed",
+      "component_id": "dispenser-housing-104",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 104,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_104",
+      "transform": {
+        "translation_mm": [
+          60,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          52,
+          22,
+          -113
+        ],
+        "max": [
+          68,
+          40,
+          -95
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "ee4c49b289b24503",
+      "component_id": "dispenser-housing-105",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 105,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_105",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -28,
+          22,
+          -56
+        ],
+        "max": [
+          -12,
+          40,
+          -38
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "fd4fed818cae8807",
+      "component_id": "dispenser-housing-106",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 106,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_106",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -28,
+          22,
+          -113
+        ],
+        "max": [
+          -12,
+          40,
+          -95
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "70187be07ed96a07",
+      "component_id": "chute-107",
+      "original_name": "Chute",
+      "mesh_index": 107,
+      "hierarchy_path": "factory-assembly/Chute_107",
+      "transform": {
+        "translation_mm": [
+          60,
+          14,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          52,
+          6,
+          -56
+        ],
+        "max": [
+          68,
+          22,
+          -38
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "f86c9a5e1cd715ba",
+      "component_id": "chute-108",
+      "original_name": "Chute",
+      "mesh_index": 108,
+      "hierarchy_path": "factory-assembly/Chute_108",
+      "transform": {
+        "translation_mm": [
+          60,
+          14,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          52,
+          6,
+          -113
+        ],
+        "max": [
+          68,
+          22,
+          -95
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "ccbf4e5871bfa7b6",
+      "component_id": "dispenser-109",
+      "original_name": "Dispenser",
+      "mesh_index": 109,
+      "hierarchy_path": "factory-assembly/Dispenser_109",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31.009,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          -27,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          -13,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "c4e0b01398dac8f6",
+      "component_id": "dispenser-110",
+      "original_name": "Dispenser",
+      "mesh_index": 110,
+      "hierarchy_path": "factory-assembly/Dispenser_110",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31.009,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          -27,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          -13,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "5afb3780b458502d",
+      "component_id": "dispenser-shaft-111",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 111,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_111",
+      "transform": {
+        "translation_mm": [
+          20,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          19,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          21,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "a79557ad69cee3db",
+      "component_id": "dispenser-shaft-112",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 112,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_112",
+      "transform": {
+        "translation_mm": [
+          20,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          19,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          21,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "7045ccbd66728a0f",
+      "component_id": "storage-113",
+      "original_name": "Storage",
+      "mesh_index": 113,
+      "hierarchy_path": "factory-assembly/Storage_113",
+      "transform": {
+        "translation_mm": [
+          20,
+          60,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          5,
+          40,
+          -62
+        ],
+        "max": [
+          35,
+          80,
+          -32
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": 3,
+      "proposed_product_mapping": "P3",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "1bebc098b48d9362",
+      "component_id": "storage-114",
+      "original_name": "Storage",
+      "mesh_index": 114,
+      "hierarchy_path": "factory-assembly/Storage_114",
+      "transform": {
+        "translation_mm": [
+          20,
+          60,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          5,
+          40,
+          -119
+        ],
+        "max": [
+          35,
+          80,
+          -89
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": 3,
+      "proposed_product_mapping": "P3",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "b59551f7a58b7966",
+      "component_id": "storage-115",
+      "original_name": "Storage",
+      "mesh_index": 115,
+      "hierarchy_path": "factory-assembly/Storage_115",
+      "transform": {
+        "translation_mm": [
+          -20,
+          60,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          -35,
+          40,
+          -62
+        ],
+        "max": [
+          -5,
+          80,
+          -32
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": 2,
+      "proposed_product_mapping": "P2",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "8330ede1436a4a91",
+      "component_id": "storage-116",
+      "original_name": "Storage",
+      "mesh_index": 116,
+      "hierarchy_path": "factory-assembly/Storage_116",
+      "transform": {
+        "translation_mm": [
+          -20,
+          60,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          -35,
+          40,
+          -119
+        ],
+        "max": [
+          -5,
+          80,
+          -89
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": 2,
+      "proposed_product_mapping": "P2",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "25e8fff9414c45d4",
+      "component_id": "dispenser-shaft-117",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 117,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_117",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          -21,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          -19,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "ec398e9bcb43970d",
+      "component_id": "dispenser-shaft-118",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 118,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_118",
+      "transform": {
+        "translation_mm": [
+          -20,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          -21,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          -19,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "e18bd16f09fa9c87",
+      "component_id": "dispenser-shaft-119",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 119,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_119",
+      "transform": {
+        "translation_mm": [
+          60,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          59,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          61,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "e58f61804623227e",
+      "component_id": "dispenser-shaft-120",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 120,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_120",
+      "transform": {
+        "translation_mm": [
+          60,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          59,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          61,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "f6947041d9f62c32",
+      "component_id": "dispenser-121",
+      "original_name": "Dispenser",
+      "mesh_index": 121,
+      "hierarchy_path": "factory-assembly/Dispenser_121",
+      "transform": {
+        "translation_mm": [
+          60,
+          31.009,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          53,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          67,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "2f3c79edd2685790",
+      "component_id": "dispenser-122",
+      "original_name": "Dispenser",
+      "mesh_index": 122,
+      "hierarchy_path": "factory-assembly/Dispenser_122",
+      "transform": {
+        "translation_mm": [
+          60,
+          31.009,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          53,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          67,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "a8437cfd810f6624",
+      "component_id": "storage-123",
+      "original_name": "Storage",
+      "mesh_index": 123,
+      "hierarchy_path": "factory-assembly/Storage_123",
+      "transform": {
+        "translation_mm": [
+          60,
+          60,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          45,
+          40,
+          -62
+        ],
+        "max": [
+          75,
+          80,
+          -32
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": 4,
+      "proposed_product_mapping": "P4",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "868a1e751de20dcf",
+      "component_id": "storage-124",
+      "original_name": "Storage",
+      "mesh_index": 124,
+      "hierarchy_path": "factory-assembly/Storage_124",
+      "transform": {
+        "translation_mm": [
+          60,
+          60,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          45,
+          40,
+          -119
+        ],
+        "max": [
+          75,
+          80,
+          -89
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": 4,
+      "proposed_product_mapping": "P4",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "e7ea74ddf1e50990",
+      "component_id": "roller-housing-for-belt-125",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 125,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_125",
+      "transform": {
+        "translation_mm": [
+          -75,
+          -6,
+          -59
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          -81,
+          -13,
+          -61
+        ],
+        "max": [
+          -69,
+          1,
+          -57
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "360508f375a958bc",
+      "component_id": "roller-housing-for-belt-126",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 126,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_126",
+      "transform": {
+        "translation_mm": [
+          -75,
+          -6,
+          -116
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          -81,
+          -13,
+          -118
+        ],
+        "max": [
+          -69,
+          1,
+          -114
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "ba2d86f7133413ed",
+      "component_id": "roller-housing-for-belt-127",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 127,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_127",
+      "transform": {
+        "translation_mm": [
+          75,
+          -6,
+          -59
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          69,
+          -13,
+          -61
+        ],
+        "max": [
+          81,
+          1,
+          -57
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "8a8c09db77dd463f",
+      "component_id": "roller-housing-for-belt-128",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 128,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_128",
+      "transform": {
+        "translation_mm": [
+          75,
+          -6,
+          -116
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          69,
+          -13,
+          -118
+        ],
+        "max": [
+          81,
+          1,
+          -114
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "891e8f13b74121e1",
+      "component_id": "roller-housing-for-belt-129",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 129,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_129",
+      "transform": {
+        "translation_mm": [
+          75,
+          -6,
+          -35
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          69,
+          -13,
+          -37
+        ],
+        "max": [
+          81,
+          1,
+          -33
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "2ef0935b76a3befe",
+      "component_id": "roller-housing-for-belt-130",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 130,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_130",
+      "transform": {
+        "translation_mm": [
+          75,
+          -6,
+          -92
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          69,
+          -13,
+          -94
+        ],
+        "max": [
+          81,
+          1,
+          -90
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "fdace950ab761c82",
+      "component_id": "dispenser-housing-131",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 131,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_131",
+      "transform": {
+        "translation_mm": [
+          -60,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -68,
+          22,
+          -56
+        ],
+        "max": [
+          -52,
+          40,
+          -38
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "047326dbf3992774",
+      "component_id": "dispenser-housing-132",
+      "original_name": "Dispenser Housing",
+      "mesh_index": 132,
+      "hierarchy_path": "factory-assembly/Dispenser Housing_132",
+      "transform": {
+        "translation_mm": [
+          -60,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 18,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -68,
+          22,
+          -113
+        ],
+        "max": [
+          -52,
+          40,
+          -95
+        ]
+      },
+      "proposed_role": "dispenser_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1382,
+      "triangles": 1324
+    },
+    {
+      "cad_hash": "d46c9e26cd165dfb",
+      "component_id": "chute-133",
+      "original_name": "Chute",
+      "mesh_index": 133,
+      "hierarchy_path": "factory-assembly/Chute_133",
+      "transform": {
+        "translation_mm": [
+          -60,
+          14,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -68,
+          6,
+          -56
+        ],
+        "max": [
+          -52,
+          22,
+          -38
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "8b44361bb6e28189",
+      "component_id": "chute-134",
+      "original_name": "Chute",
+      "mesh_index": 134,
+      "hierarchy_path": "factory-assembly/Chute_134",
+      "transform": {
+        "translation_mm": [
+          -60,
+          14,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 16,
+        "y": 16,
+        "z": 18
+      },
+      "bounds_mm": {
+        "min": [
+          -68,
+          6,
+          -113
+        ],
+        "max": [
+          -52,
+          22,
+          -95
+        ]
+      },
+      "proposed_role": "chute",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 1076,
+      "triangles": 1112
+    },
+    {
+      "cad_hash": "4047fc4ecd983e5d",
+      "component_id": "dispenser-shaft-135",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 135,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_135",
+      "transform": {
+        "translation_mm": [
+          -60,
+          31,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          -61,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          -59,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "068ce21b9eef03e8",
+      "component_id": "dispenser-shaft-136",
+      "original_name": "Dispenser Shaft",
+      "mesh_index": 136,
+      "hierarchy_path": "factory-assembly/Dispenser Shaft_136",
+      "transform": {
+        "translation_mm": [
+          -60,
+          31,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 10
+      },
+      "bounds_mm": {
+        "min": [
+          -61,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          -59,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "proposed_role": "dispenser_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "4dd82ac9cda8027b",
+      "component_id": "storage-137",
+      "original_name": "Storage",
+      "mesh_index": 137,
+      "hierarchy_path": "factory-assembly/Storage_137",
+      "transform": {
+        "translation_mm": [
+          -60,
+          60,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          -75,
+          40,
+          -62
+        ],
+        "max": [
+          -45,
+          80,
+          -32
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": 1,
+      "proposed_product_mapping": "P1",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "e79f32db0f5939fc",
+      "component_id": "storage-138",
+      "original_name": "Storage",
+      "mesh_index": 138,
+      "hierarchy_path": "factory-assembly/Storage_138",
+      "transform": {
+        "translation_mm": [
+          -60,
+          60,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 30,
+        "y": 40,
+        "z": 30
+      },
+      "bounds_mm": {
+        "min": [
+          -75,
+          40,
+          -119
+        ],
+        "max": [
+          -45,
+          80,
+          -89
+        ]
+      },
+      "proposed_role": "hopper",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": 1,
+      "proposed_product_mapping": "P1",
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 112,
+      "triangles": 64
+    },
+    {
+      "cad_hash": "01e2fed7969c5d6e",
+      "component_id": "dispenser-139",
+      "original_name": "Dispenser",
+      "mesh_index": 139,
+      "hierarchy_path": "factory-assembly/Dispenser_139",
+      "transform": {
+        "translation_mm": [
+          -60,
+          31.009,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          -67,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          -53,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "a75d498aad666dcd",
+      "component_id": "dispenser-140",
+      "original_name": "Dispenser",
+      "mesh_index": 140,
+      "hierarchy_path": "factory-assembly/Dispenser_140",
+      "transform": {
+        "translation_mm": [
+          -60,
+          31.009,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 14,
+        "y": 13.916,
+        "z": 6
+      },
+      "bounds_mm": {
+        "min": [
+          -67,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          -53,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "proposed_role": "dispenser",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 248,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "9ddd0852b645526b",
+      "component_id": "roller-housing-for-belt-141",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 141,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_141",
+      "transform": {
+        "translation_mm": [
+          0.364,
+          -38.985,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -45.98517608642578,
+          -4
+        ],
+        "max": [
+          6.364025592803955,
+          -31.985177993774414,
+          3.241690295645479e-14
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "dcf24717196fd756",
+      "component_id": "roller-for-belt-142",
+      "original_name": "Roller for Belt",
+      "mesh_index": 142,
+      "hierarchy_path": "factory-assembly/Roller for Belt_142",
+      "transform": {
+        "translation_mm": [
+          150.364,
+          -38.985,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 10,
+        "y": 9.927,
+        "z": 24
+      },
+      "bounds_mm": {
+        "min": [
+          145.36402893066406,
+          -43.94872283935547,
+          -2
+        ],
+        "max": [
+          155.36402893066406,
+          -34.02163314819336,
+          22
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "bbe31235bf20202f",
+      "component_id": "roller-for-belt-143",
+      "original_name": "Roller for Belt",
+      "mesh_index": 143,
+      "hierarchy_path": "factory-assembly/Roller for Belt_143",
+      "transform": {
+        "translation_mm": [
+          0.364,
+          -38.985,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 10,
+        "y": 9.927,
+        "z": 24
+      },
+      "bounds_mm": {
+        "min": [
+          -4.635974407196045,
+          -43.94872283935547,
+          -2
+        ],
+        "max": [
+          5.364025592803955,
+          -34.02163314819336,
+          22
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "d06c3d7b74a10df9",
+      "component_id": "roller-housing-for-belt-144",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 144,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_144",
+      "transform": {
+        "translation_mm": [
+          0.364,
+          -38.985,
+          22
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -45.98517608642578,
+          20
+        ],
+        "max": [
+          6.364025592803955,
+          -31.985177993774414,
+          24
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "8e518e2088432afc",
+      "component_id": "roller-housing-for-belt-145",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 145,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_145",
+      "transform": {
+        "translation_mm": [
+          150.364,
+          -38.985,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          144.36402893066406,
+          -45.98517608642578,
+          -4
+        ],
+        "max": [
+          156.36402893066406,
+          -31.985177993774414,
+          -1.0150274717957153e-12
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "166b2ed76e2d0dfe",
+      "component_id": "roller-housing-for-belt-146",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 146,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_146",
+      "transform": {
+        "translation_mm": [
+          150.364,
+          -38.985,
+          22
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          144.36402893066406,
+          -45.98517608642578,
+          20
+        ],
+        "max": [
+          156.36402893066406,
+          -31.985177993774414,
+          24
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "3ebd886144f48376",
+      "component_id": "roller-shaft-for-belt-147",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 147,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_147",
+      "transform": {
+        "translation_mm": [
+          150.364,
+          -38.985,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 32
+      },
+      "bounds_mm": {
+        "min": [
+          149.36402893066406,
+          -39.97788619995117,
+          -6
+        ],
+        "max": [
+          151.36402893066406,
+          -37.992469787597656,
+          26
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "7274f0818c57099f",
+      "component_id": "roller-shaft-for-belt-148",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 148,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_148",
+      "transform": {
+        "translation_mm": [
+          0.364,
+          -38.985,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 32
+      },
+      "bounds_mm": {
+        "min": [
+          -0.6359742879867554,
+          -39.97788619995117,
+          -6
+        ],
+        "max": [
+          1.3640257120132446,
+          -37.992469787597656,
+          26
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "dd2ce252164ca833",
+      "component_id": "conveyer-belt-149",
+      "original_name": "Conveyer Belt",
+      "mesh_index": 149,
+      "hierarchy_path": "factory-assembly/Conveyer Belt_149",
+      "transform": {
+        "translation_mm": [
+          75.342,
+          -38.985,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 161.956,
+        "y": 12,
+        "z": 20
+      },
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -44.98517608642578,
+          -6.938893903907228e-15
+        ],
+        "max": [
+          156.32028198242188,
+          -32.98517608642578,
+          20
+        ]
+      },
+      "proposed_role": "conveyor",
+      "classification_confidence": 1,
+      "proposed_line": 1,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 252,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "1f4c9f9456a9cb35",
+      "component_id": "roller-housing-for-belt-150",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 150,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_150",
+      "transform": {
+        "translation_mm": [
+          0.364,
+          -38.985,
+          -35
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -45.98517608642578,
+          -37
+        ],
+        "max": [
+          6.364025592803955,
+          -31.985177993774414,
+          -33
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "10d541a3f3d76d8d",
+      "component_id": "roller-housing-for-belt-151",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 151,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_151",
+      "transform": {
+        "translation_mm": [
+          0.364,
+          -38.985,
+          -92
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -45.98517608642578,
+          -94
+        ],
+        "max": [
+          6.364025592803955,
+          -31.985177993774414,
+          -90
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "3bf1636a24c4e804",
+      "component_id": "roller-for-belt-152",
+      "original_name": "Roller for Belt",
+      "mesh_index": 152,
+      "hierarchy_path": "factory-assembly/Roller for Belt_152",
+      "transform": {
+        "translation_mm": [
+          0.364,
+          -38.985,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 10,
+        "y": 9.927,
+        "z": 24
+      },
+      "bounds_mm": {
+        "min": [
+          -4.635974407196045,
+          -43.94872283935547,
+          -59
+        ],
+        "max": [
+          5.364025592803955,
+          -34.02163314819336,
+          -35
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "87829b8e359aae78",
+      "component_id": "roller-for-belt-153",
+      "original_name": "Roller for Belt",
+      "mesh_index": 153,
+      "hierarchy_path": "factory-assembly/Roller for Belt_153",
+      "transform": {
+        "translation_mm": [
+          0.364,
+          -38.985,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 10,
+        "y": 9.927,
+        "z": 24
+      },
+      "bounds_mm": {
+        "min": [
+          -4.635974407196045,
+          -43.94872283935547,
+          -116
+        ],
+        "max": [
+          5.364025592803955,
+          -34.02163314819336,
+          -92
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "3bd9f83a6d93540b",
+      "component_id": "conveyer-belt-154",
+      "original_name": "Conveyer Belt",
+      "mesh_index": 154,
+      "hierarchy_path": "factory-assembly/Conveyer Belt_154",
+      "transform": {
+        "translation_mm": [
+          75.342,
+          -38.985,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 161.956,
+        "y": 12,
+        "z": 20
+      },
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -44.98517608642578,
+          -57
+        ],
+        "max": [
+          156.32028198242188,
+          -32.98517608642578,
+          -37
+        ]
+      },
+      "proposed_role": "conveyor",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 252,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "bc981ae60898a892",
+      "component_id": "conveyer-belt-155",
+      "original_name": "Conveyer Belt",
+      "mesh_index": 155,
+      "hierarchy_path": "factory-assembly/Conveyer Belt_155",
+      "transform": {
+        "translation_mm": [
+          75.342,
+          -38.985,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 161.956,
+        "y": 12,
+        "z": 20
+      },
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -44.98517608642578,
+          -114
+        ],
+        "max": [
+          156.32028198242188,
+          -32.98517608642578,
+          -94
+        ]
+      },
+      "proposed_role": "conveyor",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 252,
+      "triangles": 232
+    },
+    {
+      "cad_hash": "95b0bf2288ea7a53",
+      "component_id": "roller-housing-for-belt-156",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 156,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_156",
+      "transform": {
+        "translation_mm": [
+          150.364,
+          -38.985,
+          -35
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          144.36402893066406,
+          -45.98517608642578,
+          -37
+        ],
+        "max": [
+          156.36402893066406,
+          -31.985177993774414,
+          -33
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "845b77f3403f50d0",
+      "component_id": "roller-housing-for-belt-157",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 157,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_157",
+      "transform": {
+        "translation_mm": [
+          150.364,
+          -38.985,
+          -92
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          144.36402893066406,
+          -45.98517608642578,
+          -94
+        ],
+        "max": [
+          156.36402893066406,
+          -31.985177993774414,
+          -90
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "8eb53a89b9b26eb5",
+      "component_id": "roller-housing-for-belt-158",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 158,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_158",
+      "transform": {
+        "translation_mm": [
+          150.364,
+          -38.985,
+          -59
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          144.36402893066406,
+          -45.98517608642578,
+          -61
+        ],
+        "max": [
+          156.36402893066406,
+          -31.985177993774414,
+          -57
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "efce72b2c65be9bd",
+      "component_id": "roller-housing-for-belt-159",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 159,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_159",
+      "transform": {
+        "translation_mm": [
+          150.364,
+          -38.985,
+          -116
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          144.36402893066406,
+          -45.98517608642578,
+          -118
+        ],
+        "max": [
+          156.36402893066406,
+          -31.985177993774414,
+          -114
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "f1a3f3a0599da41a",
+      "component_id": "roller-shaft-for-belt-160",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 160,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_160",
+      "transform": {
+        "translation_mm": [
+          150.364,
+          -38.985,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 32
+      },
+      "bounds_mm": {
+        "min": [
+          149.36402893066406,
+          -39.97788619995117,
+          -63
+        ],
+        "max": [
+          151.36402893066406,
+          -37.992469787597656,
+          -31
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "16b459a07f2d1e1a",
+      "component_id": "roller-shaft-for-belt-161",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 161,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_161",
+      "transform": {
+        "translation_mm": [
+          150.364,
+          -38.985,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 32
+      },
+      "bounds_mm": {
+        "min": [
+          149.36402893066406,
+          -39.97788619995117,
+          -120
+        ],
+        "max": [
+          151.36402893066406,
+          -37.992469787597656,
+          -88
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "96d87a1d885fc1d8",
+      "component_id": "roller-shaft-for-belt-162",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 162,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_162",
+      "transform": {
+        "translation_mm": [
+          0.364,
+          -38.985,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 32
+      },
+      "bounds_mm": {
+        "min": [
+          -0.6359742879867554,
+          -39.97788619995117,
+          -63
+        ],
+        "max": [
+          1.3640257120132446,
+          -37.992469787597656,
+          -31
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "096cf00484d75467",
+      "component_id": "roller-shaft-for-belt-163",
+      "original_name": "Roller Shaft for Belt",
+      "mesh_index": 163,
+      "hierarchy_path": "factory-assembly/Roller Shaft for Belt_163",
+      "transform": {
+        "translation_mm": [
+          0.364,
+          -38.985,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 2,
+        "y": 1.985,
+        "z": 32
+      },
+      "bounds_mm": {
+        "min": [
+          -0.6359742879867554,
+          -39.97788619995117,
+          -120
+        ],
+        "max": [
+          1.3640257120132446,
+          -37.992469787597656,
+          -88
+        ]
+      },
+      "proposed_role": "roller_shaft",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 108,
+      "triangles": 100
+    },
+    {
+      "cad_hash": "8ee295cbfe07fdc3",
+      "component_id": "roller-for-belt-164",
+      "original_name": "Roller for Belt",
+      "mesh_index": 164,
+      "hierarchy_path": "factory-assembly/Roller for Belt_164",
+      "transform": {
+        "translation_mm": [
+          150.364,
+          -38.985,
+          -47
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 10,
+        "y": 9.927,
+        "z": 24
+      },
+      "bounds_mm": {
+        "min": [
+          145.36402893066406,
+          -43.94872283935547,
+          -59
+        ],
+        "max": [
+          155.36402893066406,
+          -34.02163314819336,
+          -35
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "e94efe35f93ded6b",
+      "component_id": "roller-for-belt-165",
+      "original_name": "Roller for Belt",
+      "mesh_index": 165,
+      "hierarchy_path": "factory-assembly/Roller for Belt_165",
+      "transform": {
+        "translation_mm": [
+          150.364,
+          -38.985,
+          -104
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 10,
+        "y": 9.927,
+        "z": 24
+      },
+      "bounds_mm": {
+        "min": [
+          145.36402893066406,
+          -43.94872283935547,
+          -116
+        ],
+        "max": [
+          155.36402893066406,
+          -34.02163314819336,
+          -92
+        ]
+      },
+      "proposed_role": "roller",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 216,
+      "triangles": 208
+    },
+    {
+      "cad_hash": "9bf0bf193eaede56",
+      "component_id": "roller-housing-for-belt-166",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 166,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_166",
+      "transform": {
+        "translation_mm": [
+          0.364,
+          -38.985,
+          -59
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -45.98517608642578,
+          -61
+        ],
+        "max": [
+          6.364025592803955,
+          -31.985177993774414,
+          -57
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 2,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    },
+    {
+      "cad_hash": "54e4d3f17bcd0a61",
+      "component_id": "roller-housing-for-belt-167",
+      "original_name": "Roller Housing for Belt",
+      "mesh_index": 167,
+      "hierarchy_path": "factory-assembly/Roller Housing for Belt_167",
+      "transform": {
+        "translation_mm": [
+          0.364,
+          -38.985,
+          -116
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "units": "millimeter",
+      "dimensions_mm": {
+        "x": 12,
+        "y": 14,
+        "z": 4
+      },
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -45.98517608642578,
+          -118
+        ],
+        "max": [
+          6.364025592803955,
+          -31.985177993774414,
+          -114
+        ]
+      },
+      "proposed_role": "roller_housing",
+      "classification_confidence": 1,
+      "proposed_line": 3,
+      "hopper_position": null,
+      "proposed_product_mapping": null,
+      "provenance": "CAD",
+      "approval_state": "PENDING",
+      "vertices": 156,
+      "triangles": 136
+    }
+  ]
+}

@@ -1,0 +1,618 @@
+import { useEffect, useRef, useState } from 'react'
+import * as THREE from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { getCadAssetUrl, apiFetch, WsConnectionStatus } from '../../api/client'
+
+interface DigitalTwin3DViewProps {
+  twinData?: any
+  systemRunning?: boolean
+  wsStatus?: WsConnectionStatus
+  userRole?: string | null
+  heightClass?: string
+}
+
+const DEFAULT_STORAGE_COORD: [number, number, number] = [121, -29, 28]
+
+const SKU_COLORS: Record<string, string> = {
+  P1: '#ef4444',
+  P2: '#eab308',
+  P3: '#3b82f6',
+  P4: '#22c55e',
+}
+
+interface CameraPreset {
+  label: string
+  position: [number, number, number]
+  target: [number, number, number]
+}
+
+const TWIN_PRESETS: Record<string, CameraPreset> = {
+  overview: { label: 'Overview', position: [45, 210, 210], target: [35, -5, -47] },
+  line1: { label: 'Line 1', position: [10, 95, 110], target: [10, -5, 10] },
+  line2: { label: 'Line 2', position: [10, 95, 50], target: [10, -5, -47] },
+  line3: { label: 'Line 3', position: [10, 95, -10], target: [10, -5, -104] },
+  main_conveyor: { label: 'Main & Branches', position: [195, 85, -40], target: [105, -35, -47] },
+}
+
+export default function DigitalTwin3DView({
+  twinData,
+  systemRunning = false,
+  wsStatus = 'DISCONNECTED',
+  userRole = 'viewer',
+  heightClass = 'h-[540px]',
+}: DigitalTwin3DViewProps) {
+  const mountRef = useRef<HTMLDivElement>(null)
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
+  const controlsRef = useRef<OrbitControls | null>(null)
+
+  const [activePreset, setActivePreset] = useState<string>('overview')
+  const [lastCommandResult, setLastCommandResult] = useState<string | null>(null)
+  const [isSubmittingCmd, setIsSubmittingCmd] = useState(false)
+  const [twinAssetError, setTwinAssetError] = useState<string | null>(null)
+  const [meshCount, setMeshCount] = useState<number>(0)
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null)
+  const [showLabels, setShowLabels] = useState<boolean>(true)
+  const [projectedLabels, setProjectedLabels] = useState<Array<{ id: string; text: string; x: number; y: number; condition: string }>>([])
+
+  const boxesRef = useRef<Map<string, THREE.Mesh>>(new Map())
+  const boxDisplayPosRef = useRef<Map<string, THREE.Vector3>>(new Map())
+  const assetMeshesRef = useRef<Map<string, THREE.Mesh[]>>(new Map())
+  const ballsGroupRef = useRef<THREE.Group | null>(null)
+  const ballGeomRef = useRef<THREE.SphereGeometry | null>(null)
+  const ballMaterialsRef = useRef<Record<string, THREE.MeshPhysicalMaterial>>({})
+  const twinDataRef = useRef<any>(twinData)
+  const showLabelsRef = useRef<boolean>(showLabels)
+
+  useEffect(() => {
+    twinDataRef.current = twinData
+  }, [twinData])
+
+  useEffect(() => {
+    showLabelsRef.current = showLabels
+  }, [showLabels])
+
+  useEffect(() => {
+    if (!mountRef.current) return
+
+    const width = mountRef.current.clientWidth || 800
+    const height = mountRef.current.clientHeight || 520
+
+    const scene = new THREE.Scene()
+    scene.background = new THREE.Color('#050507')
+
+    const camera = new THREE.PerspectiveCamera(42, width / height, 1, 2000)
+    camera.up.set(0, 1, 0)
+    camera.position.set(...TWIN_PRESETS.overview.position)
+    cameraRef.current = camera
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true })
+    renderer.setSize(width, height)
+    renderer.setPixelRatio(window.devicePixelRatio)
+    mountRef.current.appendChild(renderer.domElement)
+
+    const controls = new OrbitControls(camera, renderer.domElement)
+    controls.enableDamping = true
+    controls.dampingFactor = 0.08
+    controls.target.set(...TWIN_PRESETS.overview.target)
+    controls.update()
+    controlsRef.current = controls
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.25)
+    dirLight.position.set(80, 240, 140)
+    scene.add(dirLight)
+    const fillLight = new THREE.DirectionalLight(0xfb923c, 0.35)
+    fillLight.position.set(-100, 120, -160)
+    scene.add(fillLight)
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6))
+
+    const grid = new THREE.GridHelper(320, 32, '#27272a', '#121216')
+    grid.position.y = -46
+    scene.add(grid)
+
+    let cancelled = false
+    setTwinAssetError(null)
+
+    // Load exact aligned SolidWorks CAD geometry + mapping + asset definitions
+    Promise.all([
+      fetch(getCadAssetUrl('/cad-files/scenes/factory-real-geometry.json')).then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status} loading factory-real-geometry.json`)
+        return r.json()
+      }),
+      fetch(getCadAssetUrl('/cad-files/cad_mapping.json')).then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status} loading cad_mapping.json`)
+        return r.json()
+      }),
+      apiFetch<any>('/telemetry/assets').catch(() => null),
+    ])
+      .then(([geomData, mapData, assetMeta]) => {
+        if (cancelled) return
+        if (!geomData?.meshes?.length) {
+          throw new Error('Twin CAD geometry contains 0 meshes')
+        }
+
+        // Map component_id -> canonical 19 asset_id
+        const compToAsset: Record<string, string> = {}
+        if (assetMeta?.definitions) {
+          Object.values(assetMeta.definitions).forEach((def: any) => {
+            ;(def.cad_component_ids || []).forEach((cid: string) => {
+              compToAsset[cid] = def.asset_id
+            })
+          })
+        }
+
+        const compByIdx: Record<number, any> = {}
+        ;(mapData?.components || []).forEach((c: any) => {
+          compByIdx[c.mesh_index] = c
+        })
+
+        const assetMap = new Map<string, THREE.Mesh[]>()
+        let loaded = 0
+
+        geomData.meshes.forEach((m: any, idx: number) => {
+          const comp = compByIdx[idx]
+          const role = comp?.proposed_role || ''
+          // Simplify minor nonfunctional housing shells only in Twin
+          if (role === 'roller_housing' || role === 'dispenser_housing') {
+            return
+          }
+          if (!m.positions || m.positions.length === 0) return
+
+          const geom = new THREE.BufferGeometry()
+          geom.setAttribute('position', new THREE.Float32BufferAttribute(m.positions, 3))
+          if (m.normals?.length) {
+            geom.setAttribute('normal', new THREE.Float32BufferAttribute(m.normals, 3))
+          } else {
+            geom.computeVertexNormals()
+          }
+          if (m.indices?.length) {
+            geom.setIndex(m.indices)
+          }
+
+          const cid = comp?.component_id || m.id || `mesh-${idx}`
+          const assetId = compToAsset[cid] || (
+            role === 'conveyor' && comp?.proposed_line ? `L${comp.proposed_line}_PRODUCT_CONVEYOR` : 'MAIN_BOX_CONVEYOR'
+          )
+
+          let baseHex = '#475569'
+          if (role === 'hopper') baseHex = '#64748b'
+          else if (role === 'dispenser' || role === 'dispenser_shaft') baseHex = '#eab308'
+          else if (role === 'chute') baseHex = '#94a3b8'
+          else if (role === 'conveyor') baseHex = '#1e293b'
+
+          const mat = new THREE.MeshStandardMaterial({
+            color: baseHex,
+            metalness: 0.2,
+            roughness: 0.55,
+            transparent: true,
+            opacity: role === 'hopper' ? 0.65 : 0.9,
+            side: THREE.DoubleSide,
+          })
+
+          const mesh = new THREE.Mesh(geom, mat)
+          mesh.name = assetId
+          mesh.userData = { assetId, componentId: cid, role, baseHex }
+          scene.add(mesh)
+          loaded += 1
+
+          const list = assetMap.get(assetId) || []
+          list.push(mesh)
+          assetMap.set(assetId, list)
+        })
+
+        assetMeshesRef.current = assetMap
+        setMeshCount(loaded)
+      })
+      .catch(err => {
+        if (!cancelled) {
+          setTwinAssetError(`Twin Geometry Error: ${err?.message || 'Unable to load aligned CAD meshes'}`)
+        }
+      })
+
+    // Fleet of 6 boxes starting at identical storage coordinate [121, -29, 28]
+    const boxGeom = new THREE.BoxGeometry(17.2, 8.0, 14.15)
+    const boxMap = new Map<string, THREE.Mesh>()
+    const posMap = new Map<string, THREE.Vector3>()
+    for (let i = 1; i <= 6; i++) {
+      const boxId = `BOX-0${i}`
+      const boxMat = new THREE.MeshStandardMaterial({
+        color: '#f59e0b',
+        metalness: 0.3,
+        roughness: 0.4,
+        transparent: true,
+        opacity: 0.95,
+      })
+      const b = new THREE.Mesh(boxGeom, boxMat)
+      b.position.set(...DEFAULT_STORAGE_COORD)
+      b.name = boxId
+      b.userData = { boxId }
+      scene.add(b)
+      boxMap.set(boxId, b)
+      posMap.set(boxId, new THREE.Vector3(...DEFAULT_STORAGE_COORD))
+    }
+    boxesRef.current = boxMap
+    boxDisplayPosRef.current = posMap
+
+    // Observed balls group (3 mm glass-marble balls driven exclusively from telemetry)
+    const ballsGroup = new THREE.Group()
+    scene.add(ballsGroup)
+    ballsGroupRef.current = ballsGroup
+
+    const ballGeom = new THREE.SphereGeometry(1.5, 10, 10)
+    ballGeomRef.current = ballGeom
+    Object.entries(SKU_COLORS).forEach(([sku, hex]) => {
+      ballMaterialsRef.current[sku] = new THREE.MeshPhysicalMaterial({
+        color: hex,
+        roughness: 0.08,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0.88,
+      })
+    })
+
+    // Raycaster for clicking any asset or box
+    const raycaster = new THREE.Raycaster()
+    const mouse = new THREE.Vector2()
+    const handleClick = (event: MouseEvent) => {
+      if (!mountRef.current) return
+      const rect = mountRef.current.getBoundingClientRect()
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
+      raycaster.setFromCamera(mouse, camera)
+      const intersects = raycaster.intersectObjects(scene.children, false)
+      if (intersects.length > 0) {
+        const hit = intersects[0].object
+        if (hit.userData?.assetId) {
+          setSelectedAssetId(hit.userData.assetId)
+        } else if (hit.userData?.boxId) {
+          setSelectedAssetId(hit.userData.boxId)
+        }
+      }
+    }
+    const domElem = renderer.domElement
+    domElem.addEventListener('click', handleClick)
+
+    // Render loop driven strictly by observed telemetry (smooth display-only lerp, NO fake production timer)
+    let animId: number
+    let frameTick = 0
+    const anchorCoords: Array<{ id: string; text: string; pos: THREE.Vector3 }> = [
+      { id: 'L1_PRODUCT_CONVEYOR', text: 'L1', pos: new THREE.Vector3(-85, 12, 10) },
+      { id: 'L2_PRODUCT_CONVEYOR', text: 'L2', pos: new THREE.Vector3(-85, 12, -47) },
+      { id: 'L3_PRODUCT_CONVEYOR', text: 'L3', pos: new THREE.Vector3(-85, 12, -104) },
+      { id: 'MAIN_BOX_CONVEYOR', text: 'MAIN', pos: new THREE.Vector3(121, -20, 32) },
+    ]
+
+    const animate = () => {
+      animId = requestAnimationFrame(animate)
+      controls.update()
+      frameTick += 1
+
+      const td = twinDataRef.current
+      const assetsTwin = td?.assets || {}
+
+      // Color asset meshes strictly from observed Twin condition
+      assetMeshesRef.current.forEach((meshes, aid) => {
+        const aState = assetsTwin[aid]
+        const cond = aState?.condition || 'HEALTHY'
+        meshes.forEach((mesh) => {
+          const mat = mesh.material as THREE.MeshStandardMaterial
+          const baseHex = mesh.userData?.baseHex || '#475569'
+          if (cond === 'SENSOR_LOST' || cond === 'STALE' || cond === 'UNCERTAIN') {
+            mat.color.set('#a855f7')
+            mat.opacity = 0.42
+          } else if (cond === 'PROTECTED_STOP' || cond === 'TRIPPED') {
+            mat.color.set('#ef4444')
+            mat.opacity = 0.92
+          } else if (cond === 'DEGRADED' || cond === 'WARNING') {
+            mat.color.set('#f59e0b')
+            mat.opacity = 0.88
+          } else {
+            mat.color.set(baseHex)
+            mat.opacity = mesh.userData?.role === 'hopper' ? 0.65 : 0.9
+          }
+        })
+      })
+
+      // Update observed boxes with display-only smoothing
+      if (td && Array.isArray(td.observed_boxes)) {
+        td.observed_boxes.forEach((bx: any) => {
+          const mesh = boxesRef.current.get(bx.id)
+          const disp = boxDisplayPosRef.current.get(bx.id)
+          if (mesh && disp) {
+            const targetVec = new THREE.Vector3(bx.x_mm, bx.y_mm, bx.z_mm)
+            // Instant snap on storage reset, smooth display interpolation in transit
+            if (bx.state === 'STORAGE' || disp.distanceTo(targetVec) > 60) {
+              disp.copy(targetVec)
+            } else {
+              disp.lerp(targetVec, 0.35)
+            }
+            mesh.position.copy(disp)
+            const mat = mesh.material as THREE.MeshStandardMaterial
+            if (bx.observation_quality === 'UNCERTAIN') {
+              mat.color.set('#a855f7')
+              mat.opacity = 0.55
+            } else if (bx.state === 'FILLING') {
+              mat.color.set('#fb923c')
+              mat.opacity = 0.95
+            } else if (bx.state === 'STORAGE') {
+              mat.color.set('#f59e0b')
+              mat.opacity = 0.95
+            } else {
+              mat.color.set('#38bdf8')
+              mat.opacity = 0.95
+            }
+          }
+        })
+      }
+
+      // Observed active balls (transit balls + packed balls inside active boxes)
+      if (ballsGroupRef.current && ballGeomRef.current && td) {
+        const group = ballsGroupRef.current
+        while (group.children.length > 0) {
+          group.remove(group.children[0])
+        }
+        const obsBalls = Array.isArray(td.observed_active_balls) ? td.observed_active_balls : []
+        obsBalls.forEach((bl: any) => {
+          const mat = ballMaterialsRef.current[bl.sku] || ballMaterialsRef.current.P1
+          const sphere = new THREE.Mesh(ballGeomRef.current!, mat)
+          sphere.position.set(bl.x_mm, bl.y_mm, bl.z_mm)
+          group.add(sphere)
+        })
+        if (Array.isArray(td.observed_boxes)) {
+          td.observed_boxes.forEach((bx: any) => {
+            if (bx.state === 'STORAGE' || !bx.contents) return
+            const disp = boxDisplayPosRef.current.get(bx.id)
+            const bxPos = disp || new THREE.Vector3(bx.x_mm, bx.y_mm, bx.z_mm)
+            let idx = 0
+            Object.entries(bx.contents).forEach(([sku, count]) => {
+              const mat = ballMaterialsRef.current[sku] || ballMaterialsRef.current.P1
+              for (let k = 0; k < Number(count); k++) {
+                const col = idx % 5
+                const row = Math.floor(idx / 5) % 4
+                const layer = Math.floor(idx / 20)
+                const sphere = new THREE.Mesh(ballGeomRef.current!, mat)
+                sphere.position.set(
+                  bxPos.x - 6 + col * 3.0,
+                  bxPos.y - 2 + layer * 3.0,
+                  bxPos.z - 4.5 + row * 3.0
+                )
+                group.add(sphere)
+                idx += 1
+              }
+            })
+          })
+        }
+      }
+
+      // Project crisp minimal labels every 8 frames
+      if (showLabelsRef.current && frameTick % 8 === 0 && mountRef.current) {
+        const w = mountRef.current.clientWidth
+        const h = mountRef.current.clientHeight
+        const nextLabels = anchorCoords.map(a => {
+          const p = a.pos.clone().project(camera)
+          return {
+            id: a.id,
+            text: a.text,
+            x: (p.x * 0.5 + 0.5) * w,
+            y: (-p.y * 0.5 + 0.5) * h,
+            condition: assetsTwin[a.id]?.condition || 'HEALTHY',
+          }
+        }).filter(l => l.x > 20 && l.x < w - 20 && l.y > 20 && l.y < h - 40)
+        setProjectedLabels(nextLabels)
+      }
+
+      renderer.render(scene, camera)
+    }
+    animate()
+
+    const handleResize = () => {
+      if (!mountRef.current) return
+      const w = mountRef.current.clientWidth
+      const h = mountRef.current.clientHeight
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h
+        camera.updateProjectionMatrix()
+        renderer.setSize(w, h)
+      }
+    }
+    const resizeObs = new ResizeObserver(handleResize)
+    resizeObs.observe(mountRef.current)
+    window.addEventListener('resize', handleResize)
+
+    return () => {
+      cancelled = true
+      resizeObs.disconnect()
+      domElem.removeEventListener('click', handleClick)
+      window.removeEventListener('resize', handleResize)
+      cancelAnimationFrame(animId)
+      controls.dispose()
+      renderer.dispose()
+      if (mountRef.current && renderer.domElement) {
+        mountRef.current.removeChild(renderer.domElement)
+      }
+    }
+  }, [])
+
+  const applyPreset = (key: string) => {
+    setActivePreset(key)
+    const p = TWIN_PRESETS[key]
+    if (p && cameraRef.current && controlsRef.current) {
+      cameraRef.current.position.set(...p.position)
+      controlsRef.current.target.set(...p.target)
+      controlsRef.current.update()
+    }
+  }
+
+  const sendTwinCommand = async (commandType: string, target?: string) => {
+    setIsSubmittingCmd(true)
+    try {
+      const res = await apiFetch<any>('/twin/command', {
+        method: 'POST',
+        body: JSON.stringify({ command_type: commandType, target }),
+      })
+      setLastCommandResult(`ACK ${res.command_id}: ${res.command_type} -> ${res.status}`)
+      setTimeout(() => setLastCommandResult(null), 6000)
+    } catch (err: any) {
+      setLastCommandResult(`REJECTED: ${err.message}`)
+      setTimeout(() => setLastCommandResult(null), 6000)
+    } finally {
+      setIsSubmittingCmd(false)
+    }
+  }
+
+  const sensorSummary = twinData?.sensor_health_summary
+  const hasSensorIssue = sensorSummary && !sensorSummary.all_sensors_healthy
+  const selectedAsset = selectedAssetId ? twinData?.assets?.[selectedAssetId] : null
+  const selectedBox = selectedAssetId?.startsWith('BOX-')
+    ? (twinData?.observed_boxes || []).find((b: any) => b.id === selectedAssetId)
+    : null
+  const canCommand = userRole === 'operator' || userRole === 'admin'
+
+  return (
+    <div className="space-y-4">
+      <div className={`relative w-full ${heightClass} bg-[#050507] rounded-2xl overflow-hidden border border-white/10 shadow-2xl`}>
+        <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+
+        {/* Clean Asset Labels */}
+        {showLabels && projectedLabels.map(lbl => (
+          <button
+            key={lbl.id}
+            onClick={() => setSelectedAssetId(lbl.id)}
+            style={{ left: `${lbl.x}px`, top: `${lbl.y}px` }}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border backdrop-blur transition ${
+              lbl.condition === 'PROTECTED_STOP' || lbl.condition === 'TRIPPED'
+                ? 'bg-red-950/90 border-red-500 text-red-200'
+                : lbl.condition === 'SENSOR_LOST' || lbl.condition === 'STALE'
+                ? 'bg-purple-950/90 border-purple-500 text-purple-200'
+                : 'bg-zinc-900/85 border-zinc-700 text-zinc-200 hover:border-orange-400'
+            }`}
+          >
+            {lbl.text}
+          </button>
+        ))}
+
+        {/* Header Overlay */}
+        <div className="absolute top-4 left-4 bg-zinc-950/90 backdrop-blur border border-zinc-800 px-3.5 py-1.5 rounded-xl text-xs font-mono flex items-center gap-2">
+          <span className={`w-2 h-2 rounded-full ${
+            twinAssetError ? 'bg-red-500' :
+            wsStatus === 'STALE' || hasSensorIssue ? 'bg-purple-400 animate-pulse' :
+            wsStatus === 'CONNECTED' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+          }`}></span>
+          <span className="text-white font-semibold">Observed Digital Twin</span>
+          <span className="text-zinc-600">|</span>
+          <span className="text-orange-400">{meshCount > 0 ? `${meshCount} Aligned CAD Meshes` : 'Loading CAD...'}</span>
+          <span className="text-zinc-600">|</span>
+          <span className="text-zinc-400">{wsStatus}</span>
+        </div>
+
+        {/* Camera Presets + Labels Toggle */}
+        <div className="absolute top-4 right-4 flex items-center gap-1 bg-zinc-950/90 backdrop-blur border border-zinc-800 p-1 rounded-xl text-xs">
+          {Object.entries(TWIN_PRESETS).map(([k, p]) => (
+            <button
+              key={k}
+              onClick={() => applyPreset(k)}
+              className={`px-2.5 py-1 rounded-lg font-medium transition ${
+                activePreset === k ? 'bg-orange-500 text-black font-semibold' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+          <button
+            onClick={() => setShowLabels(v => !v)}
+            className={`px-2.5 py-1 rounded-lg font-mono text-[11px] border-l border-zinc-800 ml-1 ${
+              showLabels ? 'text-orange-400' : 'text-zinc-500'
+            }`}
+          >
+            Labels
+          </button>
+        </div>
+
+        {/* Stale / Sensor Lost Honest Banner */}
+        {(hasSensorIssue || wsStatus === 'STALE' || wsStatus === 'RECONNECTING') && (
+          <div className="absolute top-14 left-4 bg-purple-950/90 border border-purple-500/70 px-3.5 py-2 rounded-xl text-xs font-mono text-purple-200 max-w-lg">
+            <strong>SENSOR UNCERTAINTY:</strong>{' '}
+            {wsStatus === 'STALE' ? 'WebSocket telemetry stale (>5s). ' : ''}
+            {sensorSummary?.lost_assets?.length > 0 ? `Lost: ${sensorSummary.lost_assets.join(', ')}. ` : ''}
+            {sensorSummary?.stale_assets?.length > 0 ? `Stale: ${sensorSummary.stale_assets.join(', ')}. ` : ''}
+            Twin refuses to fabricate hidden ground truth.
+          </div>
+        )}
+
+        {twinAssetError && (
+          <div className="absolute inset-x-8 top-24 bg-red-950/95 border border-red-600/80 p-3 rounded-xl text-xs font-mono text-red-200">
+            {twinAssetError}
+          </div>
+        )}
+
+        {lastCommandResult && (
+          <div className="absolute top-24 left-4 bg-zinc-900/95 border border-orange-500/60 px-3.5 py-1.5 rounded-xl text-xs font-mono text-orange-200 shadow-lg">
+            {lastCommandResult}
+          </div>
+        )}
+
+        {/* Selected Asset / Box Inspector */}
+        {(selectedAsset || selectedBox) && (
+          <div className="absolute top-16 right-4 w-72 bg-zinc-950/95 border border-zinc-700 rounded-xl p-3.5 text-xs font-mono space-y-2 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-zinc-800 pb-2">
+              <span className="font-bold text-orange-400">{selectedAssetId}</span>
+              <button onClick={() => setSelectedAssetId(null)} className="text-zinc-500 hover:text-white">✕</button>
+            </div>
+            {selectedAsset && (
+              <div className="space-y-1 text-[11px]">
+                <div className="text-zinc-300">{selectedAsset.name}</div>
+                <div className="flex justify-between"><span className="text-zinc-500">Observed Cond:</span><span className="text-white">{selectedAsset.condition}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Health:</span><span className="text-emerald-400">{selectedAsset.health_score != null ? `${Number(selectedAsset.health_score).toFixed(1)}%` : 'MISSING'}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Temperature:</span><span>{selectedAsset.temperature_c != null ? `${Number(selectedAsset.temperature_c).toFixed(1)} °C` : 'MISSING'} ({selectedAsset.temperature_quality})</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Vibration:</span><span>{selectedAsset.vibration_mms != null ? `${Number(selectedAsset.vibration_mms).toFixed(2)} mm/s` : 'MISSING'}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Current:</span><span>{selectedAsset.current_amps != null ? `${Number(selectedAsset.current_amps).toFixed(2)} A` : 'MISSING'}</span></div>
+              </div>
+            )}
+            {selectedBox && (
+              <div className="space-y-1 text-[11px]">
+                <div className="flex justify-between"><span className="text-zinc-500">State:</span><span className="text-white">{selectedBox.state}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Node:</span><span>{selectedBox.current_node}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Fill:</span><span>{selectedBox.fill_count} / {selectedBox.capacity}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Observation:</span><span>{selectedBox.observation_quality || 'FRESH'}</span></div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Bottom Control & Status Bar (No manual Emergency Stop button) */}
+        <div className="absolute bottom-4 left-4 right-4 bg-zinc-950/90 backdrop-blur border border-zinc-800 p-3 rounded-xl flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2">
+            <span className="text-zinc-500 font-semibold uppercase text-[10px] tracking-wider">
+              {canCommand ? 'Authenticated Twin Controls:' : 'Read-Only Twin View:'}
+            </span>
+            {canCommand && (
+              <>
+                <button
+                  onClick={() => sendTwinCommand('PAUSE_LINE', 'line-1')}
+                  disabled={isSubmittingCmd}
+                  className="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-700 hover:border-orange-500 text-zinc-200 font-medium transition disabled:opacity-50"
+                >
+                  Pause Line 1
+                </button>
+                <button
+                  onClick={() => sendTwinCommand('RESUME_LINE', 'line-1')}
+                  disabled={isSubmittingCmd}
+                  className="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-700 hover:border-orange-500 text-zinc-200 font-medium transition disabled:opacity-50"
+                >
+                  Resume Line 1
+                </button>
+              </>
+            )}
+            <span className="text-[11px] text-zinc-500 ml-2">Drag to orbit · Scroll to zoom · Click asset to inspect</span>
+          </div>
+
+          <div className="font-mono text-[11px] text-zinc-400">
+            Active Observed Boxes: <strong className="text-white">{twinData?.observed_box_count ?? 0}</strong> / 6
+            <span className="ml-3 text-zinc-500">
+              ({systemRunning ? '10 Hz STREAM' : 'IDLE'})
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

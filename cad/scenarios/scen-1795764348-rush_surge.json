@@ -1,0 +1,19 @@
+{
+  "scenario_id": "scen-1795764348-rush_surge",
+  "preset_id": "rush_surge",
+  "agent": "rule_based",
+  "total_orders": 3,
+  "completed_orders": 3,
+  "on_time_orders": 0,
+  "on_time_percentage": 0.0,
+  "average_cycle_time_s": 17.68,
+  "line_utilization": {
+    "Line 1": 0.33,
+    "Line 2": 0.33,
+    "Line 3": 0.33
+  },
+  "thermal_trips": 0,
+  "sim_duration_s": 17.68,
+  "steps_executed": 175,
+  "executed_at": 1795764348.8255663
+}

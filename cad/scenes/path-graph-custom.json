@@ -1,0 +1,55 @@
+{
+  "version": "1.0.0",
+  "edges": {
+    "e-storage-L1": {
+      "speed_mm_per_s": 75.0,
+      "capacity": 2,
+      "length_mm": 55.0
+    },
+    "e-main-L1-L2": {
+      "speed_mm_per_s": 50.0,
+      "capacity": 1,
+      "length_mm": 57.0
+    },
+    "e-main-L2-L3": {
+      "speed_mm_per_s": 50.0,
+      "capacity": 1,
+      "length_mm": 57.0
+    },
+    "e-main-L3-sink": {
+      "speed_mm_per_s": 50.0,
+      "capacity": 1,
+      "length_mm": 18.0
+    },
+    "e-br1-enter": {
+      "speed_mm_per_s": 50.0,
+      "capacity": 1,
+      "length_mm": 31.4
+    },
+    "e-br1-return": {
+      "speed_mm_per_s": 50.0,
+      "capacity": 1,
+      "length_mm": 31.4
+    },
+    "e-br2-enter": {
+      "speed_mm_per_s": 50.0,
+      "capacity": 1,
+      "length_mm": 31.4
+    },
+    "e-br2-return": {
+      "speed_mm_per_s": 50.0,
+      "capacity": 1,
+      "length_mm": 31.4
+    },
+    "e-br3-enter": {
+      "speed_mm_per_s": 50.0,
+      "capacity": 1,
+      "length_mm": 31.4
+    },
+    "e-br3-return": {
+      "speed_mm_per_s": 50.0,
+      "capacity": 1,
+      "length_mm": 31.4
+    }
+  }
+}

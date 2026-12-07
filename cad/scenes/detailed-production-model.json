@@ -1,0 +1,5295 @@
+{
+  "schema_version": "1.0.0",
+  "model_type": "Detailed Production Model",
+  "canonical_coordinates": "SolidWorks (X: conveyor, Y: height, Z: depth)",
+  "bounds_mm": {
+    "min": [
+      -81,
+      -46,
+      -128
+    ],
+    "max": [
+      156.364,
+      80,
+      34
+    ]
+  },
+  "component_count": 168,
+  "components": [
+    {
+      "id": "comp-0-conveyer-belt",
+      "name": "Conveyer Belt",
+      "mesh_index": 0,
+      "center_mm": [
+        -0.022,
+        -6,
+        10
+      ],
+      "size_mm": [
+        161.956,
+        12,
+        20
+      ],
+      "bounds_mm": {
+        "min": [
+          -81,
+          -12,
+          0
+        ],
+        "max": [
+          80.95625305175781,
+          0,
+          20
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 232,
+      "vertices": 252,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-1-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 1,
+      "center_mm": [
+        -75,
+        -6,
+        10
+      ],
+      "size_mm": [
+        10,
+        9.927,
+        24
+      ],
+      "bounds_mm": {
+        "min": [
+          -80,
+          -10.963544845581055,
+          -2
+        ],
+        "max": [
+          -70,
+          -1.0364556312561035,
+          22
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-2-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 2,
+      "center_mm": [
+        75,
+        -6,
+        10
+      ],
+      "size_mm": [
+        10,
+        9.927,
+        24
+      ],
+      "bounds_mm": {
+        "min": [
+          70,
+          -10.963544845581055,
+          -2
+        ],
+        "max": [
+          80,
+          -1.0364556312561035,
+          22
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-3-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 3,
+      "center_mm": [
+        -75,
+        -6,
+        10
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        32
+      ],
+      "bounds_mm": {
+        "min": [
+          -76,
+          -6.992708683013916,
+          -6
+        ],
+        "max": [
+          -74,
+          -5.007291316986084,
+          26
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-4-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 4,
+      "center_mm": [
+        75,
+        -6,
+        10
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        32
+      ],
+      "bounds_mm": {
+        "min": [
+          74,
+          -6.992708683013916,
+          -6
+        ],
+        "max": [
+          76,
+          -5.007291316986084,
+          26
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-5-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 5,
+      "center_mm": [
+        -75,
+        -6,
+        22
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          -81,
+          -13,
+          20
+        ],
+        "max": [
+          -69,
+          1,
+          24
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-6-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 6,
+      "center_mm": [
+        75,
+        -6,
+        22
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          69,
+          -13,
+          20
+        ],
+        "max": [
+          81,
+          1,
+          24
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-7-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 7,
+      "center_mm": [
+        -75,
+        -6,
+        -2
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          -81,
+          -13,
+          -4
+        ],
+        "max": [
+          -69,
+          1,
+          5.656199792390681e-13
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-8-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 8,
+      "center_mm": [
+        75,
+        -6,
+        -2
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          69,
+          -13,
+          -4
+        ],
+        "max": [
+          81,
+          1,
+          -4.805497362883604e-13
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-9-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 9,
+      "center_mm": [
+        -60,
+        31,
+        10
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -68,
+          22,
+          1
+        ],
+        "max": [
+          -52,
+          40,
+          19
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-10-chute",
+      "name": "Chute",
+      "mesh_index": 10,
+      "center_mm": [
+        -60,
+        14,
+        10
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -68,
+          6,
+          1
+        ],
+        "max": [
+          -52,
+          22,
+          19
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-11-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 11,
+      "center_mm": [
+        -60,
+        31.009,
+        10
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          -67,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          -53,
+          37.967376708984375,
+          13
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-12-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 12,
+      "center_mm": [
+        -60,
+        31,
+        10
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          -61,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          -59,
+          31.992708206176758,
+          15
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-13-storage",
+      "name": "Storage",
+      "mesh_index": 13,
+      "center_mm": [
+        -60,
+        60,
+        10
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          -75,
+          40,
+          -5
+        ],
+        "max": [
+          -45,
+          80,
+          25
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-14-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 14,
+      "center_mm": [
+        -20,
+        31,
+        10
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          -21,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          -19,
+          31.992708206176758,
+          15
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-15-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 15,
+      "center_mm": [
+        20,
+        31,
+        10
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          19,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          21,
+          31.992708206176758,
+          15
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-16-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 16,
+      "center_mm": [
+        60,
+        31,
+        10
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          59,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          61,
+          31.992708206176758,
+          15
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-17-chute",
+      "name": "Chute",
+      "mesh_index": 17,
+      "center_mm": [
+        -20,
+        14,
+        10
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -28,
+          6,
+          1
+        ],
+        "max": [
+          -12,
+          22,
+          19
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-18-chute",
+      "name": "Chute",
+      "mesh_index": 18,
+      "center_mm": [
+        20,
+        14,
+        10
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          12,
+          6,
+          1
+        ],
+        "max": [
+          28,
+          22,
+          19
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-19-chute",
+      "name": "Chute",
+      "mesh_index": 19,
+      "center_mm": [
+        60,
+        14,
+        10
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          52,
+          6,
+          1
+        ],
+        "max": [
+          68,
+          22,
+          19
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-20-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 20,
+      "center_mm": [
+        -20,
+        31,
+        10
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -28,
+          22,
+          1
+        ],
+        "max": [
+          -12,
+          40,
+          19
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-21-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 21,
+      "center_mm": [
+        20,
+        31,
+        10
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          12,
+          22,
+          1
+        ],
+        "max": [
+          28,
+          40,
+          19
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-22-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 22,
+      "center_mm": [
+        60,
+        31,
+        10
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          52,
+          22,
+          1
+        ],
+        "max": [
+          68,
+          40,
+          19
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-23-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 23,
+      "center_mm": [
+        -20,
+        31.009,
+        10
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          -27,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          -13,
+          37.967376708984375,
+          13
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-24-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 24,
+      "center_mm": [
+        20,
+        31.009,
+        10
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          13,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          27,
+          37.967376708984375,
+          13
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-25-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 25,
+      "center_mm": [
+        60,
+        31.009,
+        10
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          53,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          67,
+          37.967376708984375,
+          13
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-26-storage",
+      "name": "Storage",
+      "mesh_index": 26,
+      "center_mm": [
+        -20,
+        60,
+        10
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          -35,
+          40,
+          -5
+        ],
+        "max": [
+          -5,
+          80,
+          25
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-27-storage",
+      "name": "Storage",
+      "mesh_index": 27,
+      "center_mm": [
+        20,
+        60,
+        10
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          5,
+          40,
+          -5
+        ],
+        "max": [
+          35,
+          80,
+          25
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-28-storage",
+      "name": "Storage",
+      "mesh_index": 28,
+      "center_mm": [
+        60,
+        60,
+        10
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          45,
+          40,
+          -5
+        ],
+        "max": [
+          75,
+          80,
+          25
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-29-conveyer-belt",
+      "name": "Conveyer Belt",
+      "mesh_index": 29,
+      "center_mm": [
+        121,
+        -39,
+        -46.978
+      ],
+      "size_mm": [
+        20,
+        12,
+        161.956
+      ],
+      "bounds_mm": {
+        "min": [
+          111,
+          -45,
+          -127.95625305175781
+        ],
+        "max": [
+          131,
+          -33,
+          34
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 232,
+      "vertices": 252,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-30-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 30,
+      "center_mm": [
+        121,
+        -39,
+        -122
+      ],
+      "size_mm": [
+        24,
+        9.927,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          109,
+          -43.96354293823242,
+          -127
+        ],
+        "max": [
+          133,
+          -34.03645706176758,
+          -117
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-31-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 31,
+      "center_mm": [
+        133,
+        -39,
+        -122
+      ],
+      "size_mm": [
+        4,
+        14,
+        12
+      ],
+      "bounds_mm": {
+        "min": [
+          131,
+          -46,
+          -128
+        ],
+        "max": [
+          135,
+          -32,
+          -116
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-32-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 32,
+      "center_mm": [
+        121,
+        -39,
+        28
+      ],
+      "size_mm": [
+        32,
+        1.985,
+        2
+      ],
+      "bounds_mm": {
+        "min": [
+          105,
+          -39.99271011352539,
+          27
+        ],
+        "max": [
+          137,
+          -38.00728988647461,
+          29
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-33-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 33,
+      "center_mm": [
+        121,
+        -39,
+        28
+      ],
+      "size_mm": [
+        24,
+        9.927,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          109,
+          -43.96354293823242,
+          23
+        ],
+        "max": [
+          133,
+          -34.03645706176758,
+          33
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-34-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 34,
+      "center_mm": [
+        121,
+        -39,
+        -122
+      ],
+      "size_mm": [
+        32,
+        1.985,
+        2
+      ],
+      "bounds_mm": {
+        "min": [
+          105,
+          -39.99271011352539,
+          -123
+        ],
+        "max": [
+          137,
+          -38.00728988647461,
+          -121
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-35-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 35,
+      "center_mm": [
+        133,
+        -39,
+        28
+      ],
+      "size_mm": [
+        4,
+        14,
+        12
+      ],
+      "bounds_mm": {
+        "min": [
+          131,
+          -46,
+          22
+        ],
+        "max": [
+          135,
+          -32,
+          34
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-36-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 36,
+      "center_mm": [
+        109,
+        -39,
+        28
+      ],
+      "size_mm": [
+        4,
+        14,
+        12
+      ],
+      "bounds_mm": {
+        "min": [
+          107,
+          -46,
+          22
+        ],
+        "max": [
+          111,
+          -32,
+          34
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-37-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 37,
+      "center_mm": [
+        109,
+        -39,
+        -122
+      ],
+      "size_mm": [
+        4,
+        14,
+        12
+      ],
+      "bounds_mm": {
+        "min": [
+          107,
+          -46,
+          -128
+        ],
+        "max": [
+          111,
+          -32,
+          -116
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-38-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 38,
+      "center_mm": [
+        -20,
+        31,
+        10
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -28,
+          22,
+          1
+        ],
+        "max": [
+          -12,
+          40,
+          19
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-39-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 39,
+      "center_mm": [
+        20,
+        31,
+        10
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          12,
+          22,
+          1
+        ],
+        "max": [
+          28,
+          40,
+          19
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-40-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 40,
+      "center_mm": [
+        60,
+        31,
+        10
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          52,
+          22,
+          1
+        ],
+        "max": [
+          68,
+          40,
+          19
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-41-chute",
+      "name": "Chute",
+      "mesh_index": 41,
+      "center_mm": [
+        -20,
+        14,
+        10
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -28,
+          6,
+          1
+        ],
+        "max": [
+          -12,
+          22,
+          19
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-42-chute",
+      "name": "Chute",
+      "mesh_index": 42,
+      "center_mm": [
+        20,
+        14,
+        10
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          12,
+          6,
+          1
+        ],
+        "max": [
+          28,
+          22,
+          19
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-43-chute",
+      "name": "Chute",
+      "mesh_index": 43,
+      "center_mm": [
+        60,
+        14,
+        10
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          52,
+          6,
+          1
+        ],
+        "max": [
+          68,
+          22,
+          19
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-44-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 44,
+      "center_mm": [
+        -20,
+        31.009,
+        10
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          -27,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          -13,
+          37.967376708984375,
+          13
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-45-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 45,
+      "center_mm": [
+        20,
+        31.009,
+        10
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          13,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          27,
+          37.967376708984375,
+          13
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-46-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 46,
+      "center_mm": [
+        60,
+        31.009,
+        10
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          53,
+          24.05103874206543,
+          7
+        ],
+        "max": [
+          67,
+          37.967376708984375,
+          13
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-47-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 47,
+      "center_mm": [
+        -20,
+        31,
+        10
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          -21,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          -19,
+          31.992708206176758,
+          15
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-48-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 48,
+      "center_mm": [
+        20,
+        31,
+        10
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          19,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          21,
+          31.992708206176758,
+          15
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-49-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 49,
+      "center_mm": [
+        60,
+        31,
+        10
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          59,
+          30.007291793823242,
+          5
+        ],
+        "max": [
+          61,
+          31.992708206176758,
+          15
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-50-storage",
+      "name": "Storage",
+      "mesh_index": 50,
+      "center_mm": [
+        -20,
+        60,
+        10
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          -35,
+          40,
+          -5
+        ],
+        "max": [
+          -5,
+          80,
+          25
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-51-storage",
+      "name": "Storage",
+      "mesh_index": 51,
+      "center_mm": [
+        20,
+        60,
+        10
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          5,
+          40,
+          -5
+        ],
+        "max": [
+          35,
+          80,
+          25
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-52-storage",
+      "name": "Storage",
+      "mesh_index": 52,
+      "center_mm": [
+        60,
+        60,
+        10
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          45,
+          40,
+          -5
+        ],
+        "max": [
+          75,
+          80,
+          25
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-53-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 53,
+      "center_mm": [
+        75,
+        -6,
+        -47
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        32
+      ],
+      "bounds_mm": {
+        "min": [
+          74,
+          -6.992708683013916,
+          -63
+        ],
+        "max": [
+          76,
+          -5.007291316986084,
+          -31
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-54-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 54,
+      "center_mm": [
+        75,
+        -6,
+        -104
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        32
+      ],
+      "bounds_mm": {
+        "min": [
+          74,
+          -6.992708683013916,
+          -120
+        ],
+        "max": [
+          76,
+          -5.007291316986084,
+          -88
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-55-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 55,
+      "center_mm": [
+        -75,
+        -6,
+        -35
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          -81,
+          -13,
+          -37
+        ],
+        "max": [
+          -69,
+          1,
+          -33
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-56-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 56,
+      "center_mm": [
+        -75,
+        -6,
+        -92
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          -81,
+          -13,
+          -94
+        ],
+        "max": [
+          -69,
+          1,
+          -90
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-57-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 57,
+      "center_mm": [
+        75,
+        -6,
+        -47
+      ],
+      "size_mm": [
+        10,
+        9.927,
+        24
+      ],
+      "bounds_mm": {
+        "min": [
+          70,
+          -10.963544845581055,
+          -59
+        ],
+        "max": [
+          80,
+          -1.0364556312561035,
+          -35
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-58-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 58,
+      "center_mm": [
+        75,
+        -6,
+        -104
+      ],
+      "size_mm": [
+        10,
+        9.927,
+        24
+      ],
+      "bounds_mm": {
+        "min": [
+          70,
+          -10.963544845581055,
+          -116
+        ],
+        "max": [
+          80,
+          -1.0364556312561035,
+          -92
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-59-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 59,
+      "center_mm": [
+        -75,
+        -6,
+        -47
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        32
+      ],
+      "bounds_mm": {
+        "min": [
+          -76,
+          -6.992708683013916,
+          -63
+        ],
+        "max": [
+          -74,
+          -5.007291316986084,
+          -31
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-60-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 60,
+      "center_mm": [
+        -75,
+        -6,
+        -104
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        32
+      ],
+      "bounds_mm": {
+        "min": [
+          -76,
+          -6.992708683013916,
+          -120
+        ],
+        "max": [
+          -74,
+          -5.007291316986084,
+          -88
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-61-conveyer-belt",
+      "name": "Conveyer Belt",
+      "mesh_index": 61,
+      "center_mm": [
+        -0.022,
+        -6,
+        -47
+      ],
+      "size_mm": [
+        161.956,
+        12,
+        20
+      ],
+      "bounds_mm": {
+        "min": [
+          -81,
+          -12,
+          -57
+        ],
+        "max": [
+          80.95625305175781,
+          0,
+          -37
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 232,
+      "vertices": 252,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-62-conveyer-belt",
+      "name": "Conveyer Belt",
+      "mesh_index": 62,
+      "center_mm": [
+        -0.022,
+        -6,
+        -104
+      ],
+      "size_mm": [
+        161.956,
+        12,
+        20
+      ],
+      "bounds_mm": {
+        "min": [
+          -81,
+          -12,
+          -114
+        ],
+        "max": [
+          80.95625305175781,
+          0,
+          -94
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 232,
+      "vertices": 252,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-63-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 63,
+      "center_mm": [
+        -75,
+        -6,
+        -47
+      ],
+      "size_mm": [
+        10,
+        9.927,
+        24
+      ],
+      "bounds_mm": {
+        "min": [
+          -80,
+          -10.963544845581055,
+          -59
+        ],
+        "max": [
+          -70,
+          -1.0364556312561035,
+          -35
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-64-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 64,
+      "center_mm": [
+        -75,
+        -6,
+        -104
+      ],
+      "size_mm": [
+        10,
+        9.927,
+        24
+      ],
+      "bounds_mm": {
+        "min": [
+          -80,
+          -10.963544845581055,
+          -116
+        ],
+        "max": [
+          -70,
+          -1.0364556312561035,
+          -92
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-65-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 65,
+      "center_mm": [
+        60,
+        31.009,
+        -47
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          53,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          67,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-66-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 66,
+      "center_mm": [
+        60,
+        31.009,
+        -104
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          53,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          67,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-67-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 67,
+      "center_mm": [
+        60,
+        31,
+        -47
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          52,
+          22,
+          -56
+        ],
+        "max": [
+          68,
+          40,
+          -38
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-68-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 68,
+      "center_mm": [
+        60,
+        31,
+        -104
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          52,
+          22,
+          -113
+        ],
+        "max": [
+          68,
+          40,
+          -95
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-69-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 69,
+      "center_mm": [
+        -20,
+        31.009,
+        -47
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          -27,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          -13,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-70-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 70,
+      "center_mm": [
+        -20,
+        31.009,
+        -104
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          -27,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          -13,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-71-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 71,
+      "center_mm": [
+        20,
+        31,
+        -47
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          12,
+          22,
+          -56
+        ],
+        "max": [
+          28,
+          40,
+          -38
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-72-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 72,
+      "center_mm": [
+        20,
+        31,
+        -104
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          12,
+          22,
+          -113
+        ],
+        "max": [
+          28,
+          40,
+          -95
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-73-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 73,
+      "center_mm": [
+        20,
+        31.009,
+        -47
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          13,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          27,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-74-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 74,
+      "center_mm": [
+        20,
+        31.009,
+        -104
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          13,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          27,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-75-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 75,
+      "center_mm": [
+        20,
+        31,
+        -47
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          19,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          21,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-76-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 76,
+      "center_mm": [
+        20,
+        31,
+        -104
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          19,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          21,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-77-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 77,
+      "center_mm": [
+        -20,
+        31,
+        -47
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          -21,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          -19,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-78-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 78,
+      "center_mm": [
+        -20,
+        31,
+        -104
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          -21,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          -19,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-79-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 79,
+      "center_mm": [
+        60,
+        31,
+        -47
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          59,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          61,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-80-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 80,
+      "center_mm": [
+        60,
+        31,
+        -104
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          59,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          61,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-81-chute",
+      "name": "Chute",
+      "mesh_index": 81,
+      "center_mm": [
+        -20,
+        14,
+        -47
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -28,
+          6,
+          -56
+        ],
+        "max": [
+          -12,
+          22,
+          -38
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-82-chute",
+      "name": "Chute",
+      "mesh_index": 82,
+      "center_mm": [
+        -20,
+        14,
+        -104
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -28,
+          6,
+          -113
+        ],
+        "max": [
+          -12,
+          22,
+          -95
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-83-chute",
+      "name": "Chute",
+      "mesh_index": 83,
+      "center_mm": [
+        20,
+        14,
+        -47
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          12,
+          6,
+          -56
+        ],
+        "max": [
+          28,
+          22,
+          -38
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-84-chute",
+      "name": "Chute",
+      "mesh_index": 84,
+      "center_mm": [
+        20,
+        14,
+        -104
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          12,
+          6,
+          -113
+        ],
+        "max": [
+          28,
+          22,
+          -95
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-85-chute",
+      "name": "Chute",
+      "mesh_index": 85,
+      "center_mm": [
+        60,
+        14,
+        -47
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          52,
+          6,
+          -56
+        ],
+        "max": [
+          68,
+          22,
+          -38
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-86-chute",
+      "name": "Chute",
+      "mesh_index": 86,
+      "center_mm": [
+        60,
+        14,
+        -104
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          52,
+          6,
+          -113
+        ],
+        "max": [
+          68,
+          22,
+          -95
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-87-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 87,
+      "center_mm": [
+        -20,
+        31,
+        -47
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -28,
+          22,
+          -56
+        ],
+        "max": [
+          -12,
+          40,
+          -38
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-88-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 88,
+      "center_mm": [
+        -20,
+        31,
+        -104
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -28,
+          22,
+          -113
+        ],
+        "max": [
+          -12,
+          40,
+          -95
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-89-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 89,
+      "center_mm": [
+        20,
+        31.009,
+        -47
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          13,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          27,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-90-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 90,
+      "center_mm": [
+        20,
+        31.009,
+        -104
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          13,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          27,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-91-chute",
+      "name": "Chute",
+      "mesh_index": 91,
+      "center_mm": [
+        -20,
+        14,
+        -47
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -28,
+          6,
+          -56
+        ],
+        "max": [
+          -12,
+          22,
+          -38
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-92-chute",
+      "name": "Chute",
+      "mesh_index": 92,
+      "center_mm": [
+        -20,
+        14,
+        -104
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -28,
+          6,
+          -113
+        ],
+        "max": [
+          -12,
+          22,
+          -95
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-93-storage",
+      "name": "Storage",
+      "mesh_index": 93,
+      "center_mm": [
+        -20,
+        60,
+        -47
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          -35,
+          40,
+          -62
+        ],
+        "max": [
+          -5,
+          80,
+          -32
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-94-storage",
+      "name": "Storage",
+      "mesh_index": 94,
+      "center_mm": [
+        -20,
+        60,
+        -104
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          -35,
+          40,
+          -119
+        ],
+        "max": [
+          -5,
+          80,
+          -89
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-95-chute",
+      "name": "Chute",
+      "mesh_index": 95,
+      "center_mm": [
+        20,
+        14,
+        -47
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          12,
+          6,
+          -56
+        ],
+        "max": [
+          28,
+          22,
+          -38
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-96-chute",
+      "name": "Chute",
+      "mesh_index": 96,
+      "center_mm": [
+        20,
+        14,
+        -104
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          12,
+          6,
+          -113
+        ],
+        "max": [
+          28,
+          22,
+          -95
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-97-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 97,
+      "center_mm": [
+        20,
+        31,
+        -47
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          12,
+          22,
+          -56
+        ],
+        "max": [
+          28,
+          40,
+          -38
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-98-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 98,
+      "center_mm": [
+        20,
+        31,
+        -104
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          12,
+          22,
+          -113
+        ],
+        "max": [
+          28,
+          40,
+          -95
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-99-storage",
+      "name": "Storage",
+      "mesh_index": 99,
+      "center_mm": [
+        20,
+        60,
+        -47
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          5,
+          40,
+          -62
+        ],
+        "max": [
+          35,
+          80,
+          -32
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-100-storage",
+      "name": "Storage",
+      "mesh_index": 100,
+      "center_mm": [
+        20,
+        60,
+        -104
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          5,
+          40,
+          -119
+        ],
+        "max": [
+          35,
+          80,
+          -89
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-101-storage",
+      "name": "Storage",
+      "mesh_index": 101,
+      "center_mm": [
+        60,
+        60,
+        -47
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          45,
+          40,
+          -62
+        ],
+        "max": [
+          75,
+          80,
+          -32
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-102-storage",
+      "name": "Storage",
+      "mesh_index": 102,
+      "center_mm": [
+        60,
+        60,
+        -104
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          45,
+          40,
+          -119
+        ],
+        "max": [
+          75,
+          80,
+          -89
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-103-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 103,
+      "center_mm": [
+        60,
+        31,
+        -47
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          52,
+          22,
+          -56
+        ],
+        "max": [
+          68,
+          40,
+          -38
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-104-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 104,
+      "center_mm": [
+        60,
+        31,
+        -104
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          52,
+          22,
+          -113
+        ],
+        "max": [
+          68,
+          40,
+          -95
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-105-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 105,
+      "center_mm": [
+        -20,
+        31,
+        -47
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -28,
+          22,
+          -56
+        ],
+        "max": [
+          -12,
+          40,
+          -38
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-106-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 106,
+      "center_mm": [
+        -20,
+        31,
+        -104
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -28,
+          22,
+          -113
+        ],
+        "max": [
+          -12,
+          40,
+          -95
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-107-chute",
+      "name": "Chute",
+      "mesh_index": 107,
+      "center_mm": [
+        60,
+        14,
+        -47
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          52,
+          6,
+          -56
+        ],
+        "max": [
+          68,
+          22,
+          -38
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-108-chute",
+      "name": "Chute",
+      "mesh_index": 108,
+      "center_mm": [
+        60,
+        14,
+        -104
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          52,
+          6,
+          -113
+        ],
+        "max": [
+          68,
+          22,
+          -95
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-109-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 109,
+      "center_mm": [
+        -20,
+        31.009,
+        -47
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          -27,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          -13,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-110-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 110,
+      "center_mm": [
+        -20,
+        31.009,
+        -104
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          -27,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          -13,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-111-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 111,
+      "center_mm": [
+        20,
+        31,
+        -47
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          19,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          21,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-112-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 112,
+      "center_mm": [
+        20,
+        31,
+        -104
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          19,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          21,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-113-storage",
+      "name": "Storage",
+      "mesh_index": 113,
+      "center_mm": [
+        20,
+        60,
+        -47
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          5,
+          40,
+          -62
+        ],
+        "max": [
+          35,
+          80,
+          -32
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-114-storage",
+      "name": "Storage",
+      "mesh_index": 114,
+      "center_mm": [
+        20,
+        60,
+        -104
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          5,
+          40,
+          -119
+        ],
+        "max": [
+          35,
+          80,
+          -89
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-115-storage",
+      "name": "Storage",
+      "mesh_index": 115,
+      "center_mm": [
+        -20,
+        60,
+        -47
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          -35,
+          40,
+          -62
+        ],
+        "max": [
+          -5,
+          80,
+          -32
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-116-storage",
+      "name": "Storage",
+      "mesh_index": 116,
+      "center_mm": [
+        -20,
+        60,
+        -104
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          -35,
+          40,
+          -119
+        ],
+        "max": [
+          -5,
+          80,
+          -89
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-117-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 117,
+      "center_mm": [
+        -20,
+        31,
+        -47
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          -21,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          -19,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-118-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 118,
+      "center_mm": [
+        -20,
+        31,
+        -104
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          -21,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          -19,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-119-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 119,
+      "center_mm": [
+        60,
+        31,
+        -47
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          59,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          61,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-120-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 120,
+      "center_mm": [
+        60,
+        31,
+        -104
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          59,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          61,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-121-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 121,
+      "center_mm": [
+        60,
+        31.009,
+        -47
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          53,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          67,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-122-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 122,
+      "center_mm": [
+        60,
+        31.009,
+        -104
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          53,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          67,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-123-storage",
+      "name": "Storage",
+      "mesh_index": 123,
+      "center_mm": [
+        60,
+        60,
+        -47
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          45,
+          40,
+          -62
+        ],
+        "max": [
+          75,
+          80,
+          -32
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-124-storage",
+      "name": "Storage",
+      "mesh_index": 124,
+      "center_mm": [
+        60,
+        60,
+        -104
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          45,
+          40,
+          -119
+        ],
+        "max": [
+          75,
+          80,
+          -89
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-125-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 125,
+      "center_mm": [
+        -75,
+        -6,
+        -59
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          -81,
+          -13,
+          -61
+        ],
+        "max": [
+          -69,
+          1,
+          -57
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-126-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 126,
+      "center_mm": [
+        -75,
+        -6,
+        -116
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          -81,
+          -13,
+          -118
+        ],
+        "max": [
+          -69,
+          1,
+          -114
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-127-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 127,
+      "center_mm": [
+        75,
+        -6,
+        -59
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          69,
+          -13,
+          -61
+        ],
+        "max": [
+          81,
+          1,
+          -57
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-128-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 128,
+      "center_mm": [
+        75,
+        -6,
+        -116
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          69,
+          -13,
+          -118
+        ],
+        "max": [
+          81,
+          1,
+          -114
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-129-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 129,
+      "center_mm": [
+        75,
+        -6,
+        -35
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          69,
+          -13,
+          -37
+        ],
+        "max": [
+          81,
+          1,
+          -33
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-130-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 130,
+      "center_mm": [
+        75,
+        -6,
+        -92
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          69,
+          -13,
+          -94
+        ],
+        "max": [
+          81,
+          1,
+          -90
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-131-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 131,
+      "center_mm": [
+        -60,
+        31,
+        -47
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -68,
+          22,
+          -56
+        ],
+        "max": [
+          -52,
+          40,
+          -38
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-132-dispenser-housing",
+      "name": "Dispenser Housing",
+      "mesh_index": 132,
+      "center_mm": [
+        -60,
+        31,
+        -104
+      ],
+      "size_mm": [
+        16,
+        18,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -68,
+          22,
+          -113
+        ],
+        "max": [
+          -52,
+          40,
+          -95
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 1324,
+      "vertices": 1382,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-133-chute",
+      "name": "Chute",
+      "mesh_index": 133,
+      "center_mm": [
+        -60,
+        14,
+        -47
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -68,
+          6,
+          -56
+        ],
+        "max": [
+          -52,
+          22,
+          -38
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-134-chute",
+      "name": "Chute",
+      "mesh_index": 134,
+      "center_mm": [
+        -60,
+        14,
+        -104
+      ],
+      "size_mm": [
+        16,
+        16,
+        18
+      ],
+      "bounds_mm": {
+        "min": [
+          -68,
+          6,
+          -113
+        ],
+        "max": [
+          -52,
+          22,
+          -95
+        ]
+      },
+      "color": "#64748b",
+      "triangles": 1112,
+      "vertices": 1076,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-135-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 135,
+      "center_mm": [
+        -60,
+        31,
+        -47
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          -61,
+          30.007291793823242,
+          -52
+        ],
+        "max": [
+          -59,
+          31.992708206176758,
+          -42
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-136-dispenser-shaft",
+      "name": "Dispenser Shaft",
+      "mesh_index": 136,
+      "center_mm": [
+        -60,
+        31,
+        -104
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        10
+      ],
+      "bounds_mm": {
+        "min": [
+          -61,
+          30.007291793823242,
+          -109
+        ],
+        "max": [
+          -59,
+          31.992708206176758,
+          -99
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-137-storage",
+      "name": "Storage",
+      "mesh_index": 137,
+      "center_mm": [
+        -60,
+        60,
+        -47
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          -75,
+          40,
+          -62
+        ],
+        "max": [
+          -45,
+          80,
+          -32
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-138-storage",
+      "name": "Storage",
+      "mesh_index": 138,
+      "center_mm": [
+        -60,
+        60,
+        -104
+      ],
+      "size_mm": [
+        30,
+        40,
+        30
+      ],
+      "bounds_mm": {
+        "min": [
+          -75,
+          40,
+          -119
+        ],
+        "max": [
+          -45,
+          80,
+          -89
+        ]
+      },
+      "color": "#3b82f6",
+      "triangles": 64,
+      "vertices": 112,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-139-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 139,
+      "center_mm": [
+        -60,
+        31.009,
+        -47
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          -67,
+          24.05103874206543,
+          -50
+        ],
+        "max": [
+          -53,
+          37.967376708984375,
+          -44
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-140-dispenser",
+      "name": "Dispenser",
+      "mesh_index": 140,
+      "center_mm": [
+        -60,
+        31.009,
+        -104
+      ],
+      "size_mm": [
+        14,
+        13.916,
+        6
+      ],
+      "bounds_mm": {
+        "min": [
+          -67,
+          24.05103874206543,
+          -107
+        ],
+        "max": [
+          -53,
+          37.967376708984375,
+          -101
+        ]
+      },
+      "color": "#eab308",
+      "triangles": 232,
+      "vertices": 248,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-141-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 141,
+      "center_mm": [
+        0.364,
+        -38.985,
+        -2
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -45.98517608642578,
+          -4
+        ],
+        "max": [
+          6.364025592803955,
+          -31.985177993774414,
+          3.241690295645479e-14
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-142-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 142,
+      "center_mm": [
+        150.364,
+        -38.985,
+        10
+      ],
+      "size_mm": [
+        10,
+        9.927,
+        24
+      ],
+      "bounds_mm": {
+        "min": [
+          145.36402893066406,
+          -43.94872283935547,
+          -2
+        ],
+        "max": [
+          155.36402893066406,
+          -34.02163314819336,
+          22
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-143-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 143,
+      "center_mm": [
+        0.364,
+        -38.985,
+        10
+      ],
+      "size_mm": [
+        10,
+        9.927,
+        24
+      ],
+      "bounds_mm": {
+        "min": [
+          -4.635974407196045,
+          -43.94872283935547,
+          -2
+        ],
+        "max": [
+          5.364025592803955,
+          -34.02163314819336,
+          22
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-144-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 144,
+      "center_mm": [
+        0.364,
+        -38.985,
+        22
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -45.98517608642578,
+          20
+        ],
+        "max": [
+          6.364025592803955,
+          -31.985177993774414,
+          24
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-145-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 145,
+      "center_mm": [
+        150.364,
+        -38.985,
+        -2
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          144.36402893066406,
+          -45.98517608642578,
+          -4
+        ],
+        "max": [
+          156.36402893066406,
+          -31.985177993774414,
+          -1.0150274717957153e-12
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-146-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 146,
+      "center_mm": [
+        150.364,
+        -38.985,
+        22
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          144.36402893066406,
+          -45.98517608642578,
+          20
+        ],
+        "max": [
+          156.36402893066406,
+          -31.985177993774414,
+          24
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-147-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 147,
+      "center_mm": [
+        150.364,
+        -38.985,
+        10
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        32
+      ],
+      "bounds_mm": {
+        "min": [
+          149.36402893066406,
+          -39.97788619995117,
+          -6
+        ],
+        "max": [
+          151.36402893066406,
+          -37.992469787597656,
+          26
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-148-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 148,
+      "center_mm": [
+        0.364,
+        -38.985,
+        10
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        32
+      ],
+      "bounds_mm": {
+        "min": [
+          -0.6359742879867554,
+          -39.97788619995117,
+          -6
+        ],
+        "max": [
+          1.3640257120132446,
+          -37.992469787597656,
+          26
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-149-conveyer-belt",
+      "name": "Conveyer Belt",
+      "mesh_index": 149,
+      "center_mm": [
+        75.342,
+        -38.985,
+        10
+      ],
+      "size_mm": [
+        161.956,
+        12,
+        20
+      ],
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -44.98517608642578,
+          -6.938893903907228e-15
+        ],
+        "max": [
+          156.32028198242188,
+          -32.98517608642578,
+          20
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 232,
+      "vertices": 252,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-150-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 150,
+      "center_mm": [
+        0.364,
+        -38.985,
+        -35
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -45.98517608642578,
+          -37
+        ],
+        "max": [
+          6.364025592803955,
+          -31.985177993774414,
+          -33
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-151-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 151,
+      "center_mm": [
+        0.364,
+        -38.985,
+        -92
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -45.98517608642578,
+          -94
+        ],
+        "max": [
+          6.364025592803955,
+          -31.985177993774414,
+          -90
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-152-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 152,
+      "center_mm": [
+        0.364,
+        -38.985,
+        -47
+      ],
+      "size_mm": [
+        10,
+        9.927,
+        24
+      ],
+      "bounds_mm": {
+        "min": [
+          -4.635974407196045,
+          -43.94872283935547,
+          -59
+        ],
+        "max": [
+          5.364025592803955,
+          -34.02163314819336,
+          -35
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-153-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 153,
+      "center_mm": [
+        0.364,
+        -38.985,
+        -104
+      ],
+      "size_mm": [
+        10,
+        9.927,
+        24
+      ],
+      "bounds_mm": {
+        "min": [
+          -4.635974407196045,
+          -43.94872283935547,
+          -116
+        ],
+        "max": [
+          5.364025592803955,
+          -34.02163314819336,
+          -92
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-154-conveyer-belt",
+      "name": "Conveyer Belt",
+      "mesh_index": 154,
+      "center_mm": [
+        75.342,
+        -38.985,
+        -47
+      ],
+      "size_mm": [
+        161.956,
+        12,
+        20
+      ],
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -44.98517608642578,
+          -57
+        ],
+        "max": [
+          156.32028198242188,
+          -32.98517608642578,
+          -37
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 232,
+      "vertices": 252,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-155-conveyer-belt",
+      "name": "Conveyer Belt",
+      "mesh_index": 155,
+      "center_mm": [
+        75.342,
+        -38.985,
+        -104
+      ],
+      "size_mm": [
+        161.956,
+        12,
+        20
+      ],
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -44.98517608642578,
+          -114
+        ],
+        "max": [
+          156.32028198242188,
+          -32.98517608642578,
+          -94
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 232,
+      "vertices": 252,
+      "geometry_type": "box"
+    },
+    {
+      "id": "comp-156-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 156,
+      "center_mm": [
+        150.364,
+        -38.985,
+        -35
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          144.36402893066406,
+          -45.98517608642578,
+          -37
+        ],
+        "max": [
+          156.36402893066406,
+          -31.985177993774414,
+          -33
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-157-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 157,
+      "center_mm": [
+        150.364,
+        -38.985,
+        -92
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          144.36402893066406,
+          -45.98517608642578,
+          -94
+        ],
+        "max": [
+          156.36402893066406,
+          -31.985177993774414,
+          -90
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-158-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 158,
+      "center_mm": [
+        150.364,
+        -38.985,
+        -59
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          144.36402893066406,
+          -45.98517608642578,
+          -61
+        ],
+        "max": [
+          156.36402893066406,
+          -31.985177993774414,
+          -57
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-159-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 159,
+      "center_mm": [
+        150.364,
+        -38.985,
+        -116
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          144.36402893066406,
+          -45.98517608642578,
+          -118
+        ],
+        "max": [
+          156.36402893066406,
+          -31.985177993774414,
+          -114
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-160-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 160,
+      "center_mm": [
+        150.364,
+        -38.985,
+        -47
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        32
+      ],
+      "bounds_mm": {
+        "min": [
+          149.36402893066406,
+          -39.97788619995117,
+          -63
+        ],
+        "max": [
+          151.36402893066406,
+          -37.992469787597656,
+          -31
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-161-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 161,
+      "center_mm": [
+        150.364,
+        -38.985,
+        -104
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        32
+      ],
+      "bounds_mm": {
+        "min": [
+          149.36402893066406,
+          -39.97788619995117,
+          -120
+        ],
+        "max": [
+          151.36402893066406,
+          -37.992469787597656,
+          -88
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-162-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 162,
+      "center_mm": [
+        0.364,
+        -38.985,
+        -47
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        32
+      ],
+      "bounds_mm": {
+        "min": [
+          -0.6359742879867554,
+          -39.97788619995117,
+          -63
+        ],
+        "max": [
+          1.3640257120132446,
+          -37.992469787597656,
+          -31
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-163-roller-shaft-for-belt",
+      "name": "Roller Shaft for Belt",
+      "mesh_index": 163,
+      "center_mm": [
+        0.364,
+        -38.985,
+        -104
+      ],
+      "size_mm": [
+        2,
+        1.985,
+        32
+      ],
+      "bounds_mm": {
+        "min": [
+          -0.6359742879867554,
+          -39.97788619995117,
+          -120
+        ],
+        "max": [
+          1.3640257120132446,
+          -37.992469787597656,
+          -88
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 100,
+      "vertices": 108,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-164-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 164,
+      "center_mm": [
+        150.364,
+        -38.985,
+        -47
+      ],
+      "size_mm": [
+        10,
+        9.927,
+        24
+      ],
+      "bounds_mm": {
+        "min": [
+          145.36402893066406,
+          -43.94872283935547,
+          -59
+        ],
+        "max": [
+          155.36402893066406,
+          -34.02163314819336,
+          -35
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-165-roller-for-belt",
+      "name": "Roller for Belt",
+      "mesh_index": 165,
+      "center_mm": [
+        150.364,
+        -38.985,
+        -104
+      ],
+      "size_mm": [
+        10,
+        9.927,
+        24
+      ],
+      "bounds_mm": {
+        "min": [
+          145.36402893066406,
+          -43.94872283935547,
+          -116
+        ],
+        "max": [
+          155.36402893066406,
+          -34.02163314819336,
+          -92
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 208,
+      "vertices": 216,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-166-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 166,
+      "center_mm": [
+        0.364,
+        -38.985,
+        -59
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -45.98517608642578,
+          -61
+        ],
+        "max": [
+          6.364025592803955,
+          -31.985177993774414,
+          -57
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    },
+    {
+      "id": "comp-167-roller-housing-for-belt",
+      "name": "Roller Housing for Belt",
+      "mesh_index": 167,
+      "center_mm": [
+        0.364,
+        -38.985,
+        -116
+      ],
+      "size_mm": [
+        12,
+        14,
+        4
+      ],
+      "bounds_mm": {
+        "min": [
+          -5.635974407196045,
+          -45.98517608642578,
+          -118
+        ],
+        "max": [
+          6.364025592803955,
+          -31.985177993774414,
+          -114
+        ]
+      },
+      "color": "#1e293b",
+      "triangles": 136,
+      "vertices": 156,
+      "geometry_type": "cylinder"
+    }
+  ],
+  "camera_presets": {
+    "factory_overview": {
+      "position": [
+        40,
+        200,
+        220
+      ],
+      "target": [
+        37,
+        17,
+        -47
+      ],
+      "fov": 45
+    },
+    "line1_close": {
+      "position": [
+        0,
+        80,
+        100
+      ],
+      "target": [
+        0,
+        10,
+        10
+      ],
+      "fov": 35
+    },
+    "line2_close": {
+      "position": [
+        0,
+        80,
+        40
+      ],
+      "target": [
+        0,
+        10,
+        -47
+      ],
+      "fov": 35
+    },
+    "line3_close": {
+      "position": [
+        0,
+        80,
+        -20
+      ],
+      "target": [
+        0,
+        10,
+        -104
+      ],
+      "fov": 35
+    },
+    "filling_station_close": {
+      "position": [
+        -20,
+        60,
+        40
+      ],
+      "target": [
+        -20,
+        25,
+        10
+      ],
+      "fov": 30
+    }
+  }
+}

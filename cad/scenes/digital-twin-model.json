@@ -1,0 +1,250 @@
+{
+  "schema_version": "1.0.0",
+  "model_type": "Lightweight Digital Twin Model",
+  "canonical_coordinates": "SolidWorks (X: conveyor, Y: height, Z: depth)",
+  "lines": [
+    {
+      "line_id": 1,
+      "z_center": 10,
+      "color": "#3b82f6",
+      "bounds": [
+        -81,
+        -12,
+        0,
+        81,
+        0,
+        20
+      ]
+    },
+    {
+      "line_id": 2,
+      "z_center": -47,
+      "color": "#6366f1",
+      "bounds": [
+        -81,
+        -12,
+        -57,
+        81,
+        0,
+        -37
+      ]
+    },
+    {
+      "line_id": 3,
+      "z_center": -104,
+      "color": "#8b5cf6",
+      "bounds": [
+        -81,
+        -12,
+        -114,
+        81,
+        0,
+        -94
+      ]
+    }
+  ],
+  "hoppers": [
+    {
+      "id": "hopper-L1-P1",
+      "line": 1,
+      "pos": 1,
+      "product": "P1",
+      "color": "#ef4444",
+      "center": [
+        -60,
+        60,
+        10
+      ]
+    },
+    {
+      "id": "hopper-L1-P2",
+      "line": 1,
+      "pos": 2,
+      "product": "P2",
+      "color": "#eab308",
+      "center": [
+        -20,
+        60,
+        10
+      ]
+    },
+    {
+      "id": "hopper-L1-P3",
+      "line": 1,
+      "pos": 3,
+      "product": "P3",
+      "color": "#3b82f6",
+      "center": [
+        20,
+        60,
+        10
+      ]
+    },
+    {
+      "id": "hopper-L1-P4",
+      "line": 1,
+      "pos": 4,
+      "product": "P4",
+      "color": "#22c55e",
+      "center": [
+        60,
+        60,
+        10
+      ]
+    },
+    {
+      "id": "hopper-L2-P1",
+      "line": 2,
+      "pos": 1,
+      "product": "P1",
+      "color": "#ef4444",
+      "center": [
+        -60,
+        60,
+        -47
+      ]
+    },
+    {
+      "id": "hopper-L2-P2",
+      "line": 2,
+      "pos": 2,
+      "product": "P2",
+      "color": "#eab308",
+      "center": [
+        -20,
+        60,
+        -47
+      ]
+    },
+    {
+      "id": "hopper-L2-P3",
+      "line": 2,
+      "pos": 3,
+      "product": "P3",
+      "color": "#3b82f6",
+      "center": [
+        20,
+        60,
+        -47
+      ]
+    },
+    {
+      "id": "hopper-L2-P4",
+      "line": 2,
+      "pos": 4,
+      "product": "P4",
+      "color": "#22c55e",
+      "center": [
+        60,
+        60,
+        -47
+      ]
+    },
+    {
+      "id": "hopper-L3-P1",
+      "line": 3,
+      "pos": 1,
+      "product": "P1",
+      "color": "#ef4444",
+      "center": [
+        -60,
+        60,
+        -104
+      ]
+    },
+    {
+      "id": "hopper-L3-P2",
+      "line": 3,
+      "pos": 2,
+      "product": "P2",
+      "color": "#eab308",
+      "center": [
+        -20,
+        60,
+        -104
+      ]
+    },
+    {
+      "id": "hopper-L3-P3",
+      "line": 3,
+      "pos": 3,
+      "product": "P3",
+      "color": "#3b82f6",
+      "center": [
+        20,
+        60,
+        -104
+      ]
+    },
+    {
+      "id": "hopper-L3-P4",
+      "line": 3,
+      "pos": 4,
+      "product": "P4",
+      "color": "#22c55e",
+      "center": [
+        60,
+        60,
+        -104
+      ]
+    }
+  ],
+  "conveyors": [
+    {
+      "id": "line-1-belt",
+      "from": [
+        -81,
+        -6,
+        10
+      ],
+      "to": [
+        81,
+        -6,
+        10
+      ],
+      "width": 20
+    },
+    {
+      "id": "line-2-belt",
+      "from": [
+        -81,
+        -6,
+        -47
+      ],
+      "to": [
+        81,
+        -6,
+        -47
+      ],
+      "width": 20
+    },
+    {
+      "id": "line-3-belt",
+      "from": [
+        -81,
+        -6,
+        -104
+      ],
+      "to": [
+        81,
+        -6,
+        -104
+      ],
+      "width": 20
+    },
+    {
+      "id": "return-belt",
+      "from": [
+        -5,
+        -39,
+        10
+      ],
+      "to": [
+        156,
+        -39,
+        -104
+      ],
+      "width": 20
+    }
+  ]
+}

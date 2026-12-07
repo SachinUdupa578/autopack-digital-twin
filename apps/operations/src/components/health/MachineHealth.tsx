@@ -1,0 +1,656 @@
+import { useEffect, useMemo, useState } from 'react'
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Legend,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import { apiFetch, WsConnectionStatus } from '../../api/client'
+
+interface MachineHealthProps {
+  twinData?: any
+  telemetrySnap?: any
+  wsStatus?: WsConnectionStatus
+  userRole?: string | null
+  onRefreshState?: () => void
+}
+
+type TimeRange = '1m' | '5m' | '15m' | '30m'
+
+const RANGE_SECONDS: Record<TimeRange, number> = {
+  '1m': 60,
+  '5m': 300,
+  '15m': 900,
+  '30m': 1800,
+}
+
+interface ChartPoint {
+  ts: number
+  timeLabel: string
+  vibration_mms: number | null
+  temperature_c: number | null
+  current_amps: number | null
+  conveyor_speed: number | null
+  hopper_fill_pct: number | null
+  dispenser_rate: number | null
+  optical_ball_count: number | null
+}
+
+function formatTime(tsSec: number): string {
+  const d = new Date(tsSec * 1000)
+  return d.toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })
+}
+
+export default function MachineHealth({
+  twinData,
+  telemetrySnap,
+  wsStatus = 'DISCONNECTED',
+  userRole = 'viewer',
+  onRefreshState,
+}: MachineHealthProps) {
+  const [lineFilter, setLineFilter] = useState<string>('all')
+  const [classFilter, setClassFilter] = useState<string>('all')
+  const [sensorFilter, setSensorFilter] = useState<string>('all_primary')
+  const [selectedAssetId, setSelectedAssetId] = useState<string>('L1_PRODUCT_CONVEYOR')
+  const [timeRange, setTimeRange] = useState<TimeRange>('5m')
+  const [viewMode, setViewMode] = useState<'drilldown' | 'compare' | 'overview'>('drilldown')
+
+  const [assetsCatalog, setAssetsCatalog] = useState<any>(null)
+  const [chartSeries, setChartSeries] = useState<ChartPoint[]>([])
+  const [historyLoading, setHistoryLoading] = useState<boolean>(false)
+  const [historyError, setHistoryError] = useState<string | null>(null)
+  const [restartMsg, setRestartMsg] = useState<string | null>(null)
+
+  // Load 19-asset definitions & initial snapshot
+  useEffect(() => {
+    apiFetch<any>('/telemetry/assets')
+      .then(d => setAssetsCatalog(d))
+      .catch(() => {})
+  }, [])
+
+  const liveAssets: Record<string, any> = useMemo(() => {
+    return telemetrySnap?.assets || assetsCatalog?.assets || {}
+  }, [telemetrySnap, assetsCatalog])
+
+  const assetDefs: Record<string, any> = useMemo(() => {
+    return assetsCatalog?.definitions || {}
+  }, [assetsCatalog])
+
+  const filteredAssetIds = useMemo(() => {
+    const ids = Object.keys(liveAssets).length > 0 ? Object.keys(liveAssets) : Object.keys(assetDefs)
+    return ids.filter(aid => {
+      const a = liveAssets[aid] || assetDefs[aid]
+      if (!a) return false
+      if (lineFilter === 'shared' && a.line_number !== null) return false
+      if (lineFilter !== 'all' && lineFilter !== 'shared' && String(a.line_number) !== lineFilter) return false
+      if (classFilter !== 'all' && a.asset_type !== classFilter) return false
+      return true
+    })
+  }, [liveAssets, assetDefs, lineFilter, classFilter])
+
+  useEffect(() => {
+    if (filteredAssetIds.length > 0 && !filteredAssetIds.includes(selectedAssetId)) {
+      setSelectedAssetId(filteredAssetIds[0])
+    }
+  }, [filteredAssetIds, selectedAssetId])
+
+  // Load persisted 1 Hz history from SQLite WAL whenever selectedAssetId or timeRange changes
+  useEffect(() => {
+    if (!selectedAssetId) return
+    let active = true
+    setHistoryLoading(true)
+    setHistoryError(null)
+
+    const agg = timeRange === '30m' ? '10s' : 'raw'
+    apiFetch<any[]>(
+      `/history?asset_id=${encodeURIComponent(selectedAssetId)}&range=${timeRange}&aggregation=${agg}&limit=1500`
+    )
+      .then(rows => {
+        if (!active) return
+        if (!Array.isArray(rows) || rows.length === 0) {
+          setChartSeries([])
+          return
+        }
+        const byBucket = new Map<number, ChartPoint>()
+        rows.forEach(r => {
+          const ts = Math.floor(Number(r.ts))
+          let pt = byBucket.get(ts)
+          if (!pt) {
+            pt = {
+              ts,
+              timeLabel: formatTime(ts),
+              vibration_mms: null,
+              temperature_c: null,
+              current_amps: null,
+              conveyor_speed: null,
+              hopper_fill_pct: null,
+              dispenser_rate: null,
+              optical_ball_count: null,
+            }
+            byBucket.set(ts, pt)
+          }
+          const val = typeof r.value === 'number' ? r.value : null
+          if (r.signal === 'vibration_mms') pt.vibration_mms = val
+          else if (r.signal === 'temperature_c') pt.temperature_c = val
+          else if (r.signal === 'current_amps') pt.current_amps = val
+          else if (r.signal === 'conveyor_speed') pt.conveyor_speed = val
+          else if (r.signal === 'hopper_fill_pct') pt.hopper_fill_pct = val
+          else if (r.signal === 'dispenser_rate') pt.dispenser_rate = val
+          else if (r.signal === 'optical_ball_count') pt.optical_ball_count = val
+        })
+        const sorted = Array.from(byBucket.values()).sort((a, b) => a.ts - b.ts)
+        setChartSeries(sorted)
+      })
+      .catch(err => {
+        if (active) setHistoryError(err?.message || 'Failed to load telemetry history')
+      })
+      .finally(() => {
+        if (active) setHistoryLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [selectedAssetId, timeRange])
+
+  // Append live WebSocket / snapshot points in real time without discarding history
+  useEffect(() => {
+    const srcAssets = telemetrySnap?.assets || {}
+    const a = srcAssets[selectedAssetId]
+    if (!a?.signals) return
+    const tsSec = Math.floor((telemetrySnap.timestamp || Date.now() / 1000))
+    const sigs = a.signals
+    const nextPt: ChartPoint = {
+      ts: tsSec,
+      timeLabel: formatTime(tsSec),
+      vibration_mms: typeof sigs.vibration_mms?.value === 'number' ? sigs.vibration_mms.value : null,
+      temperature_c: typeof sigs.temperature_c?.value === 'number' ? sigs.temperature_c.value : null,
+      current_amps: typeof sigs.current_amps?.value === 'number' ? sigs.current_amps.value : null,
+      conveyor_speed: typeof sigs.conveyor_speed?.value === 'number' ? sigs.conveyor_speed.value : null,
+      hopper_fill_pct: typeof sigs.hopper_fill_pct?.value === 'number' ? sigs.hopper_fill_pct.value : null,
+      dispenser_rate: typeof sigs.dispenser_rate?.value === 'number' ? sigs.dispenser_rate.value : null,
+      optical_ball_count: typeof sigs.optical_ball_count?.value === 'number' ? sigs.optical_ball_count.value : null,
+    }
+    const cutoff = tsSec - RANGE_SECONDS[timeRange]
+    setChartSeries(prev => {
+      const filtered = prev.filter(p => p.ts >= cutoff)
+      const last = filtered[filtered.length - 1]
+      if (last && last.ts === tsSec) {
+        return [...filtered.slice(0, -1), nextPt]
+      }
+      return [...filtered, nextPt]
+    })
+  }, [telemetrySnap, selectedAssetId, timeRange])
+
+  const selectedAsset = liveAssets[selectedAssetId]
+  const selectedDef = assetDefs[selectedAssetId]
+  const fleetHealth = telemetrySnap?.fleet_health || twinData?.fleet_health || assetsCatalog?.fleet_health
+
+  const sigs = selectedAsset?.signals || {}
+  const vibSig = sigs.vibration_mms
+  const tempSig = sigs.temperature_c
+  const currSig = sigs.current_amps
+
+  const canApproveRestart = userRole === 'operator' || userRole === 'admin'
+
+  const approveRestart = async (assetId: string) => {
+    setRestartMsg(null)
+    try {
+      const res = await apiFetch<any>(`/alarms/assets/${encodeURIComponent(assetId)}/approve-restart`, {
+        method: 'POST',
+      })
+      setRestartMsg(`Restart approved for ${res.asset_id}`)
+      onRefreshState?.()
+    } catch (err: any) {
+      setRestartMsg(`Approval blocked: ${err.message}`)
+    }
+  }
+
+  const renderMetricGraph = (
+    title: string,
+    dataKey: keyof ChartPoint,
+    sigObj: any,
+    unit: string,
+    strokeHex: string,
+    gradId: string,
+  ) => {
+    const val = sigObj?.value
+    const qual = sigObj?.quality || 'MISSING'
+    const warnThr = sigObj?.thresholds?.warning
+    const critThr = sigObj?.thresholds?.critical
+    const hasPoints = chartSeries.some(p => p[dataKey] !== null)
+
+    return (
+      <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">{title}</div>
+            <div className="flex items-baseline gap-2 mt-1">
+              <span className="text-2xl font-bold font-mono text-white">
+                {typeof val === 'number' ? val.toFixed(2) : '—'}
+              </span>
+              <span className="text-xs font-mono text-zinc-400">{unit}</span>
+            </div>
+          </div>
+          <div className="flex flex-col items-end gap-1">
+            <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+              qual === 'FRESH' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
+              qual === 'DRIFTED' ? 'bg-amber-950 text-amber-300 border border-amber-700' :
+              'bg-purple-950 text-purple-300 border border-purple-700'
+            }`}>
+              {qual} · SIMULATED
+            </span>
+            {sigObj?.component_id && (
+              <span className="text-[10px] font-mono text-zinc-500">CAD: {sigObj.component_id}</span>
+            )}
+          </div>
+        </div>
+
+        <div className="h-44 w-full">
+          {!hasPoints ? (
+            <div className="h-full flex items-center justify-center border border-dashed border-zinc-800 rounded-xl text-xs font-mono text-zinc-500 text-center px-4">
+              {historyLoading
+                ? 'Loading persisted 1 Hz telemetry...'
+                : `No persisted samples for ${selectedAssetId} (${title}) in last ${timeRange}. Start system to record live telemetry.`}
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartSeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                <defs>
+                  <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={strokeHex} stopOpacity={0.38} />
+                    <stop offset="95%" stopColor={strokeHex} stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
+                <XAxis dataKey="timeLabel" tick={{ fill: '#71717a', fontSize: 10 }} minTickGap={24} />
+                <YAxis tick={{ fill: '#71717a', fontSize: 10 }} width={42} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#09090b',
+                    borderColor: '#3f3f46',
+                    borderRadius: '0.75rem',
+                    fontSize: '11px',
+                    fontFamily: 'monospace',
+                  }}
+                  formatter={(v: any) => [`${v ?? 'MISSING'} ${unit}`, title]}
+                />
+                <Legend wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace' }} />
+                {typeof warnThr === 'number' && (
+                  <ReferenceLine y={warnThr} stroke="#f59e0b" strokeDasharray="4 4" label={{ value: `Warn ${warnThr}`, fill: '#f59e0b', fontSize: 9 }} />
+                )}
+                {typeof critThr === 'number' && (
+                  <ReferenceLine y={critThr} stroke="#ef4444" strokeDasharray="4 4" label={{ value: `Crit ${critThr}`, fill: '#ef4444', fontSize: 9 }} />
+                )}
+                <Area
+                  type="monotone"
+                  dataKey={dataKey}
+                  name={`${title} (${unit})`}
+                  stroke={strokeHex}
+                  strokeWidth={2}
+                  fill={`url(#${gradId})`}
+                  connectNulls={false}
+                  isAnimationActive={false}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header & Controls */}
+      <div className="flex flex-wrap justify-between items-start gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Machine Health & Virtual Telemetry</h1>
+          <p className="text-xs text-zinc-400 mt-1">
+            19 monitored asset groups · Coupled Vibration, Temperature & Current · 1 Hz SQLite WAL + {wsStatus} Live Stream
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="bg-[#0b0b0f] border border-white/10 rounded-xl p-1 flex text-xs">
+            <button
+              onClick={() => setViewMode('drilldown')}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition ${viewMode === 'drilldown' ? 'bg-orange-500 text-black' : 'text-zinc-400 hover:text-white'}`}
+            >
+              Asset Drill-Down
+            </button>
+            <button
+              onClick={() => setViewMode('compare')}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition ${viewMode === 'compare' ? 'bg-orange-500 text-black' : 'text-zinc-400 hover:text-white'}`}
+            >
+              Line Comparison
+            </button>
+            <button
+              onClick={() => setViewMode('overview')}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition ${viewMode === 'overview' ? 'bg-orange-500 text-black' : 'text-zinc-400 hover:text-white'}`}
+            >
+              19-Asset Overview
+            </button>
+          </div>
+
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-1 flex text-xs">
+            {(['1m', '5m', '15m', '30m'] as const).map(tr => (
+              <button
+                key={tr}
+                onClick={() => setTimeRange(tr)}
+                className={`px-2.5 py-1.5 rounded-lg font-mono font-semibold uppercase transition ${timeRange === tr ? 'bg-zinc-800 text-orange-400' : 'text-zinc-400 hover:text-white'}`}
+              >
+                {tr}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Fleet Health Summary Bar (never masks worst local asset) */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-mono">
+        <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl">
+          <span className="text-zinc-500 uppercase text-[10px] block">Worst Local Asset Health</span>
+          <span className={`text-2xl font-bold mt-1 block ${
+            (fleetHealth?.min_health ?? 100) < 60 ? 'text-red-400' :
+            (fleetHealth?.min_health ?? 100) < 85 ? 'text-amber-400' : 'text-emerald-400'
+          }`}>
+            {fleetHealth?.min_health != null ? `${Number(fleetHealth.min_health).toFixed(1)}%` : '—'}
+          </span>
+          <span className="text-zinc-400 text-[11px]">{fleetHealth?.worst_asset_id || 'Awaiting telemetry'}</span>
+        </div>
+        <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl">
+          <span className="text-zinc-500 uppercase text-[10px] block">Fleet Mean Health</span>
+          <span className="text-2xl font-bold text-white mt-1 block">
+            {fleetHealth?.mean_health != null ? `${Number(fleetHealth.mean_health).toFixed(1)}%` : '—'}
+          </span>
+          <span className="text-zinc-400 text-[11px]">Model: {fleetHealth?.model_version || 'health-model-v1.0.0'}</span>
+        </div>
+        <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl">
+          <span className="text-zinc-500 uppercase text-[10px] block">Protected / Stopped Assets</span>
+          <span className={`text-2xl font-bold mt-1 block ${(fleetHealth?.protected_assets?.length || 0) > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
+            {fleetHealth?.protected_assets?.length ?? 0}
+          </span>
+          <span className="text-zinc-400 text-[11px]">
+            {fleetHealth?.protected_assets?.length ? fleetHealth.protected_assets.join(', ') : 'All 19 assets nominal'}
+          </span>
+        </div>
+        <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl">
+          <span className="text-zinc-500 uppercase text-[10px] block">Provenance & Calibration</span>
+          <span className="text-sm font-bold text-orange-400 mt-2 block">SIMULATED / MODELLED</span>
+          <span className="text-zinc-500 text-[11px]">WS Stream: {wsStatus}</span>
+        </div>
+      </div>
+
+      {/* Filters Row */}
+      <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex flex-wrap gap-3 items-center text-xs">
+        <select
+          value={lineFilter}
+          onChange={e => setLineFilter(e.target.value)}
+          className="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-zinc-200 font-mono"
+        >
+          <option value="all">All Lines + Shared</option>
+          <option value="1">Line 1</option>
+          <option value="2">Line 2</option>
+          <option value="3">Line 3</option>
+          <option value="shared">Shared Main Conveyor</option>
+        </select>
+
+        <select
+          value={classFilter}
+          onChange={e => setClassFilter(e.target.value)}
+          className="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-zinc-200 font-mono"
+        >
+          <option value="all">All Machine Groups (19)</option>
+          <option value="hopper_chute_dispenser">Feed Units (12)</option>
+          <option value="production_conveyor">Production Conveyors (3)</option>
+          <option value="main_conveyor">Main Box Conveyor (1)</option>
+          <option value="transfer_branch">Box Transfer Branches (3)</option>
+        </select>
+
+        <select
+          value={selectedAssetId}
+          onChange={e => setSelectedAssetId(e.target.value)}
+          className="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-orange-400 font-mono font-bold flex-1 min-w-[240px]"
+        >
+          {filteredAssetIds.map(aid => (
+            <option key={aid} value={aid}>
+              {aid} — {liveAssets[aid]?.name || assetDefs[aid]?.name || aid}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={sensorFilter}
+          onChange={e => setSensorFilter(e.target.value)}
+          className="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-zinc-200 font-mono"
+        >
+          <option value="all_primary">All Primary Graphs (Vib/Temp/Curr)</option>
+          <option value="vibration_mms">Vibration Only</option>
+          <option value="temperature_c">Temperature Only</option>
+          <option value="current_amps">Current Only</option>
+        </select>
+      </div>
+
+      {historyError && (
+        <div className="bg-red-950/60 border border-red-700 rounded-xl p-3 text-xs font-mono text-red-200">
+          History Query Error: {historyError}
+        </div>
+      )}
+
+      {restartMsg && (
+        <div className="bg-zinc-900 border border-orange-500/60 rounded-xl p-3 text-xs font-mono text-orange-200">
+          {restartMsg}
+        </div>
+      )}
+
+      {viewMode === 'compare' ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[1, 2, 3].map(ln => {
+            const convId = `L${ln}_PRODUCT_CONVEYOR`
+            const conv = liveAssets[convId]
+            const cs = conv?.signals || {}
+            const branchId = `L${ln}_BOX_BRANCH`
+            const br = liveAssets[branchId]
+            const feeds = [1, 2, 3, 4].map(pos => liveAssets[`L${ln}_P${pos}_FEED`]).filter(Boolean)
+            const worstFeed = feeds.reduce((min: any, f: any) => (!min || (f.health_score ?? 100) < (min.health_score ?? 100) ? f : min), null)
+            return (
+              <div key={ln} className="bg-[#0b0b0f] border border-white/10 rounded-2xl p-5 space-y-4">
+                <div className="flex justify-between items-center border-b border-white/10 pb-3">
+                  <div>
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-orange-400">Production Line {ln}</div>
+                    <div className="text-base font-bold text-white mt-0.5">{convId}</div>
+                  </div>
+                  <button
+                    onClick={() => { setSelectedAssetId(convId); setViewMode('drilldown') }}
+                    className="text-xs font-mono text-orange-400 hover:text-orange-300 underline"
+                  >
+                    Inspect →
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-3 text-xs font-mono">
+                  <div className="bg-[#050507] border border-white/5 rounded-xl p-3">
+                    <div className="text-[10px] text-zinc-500">VIBRATION</div>
+                    <div className="text-lg font-bold text-amber-300 mt-0.5">
+                      {typeof cs.vibration_mms?.value === 'number' ? `${cs.vibration_mms.value.toFixed(2)} mm/s` : '—'}
+                    </div>
+                  </div>
+                  <div className="bg-[#050507] border border-white/5 rounded-xl p-3">
+                    <div className="text-[10px] text-zinc-500">TEMPERATURE</div>
+                    <div className="text-lg font-bold text-orange-400 mt-0.5">
+                      {typeof cs.temperature_c?.value === 'number' ? `${cs.temperature_c.value.toFixed(1)} °C` : '—'}
+                    </div>
+                  </div>
+                  <div className="bg-[#050507] border border-white/5 rounded-xl p-3">
+                    <div className="text-[10px] text-zinc-500">CURRENT</div>
+                    <div className="text-lg font-bold text-emerald-400 mt-0.5">
+                      {typeof cs.current_amps?.value === 'number' ? `${cs.current_amps.value.toFixed(2)} A` : '—'}
+                    </div>
+                  </div>
+                  <div className="bg-[#050507] border border-white/5 rounded-xl p-3">
+                    <div className="text-[10px] text-zinc-500">CONVEYOR HEALTH</div>
+                    <div className="text-lg font-bold text-white mt-0.5">
+                      {typeof conv?.health_score === 'number' ? `${conv.health_score.toFixed(2)}%` : '—'}
+                    </div>
+                  </div>
+                </div>
+                <div className="text-xs font-mono text-zinc-400 space-y-1 pt-2 border-t border-white/10">
+                  <div className="flex justify-between">
+                    <span>Transfer Branch ({branchId}):</span>
+                    <span className="text-zinc-200">{br?.health_score != null ? `${Number(br.health_score).toFixed(2)}%` : '—'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Lowest Feed Health (P1–P4):</span>
+                    <span className="text-zinc-200">{worstFeed ? `${worstFeed.asset_id}: ${Number(worstFeed.health_score).toFixed(2)}%` : '—'}</span>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      ) : viewMode === 'overview' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredAssetIds
+            .slice()
+            .sort((a, b) => (liveAssets[a]?.health_score ?? 100) - (liveAssets[b]?.health_score ?? 100))
+            .map(aid => {
+              const a = liveAssets[aid]
+              const s = a?.signals || {}
+              const health = a?.health_score
+              return (
+                <div
+                  key={aid}
+                  onClick={() => { setSelectedAssetId(aid); setViewMode('drilldown') }}
+                  className={`bg-zinc-950 border rounded-2xl p-4 cursor-pointer transition hover:border-orange-500/70 ${
+                    a?.protected_stopped ? 'border-red-600' :
+                    a?.fault_state === 'DEGRADED' ? 'border-amber-600' : 'border-zinc-800'
+                  }`}
+                >
+                  <div className="flex justify-between items-start mb-2">
+                    <div>
+                      <div className="font-mono font-bold text-sm text-orange-400">{aid}</div>
+                      <div className="text-[11px] text-zinc-400">{a?.name}</div>
+                    </div>
+                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
+                      a?.protected_stopped ? 'bg-red-950 text-red-300 border border-red-700' :
+                      a?.fault_state === 'NORMAL' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
+                      'bg-amber-950 text-amber-300 border border-amber-700'
+                    }`}>
+                      {a?.fault_state || 'UNKNOWN'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-2 text-[11px] font-mono pt-2 border-t border-zinc-900">
+                    <div>
+                      <div className="text-zinc-500 text-[9px]">HEALTH</div>
+                      <div className="text-white font-bold">{typeof health === 'number' ? `${health.toFixed(1)}%` : '—'}</div>
+                    </div>
+                    <div>
+                      <div className="text-zinc-500 text-[9px]">VIB</div>
+                      <div className="text-amber-300">{typeof s.vibration_mms?.value === 'number' ? `${s.vibration_mms.value.toFixed(2)}` : '—'}</div>
+                    </div>
+                    <div>
+                      <div className="text-zinc-500 text-[9px]">TEMP</div>
+                      <div className="text-orange-300">{typeof s.temperature_c?.value === 'number' ? `${s.temperature_c.value.toFixed(1)}°` : '—'}</div>
+                    </div>
+                    <div>
+                      <div className="text-zinc-500 text-[9px]">CURR</div>
+                      <div className="text-emerald-300">{typeof s.current_amps?.value === 'number' ? `${s.current_amps.value.toFixed(2)}A` : '—'}</div>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {/* Selected Asset Status & Protection Banner */}
+          {selectedAsset && (
+            <div className={`bg-zinc-950 border rounded-2xl p-4 flex flex-wrap justify-between items-center gap-4 ${
+              selectedAsset.protected_stopped ? 'border-red-600' : 'border-zinc-800'
+            }`}>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono font-bold text-orange-400">{selectedAssetId}</span>
+                  <span className="text-sm text-white font-semibold">{selectedAsset.name}</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-300">
+                    Drive: {selectedAsset.drive_subcomponent}
+                  </span>
+                </div>
+                <div className="text-xs font-mono text-zinc-400">
+                  Health: <strong className="text-white">{typeof selectedAsset.health_score === 'number' ? `${selectedAsset.health_score.toFixed(2)}%` : '—'}</strong>
+                  {' · '}Operating: <strong>{selectedAsset.cumulative_operating_s ?? 0}s</strong>
+                  {' · '}Cycles: <strong>{selectedAsset.start_stop_cycles ?? 0}</strong>
+                  {' · '}CAD Subcomponents: <strong>{selectedDef?.cad_component_ids?.length ?? selectedAsset.cad_component_ids?.length ?? 0}</strong>
+                </div>
+                {selectedAsset.diagnosis && (
+                  <div className="text-xs text-red-300 font-mono mt-1">
+                    Diagnosis: {selectedAsset.diagnosis} | Recovery: {selectedAsset.recommended_recovery}
+                  </div>
+                )}
+              </div>
+
+              {selectedAsset.protected_stopped && canApproveRestart && (
+                <button
+                  onClick={() => approveRestart(selectedAssetId)}
+                  className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-black font-bold text-xs transition"
+                >
+                  Approve Machine Restart
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Task-Manager-style Primary Signal Graphs */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {(sensorFilter === 'all_primary' || sensorFilter === 'vibration_mms') &&
+              renderMetricGraph('VIBRATION', 'vibration_mms', vibSig, 'mm/s', '#fbbf24', 'gradVib')}
+            {(sensorFilter === 'all_primary' || sensorFilter === 'temperature_c') &&
+              renderMetricGraph('TEMPERATURE', 'temperature_c', tempSig, '°C', '#f97316', 'gradTemp')}
+            {(sensorFilter === 'all_primary' || sensorFilter === 'current_amps') &&
+              renderMetricGraph('CURRENT', 'current_amps', currSig, 'A', '#34d399', 'gradCurr')}
+          </div>
+
+          {/* Supporting Trend Charts when backed by real telemetry */}
+          {chartSeries.some(p => p.conveyor_speed !== null || p.hopper_fill_pct !== null || p.dispenser_rate !== null) && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {chartSeries.some(p => p.conveyor_speed !== null) &&
+                renderMetricGraph('CONVEYOR SPEED', 'conveyor_speed', sigs.conveyor_speed, 'mm/s', '#e4e4e7', 'gradSpd')}
+              {chartSeries.some(p => p.hopper_fill_pct !== null) &&
+                renderMetricGraph('HOPPER LEVEL', 'hopper_fill_pct', sigs.hopper_fill_pct, '%', '#fb923c', 'gradHop')}
+              {chartSeries.some(p => p.dispenser_rate !== null) &&
+                renderMetricGraph('DISPENSER RATE', 'dispenser_rate', sigs.dispenser_rate, 'b/s', '#f59e0b', 'gradDisp')}
+            </div>
+          )}
+
+          {/* Supporting Virtual Sensors Grid for Selected Asset */}
+          {selectedAsset?.signals && (
+            <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4">
+              <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">
+                Supporting Virtual Sensors — {selectedAssetId} (SIMULATED)
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 text-xs font-mono">
+                {Object.entries(selectedAsset.signals)
+                  .filter(([k]) => !['vibration_mms', 'temperature_c', 'current_amps', 'health_score'].includes(k))
+                  .map(([sigName, sobj]: [string, any]) => (
+                    <div key={sigName} className="bg-zinc-900/70 border border-zinc-800 rounded-xl p-2.5">
+                      <div className="text-[10px] text-zinc-500 uppercase truncate">{sigName}</div>
+                      <div className="text-sm font-bold text-white mt-1">
+                        {sobj?.value !== null && sobj?.value !== undefined ? String(sobj.value) : 'MISSING'}
+                        {sobj?.unit && sobj?.value !== null ? ` ${sobj.unit}` : ''}
+                      </div>
+                      <div className="text-[9px] text-zinc-500 mt-0.5">{sobj?.quality || 'MISSING'}</div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

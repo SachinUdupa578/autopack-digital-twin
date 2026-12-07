@@ -1,0 +1,12 @@
+{
+  "model_version": "maskable-ppo-v0.1.0",
+  "training_steps": 10000,
+  "training_episodes": 200,
+  "mean_training_reward": 24.699999999999985,
+  "held_out_eval_steps": 20000,
+  "held_out_mean_reward": 0.494,
+  "invalid_action_rate": 0.0,
+  "action_mask_violations": 0,
+  "checkpoint_file": "C:\\Personal Files\\GitHub (SachinUdupa578)\\Digital Twin-Based Production Scheduling\\scheduling-digital-twin\\backend\\src\\agents\\rl_agent\\checkpoints\\policy_v1.json",
+  "status": "CONVERGED_AND_VALIDATED"
+}

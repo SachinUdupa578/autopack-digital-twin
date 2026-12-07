@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helper functions ───────────────────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return isSignedIn() ? request.auth.token.get('role', '') : '';
+    }
+
+    function isAdmin() {
+      return userRole() == 'admin';
+    }
+
+    function isOperator() {
+      return userRole() in ['admin', 'operator'];
+    }
+
+    function isEvaluator() {
+      return userRole() in ['admin', 'operator', 'evaluator'];
+    }
+
+    function isViewer() {
+      return userRole() in ['admin', 'operator', 'evaluator', 'viewer'];
+    }
+
+    function isCustomer() {
+      return isSignedIn() && userRole() == 'customer';
+    }
+
+    function isOwner(customerId) {
+      return isSignedIn() && request.auth.uid == customerId;
+    }
+
+    // ─── Customer profiles ───────────────────────────────────────────────────
+    match /customers/{customerId} {
+      allow read: if isOwner(customerId) || isViewer();
+      allow write: if isAdmin();
+    }
+
+    // ─── Wallets ─────────────────────────────────────────────────────────────
+    match /wallets/{customerId} {
+      allow read: if isOwner(customerId) || isViewer();
+      // Writes only via backend service (no direct client writes)
+      allow write: if isAdmin();
+    }
+
+    // ─── Wallet transactions ──────────────────────────────────────────────────
+    match /wallet_transactions/{txId} {
+      allow read: if isViewer() ||
+                     (isSignedIn() && resource.data.get('customer_id', '') == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // ─── Orders ──────────────────────────────────────────────────────────────
+    match /orders/{orderId} {
+      allow read: if isViewer() ||
+                     (isSignedIn() && resource.data.get('customer_id', '') == request.auth.uid) ||
+                     (isSignedIn() && resource.data.get('firebase_uid', '') == request.auth.uid);
+      // Customers submit orders via backend API, not direct Firestore writes
+      allow write: if isAdmin();
+    }
+
+    // ─── Order batches (operations/agents only) ───────────────────────────────
+    match /orderBatches/{batchId} {
+      allow read: if isEvaluator();
+      allow write: if isAdmin();
+    }
+
+    // ─── Candidate scheduling plans ──────────────────────────────────────────
+    match /candidatePlans/{planId} {
+      allow read: if isEvaluator();
+      allow write: if isAdmin();
+    }
+
+    // ─── Active scheduling decisions ─────────────────────────────────────────
+    match /schedulingDecisions/{decisionId} {
+      allow read: if isEvaluator();
+      allow write: if isAdmin();
+    }
+
+    // ─── Alarms ──────────────────────────────────────────────────────────────
+    match /alarms/{alarmId} {
+      allow read: if isEvaluator();
+      allow write: if isAdmin();
+    }
+
+    // ─── Audit events (read-only for evaluator+) ─────────────────────────────
+    match /auditEvents/{eventId} {
+      allow read: if isEvaluator();
+      allow write: if isAdmin();
+    }
+
+    // ─── Notifications ────────────────────────────────────────────────────────
+    match /notifications/{notifId} {
+      allow read: if isViewer() ||
+                     (isSignedIn() && resource.data.get('customer_id', '') == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // ─── System health checks ─────────────────────────────────────────────────
+    match /_autopack_system/{doc} {
+      allow read: if isViewer();
+      allow write: if isAdmin();
+    }
+
+    // ─── Default deny ─────────────────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

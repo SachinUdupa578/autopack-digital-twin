@@ -1,0 +1,25 @@
+{
+  "active_version": "ppo-batch-v1.0.0",
+  "active_checkpoint": "ppo_batch_v1.json",
+  "history": [
+    {
+      "model_version": "ppo-batch-v1.0.0",
+      "checkpoint": "ppo_batch_v1.json",
+      "status": "promoted",
+      "candidate_val": {
+        "mean_score": 81.215,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "previous_active_val": {
+        "mean_score": 0.0,
+        "safety_rate": 0.0,
+        "steps_evaluated": 0
+      },
+      "training_episodes": 30,
+      "replayed_transitions": 0,
+      "timestamp_ms": 1796444209677,
+      "notes": "Promoted candidate ppo-batch-v1.0.0 (val_score=81.215 vs active=0.0, safety=1.0)"
+    }
+  ]
+}
