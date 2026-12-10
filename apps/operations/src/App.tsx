@@ -12,16 +12,19 @@ import {
   playBallDispenseCue,
   playBoxDepartCue,
   playCriticalContinuousBeep,
+  playMotorEngageCue,
   stopCriticalContinuousBeep,
   stopSimAudio,
   unlockAudioContext,
-  updateConveyorHum,
+  updateMotorHum,
 } from './utils/soundEngine'
 import {
   buildLiveExecutionSnapshot,
   createExecutionTrackerState,
   ExecutionFeedEvent,
   ExecutionOrderView,
+  MergedOrderView,
+  mergeOrdersWithLiveState,
 } from './utils/executionPlan'
 
 interface Hopper {
@@ -64,7 +67,12 @@ const PRODUCT_COLORS: Record<string, string> = {
 
 type NavTab = 'home' | 'orders' | 'scenarios' | 'agents'
 
-function computeEffectiveBeltSpeed(twinState: any, simState: any, systemRunning: boolean): number {
+function computeEffectiveBeltSpeed(
+  twinState: any,
+  simState: any,
+  systemRunning: boolean,
+  telemetrySnap?: any,
+): number {
   if (!systemRunning) return 0
   let maxSpeed = 0
 
@@ -75,21 +83,35 @@ function computeEffectiveBeltSpeed(twinState: any, simState: any, systemRunning:
     }
   }
 
+  if (telemetrySnap?.assets) {
+    for (const aid of [
+      'MAIN_BOX_CONVEYOR',
+      'L1_PRODUCT_CONVEYOR',
+      'L2_PRODUCT_CONVEYOR',
+      'L3_PRODUCT_CONVEYOR',
+      'L1_BOX_BRANCH',
+      'L2_BOX_BRANCH',
+      'L3_BOX_BRANCH',
+    ]) {
+      const spd = Number(telemetrySnap.assets[aid]?.signals?.conveyor_speed?.value ?? 0)
+      if (Number.isFinite(spd) && spd > maxSpeed) maxSpeed = spd
+    }
+  }
+
   const obsBoxes: any[] = twinState?.observed_boxes || simState?.boxes || []
   const anyBoxMoving = obsBoxes.some(
     (b: any) =>
       b.state &&
       b.state !== 'STORAGE' &&
-      b.state !== 'FILLING' &&
       b.state !== 'IDLE',
   )
-  if (anyBoxMoving && maxSpeed < 35) {
+  if (anyBoxMoving && maxSpeed < 45) {
     maxSpeed = 55
   }
 
   const activeBallsCount =
     twinState?.observed_active_balls?.length ?? simState?.active_balls_count ?? 0
-  if (activeBallsCount > 0 && maxSpeed < 25) {
+  if (activeBallsCount > 0 && maxSpeed < 35) {
     maxSpeed = 45
   }
 
@@ -297,7 +319,8 @@ export default function App() {
                 prevSt &&
                 prevSt !== bx.state &&
                 ((prevSt === 'STORAGE' && bx.state !== 'STORAGE') ||
-                  (prevSt === 'FILLING' && (bx.state === 'BRANCH_RETURN' || bx.state === 'IN_TRANSIT')))
+                  (prevSt === 'FILLING' && (bx.state === 'BRANCH_RETURN' || bx.state === 'IN_TRANSIT')) ||
+                  bx.state === 'TERMINAL')
               ) {
                 boxDeparted = true
               }
@@ -319,16 +342,16 @@ export default function App() {
     }
   }, [isAuthorizedOps])
 
-  // Continuous low gear/motor hum scaled by active conveyor belt speed
+  // Continuous gear/motor hum scaled by active conveyor belt speed
   useEffect(() => {
     const running = systemState === 'RUNNING' && isAuthorizedOps
-    const beltSpeed = computeEffectiveBeltSpeed(twinState, simState, running)
-    updateConveyorHum({
+    const beltSpeed = computeEffectiveBeltSpeed(twinState, simState, running, telemetrySnap)
+    updateMotorHum({
       systemRunning: running,
       conveyorSpeedMmS: beltSpeed,
       simMuted: simAudioMuted,
     })
-  }, [systemState, isAuthorizedOps, twinState, simState, simAudioMuted])
+  }, [systemState, isAuthorizedOps, twinState, simState, telemetrySnap, simAudioMuted, audioEnabled])
 
   const fetchState = useCallback(async () => {
     if (!isAuthorizedOps) return
@@ -442,12 +465,88 @@ export default function App() {
     return () => clearInterval(interval)
   }, [fetchState])
 
+  // Fast order ledger sync when /ws/state counts/active orders change or when switching to Orders tab
+  const ordersFetchInFlightRef = useRef(false)
+  const ordersDirtyRef = useRef(false)
+  const lastOrdersSummarySigRef = useRef<string | null>(null)
+
+  const refreshOrders = useCallback(async () => {
+    if (!isAuthorizedOps) return
+    if (ordersFetchInFlightRef.current) {
+      ordersDirtyRef.current = true
+      return
+    }
+    ordersFetchInFlightRef.current = true
+    try {
+      const [rOrders, rDeliv] = await Promise.allSettled([
+        apiFetch('/orders'),
+        apiFetch('/orders/history/deliveries?limit=50'),
+      ])
+      if (rOrders.status === 'fulfilled' && Array.isArray(rOrders.value)) {
+        setOrders(rOrders.value)
+      }
+      if (rDeliv.status === 'fulfilled' && Array.isArray(rDeliv.value)) {
+        setDeliveries(rDeliv.value)
+      }
+    } finally {
+      ordersFetchInFlightRef.current = false
+      if (ordersDirtyRef.current) {
+        ordersDirtyRef.current = false
+        void refreshOrders()
+      }
+    }
+  }, [isAuthorizedOps])
+
+  useEffect(() => {
+    if (isAuthorizedOps && activeTab === 'orders') {
+      void refreshOrders()
+    }
+  }, [isAuthorizedOps, activeTab, refreshOrders])
+
+  useEffect(() => {
+    if (!isAuthorizedOps || !twinState) return
+    const summary = twinState.orders_summary
+    const activeList = Array.isArray(twinState.active_orders) ? twinState.active_orders : []
+    if (!summary && activeList.length === 0) return
+
+    const summaryPart = summary
+      ? `${summary.waiting ?? 0}:${summary.in_progress ?? 0}:${summary.completed ?? 0}:${summary.cancelled ?? 0}:${summary.total ?? 0}`
+      : 'nosum'
+    const activePart = activeList
+      .map((o: any) => `${o.order_id}:${o.state}:${o.box_id || ''}`)
+      .join('|')
+    const sig = `${summaryPart}#${activePart}`
+
+    if (lastOrdersSummarySigRef.current === null) {
+      lastOrdersSummarySigRef.current = sig
+      return
+    }
+    if (lastOrdersSummarySigRef.current !== sig) {
+      lastOrdersSummarySigRef.current = sig
+      void refreshOrders()
+    }
+  }, [isAuthorizedOps, twinState?.orders_summary, twinState?.active_orders, refreshOrders])
+
   const liveExecutionSourceOrders = useMemo(() => {
     if (Array.isArray(twinState?.active_orders)) {
       return twinState.active_orders
     }
     return orders
   }, [twinState?.active_orders, orders])
+
+  const mergedOrders: MergedOrderView[] = useMemo(
+    () =>
+      mergeOrdersWithLiveState({
+        fetchedOrders: orders,
+        wsActiveOrders: twinState?.active_orders,
+        deliveries,
+        simState,
+        twinState,
+        agentsLive,
+        simEvents,
+      }),
+    [orders, twinState, deliveries, simState, agentsLive, simEvents],
+  )
 
   // Derive Live Execution Plan & Mid-Order Line Switches
   useEffect(() => {
@@ -643,13 +742,29 @@ export default function App() {
     playCriticalContinuousBeep(audioVolume)
   }
 
-  const toggleSimAudio = () => {
-    unlockAudioContext()
-    setSimAudioMuted((prev) => {
-      const next = !prev
-      simAudioMutedRef.current = next
-      if (next) stopSimAudio()
-      return next
+  const toggleSimAudio = async () => {
+    const nextMuted = !simAudioMutedRef.current
+    simAudioMutedRef.current = nextMuted
+    setSimAudioMuted(nextMuted)
+
+    if (nextMuted) {
+      stopSimAudio()
+      return
+    }
+
+    const ctx = await unlockAudioContext()
+    if (ctx && ctx.state === 'running' && !audioEnabledRef.current) {
+      audioEnabledRef.current = true
+      setAudioEnabled(true)
+    }
+
+    await playMotorEngageCue()
+    const running = systemState === 'RUNNING' && isAuthorizedOps
+    const beltSpeed = computeEffectiveBeltSpeed(twinState, simState, running, telemetrySnap)
+    updateMotorHum({
+      systemRunning: running,
+      conveyorSpeedMmS: beltSpeed,
+      simMuted: false,
     })
   }
 
@@ -675,18 +790,22 @@ export default function App() {
   const waitingOrdersCount =
     wsOrderSummary && typeof wsOrderSummary.waiting === 'number'
       ? wsOrderSummary.waiting
-      : orders.filter((o) =>
+      : mergedOrders.filter((o) =>
           ['PENDING', 'ACCEPTED', 'QUEUED', 'SCHEDULED'].includes(String(o.state || '').toUpperCase()),
         ).length
   const inProgressOrdersCount =
     wsOrderSummary && typeof wsOrderSummary.in_progress === 'number'
       ? wsOrderSummary.in_progress
-      : orders.filter((o) => String(o.state || '').toUpperCase() === 'IN_PRODUCTION').length
+      : mergedOrders.filter((o) =>
+          ['IN_PRODUCTION', 'IN_PROGRESS', 'EXECUTING', 'DISPATCHED', 'FILLING'].includes(
+            String(o.state || '').toUpperCase(),
+          ),
+        ).length
   const completedOrdersCount =
     wsOrderSummary && typeof wsOrderSummary.completed === 'number'
       ? Math.max(wsOrderSummary.completed, deliveries.length)
       : Math.max(
-          orders.filter((o) => String(o.state || '').toUpperCase() === 'COMPLETED').length,
+          mergedOrders.filter((o) => String(o.state || '').toUpperCase() === 'COMPLETED').length,
           deliveries.length,
         )
 
@@ -722,19 +841,44 @@ export default function App() {
         onRefreshState={fetchState}
       />
 
+      {/* Dedicated Right-Edge Docked Graphs Tab */}
+      <button
+        type="button"
+        onClick={() => setIsTelemetryDrawerOpen(true)}
+        aria-label="Open telemetry graphs drawer"
+        aria-expanded={isTelemetryDrawerOpen}
+        title="Open Telemetry & Machine Health Graphs"
+        className={`fixed right-0 top-1/2 -translate-y-1/2 z-40 w-10 bg-[#141417] border border-r-0 border-[#27272A] hover:border-[#3F3F46] hover:bg-[#1C1C20] text-zinc-200 hover:text-[#FAFAFA] rounded-l-xl px-2 py-3.5 shadow-2xl flex flex-col items-center justify-center gap-2.5 select-none transition-all duration-300 ${
+          isTelemetryDrawerOpen ? 'translate-x-full opacity-0 pointer-events-none' : 'translate-x-0 opacity-100'
+        }`}
+      >
+        <svg className="w-3.5 h-3.5 shrink-0 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+        <svg className="w-4 h-4 shrink-0 text-zinc-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+        </svg>
+        <span
+          className="text-[11px] font-mono font-semibold tracking-[0.16em] uppercase leading-none whitespace-nowrap"
+          style={{ writingMode: 'vertical-rl' }}
+        >
+          Graphs
+        </span>
+      </button>
+
       {/* Top Operations Status Bar */}
       <header className="sticky top-0 z-40 bg-[#09090B]/95 backdrop-blur-xl border-b border-[#27272A] px-4 lg:px-6 py-2.5 flex flex-wrap justify-between items-center gap-3">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="lg:hidden px-2.5 py-1.5 rounded-lg border border-[#27272A] bg-[#111113] text-xs text-zinc-300"
+            className="lg:hidden px-2.5 py-1.5 rounded-lg border border-[#27272A] bg-[#111113] hover:bg-[#1C1C20] text-xs text-zinc-300"
             aria-label="Toggle navigation"
           >
             ☰
           </button>
           <div className="flex items-center gap-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
-            <span className="font-display text-sm sm:text-base font-bold tracking-[0.12em] uppercase text-white">
+            <span className="w-2 h-2 rounded-full bg-[#FAFAFA]" />
+            <span className="font-display text-sm sm:text-base font-bold tracking-[0.12em] uppercase text-[#FAFAFA]">
               AUTOPACK OPS
             </span>
           </div>
@@ -757,7 +901,7 @@ export default function App() {
                   : 'bg-zinc-500'
               }`}
             />
-            <span className="font-bold text-white mr-1">{systemState}</span>
+            <span className="font-bold text-[#FAFAFA] mr-1">{systemState}</span>
 
             {isAdmin ? (
               <>
@@ -765,7 +909,7 @@ export default function App() {
                   <button
                     onClick={startSystem}
                     disabled={systemStarting}
-                    className="px-2.5 py-0.5 rounded-md bg-orange-600 hover:bg-orange-500 text-white font-bold transition disabled:opacity-50"
+                    className="px-2.5 py-0.5 rounded-md bg-[#FAFAFA] hover:bg-white text-[#09090B] font-bold transition disabled:opacity-50"
                   >
                     {systemStarting ? 'Starting…' : 'START'}
                   </button>
@@ -774,7 +918,7 @@ export default function App() {
                   <>
                     <button
                       onClick={pauseSystem}
-                      className="px-2 py-0.5 rounded-md bg-[#09090B] border border-[#27272A] hover:border-yellow-500/60 text-yellow-300 font-semibold transition"
+                      className="px-2 py-0.5 rounded-md bg-[#09090B] border border-[#27272A] hover:border-yellow-500/60 hover:bg-[#1C1C20] text-yellow-300 font-semibold transition"
                     >
                       PAUSE
                     </button>
@@ -815,7 +959,7 @@ export default function App() {
           {/* 60s Batch Countdown */}
           <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#111113] border border-[#27272A] text-zinc-300">
             <span className="text-zinc-500">BATCH</span>
-            <span className="text-orange-400 font-bold">{batchCountdown}s</span>
+            <span className="text-[#FAFAFA] font-bold">{batchCountdown}s</span>
           </div>
 
           {/* API + WS + Telemetry Freshness */}
@@ -830,7 +974,7 @@ export default function App() {
                   ? 'text-green-400'
                   : wsStatus === 'STALE'
                   ? 'text-yellow-400'
-                  : 'text-orange-400'
+                  : 'text-zinc-400'
               }
             >
               WS:{wsStatus}
@@ -842,18 +986,6 @@ export default function App() {
               </>
             )}
           </div>
-
-          {/* Telemetry / Graphs Drawer Button */}
-          <button
-            type="button"
-            onClick={() => setIsTelemetryDrawerOpen(true)}
-            className="px-2.5 py-1.5 rounded-lg bg-orange-600/15 hover:bg-orange-600/25 border border-orange-500/40 text-orange-300 font-semibold transition flex items-center gap-1.5"
-          >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-            </svg>
-            <span>Graphs</span>
-          </button>
 
           {/* Header Alerts Bell Dropdown */}
           <HeaderAlertsDropdown
@@ -879,8 +1011,8 @@ export default function App() {
             title="Mechanical conveyor hum, dispense ticks, and box depart cues (independent from Critical Alarms)"
             className={`px-2.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 ${
               !simAudioMuted
-                ? 'bg-orange-600/15 border-orange-500/40 text-orange-300'
-                : 'bg-[#111113] border-[#27272A] text-zinc-400 hover:text-white'
+                ? 'bg-[#1C1C20] border-[#3F3F46] text-[#FAFAFA]'
+                : 'bg-[#111113] border-[#27272A] text-zinc-400 hover:text-[#FAFAFA] hover:bg-[#1C1C20]'
             }`}
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -901,7 +1033,7 @@ export default function App() {
             className={`px-2.5 py-1.5 rounded-lg border transition ${
               audioEnabled && !audioMuted
                 ? 'bg-red-500/15 border-red-500/40 text-red-300'
-                : 'bg-[#111113] border-[#27272A] text-zinc-400 hover:text-white'
+                : 'bg-[#111113] border-[#27272A] text-zinc-400 hover:text-[#FAFAFA] hover:bg-[#1C1C20]'
             }`}
           >
             {audioEnabled ? (audioMuted ? 'Crit Muted' : 'Crit Audio ON') : 'Enable Crit'}
@@ -910,9 +1042,9 @@ export default function App() {
           {/* Role & Account */}
           <button
             onClick={() => setIsLoginModalOpen(true)}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#111113] hover:bg-[#141417] border border-[#27272A] text-zinc-200 transition"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#111113] hover:bg-[#1C1C20] border border-[#27272A] text-zinc-200 transition"
           >
-            <span className="uppercase font-bold text-orange-400">{currentRole || 'GUEST'}</span>
+            <span className="uppercase font-bold text-[#FAFAFA]">{currentRole || 'GUEST'}</span>
             {currentUser && (
               <span className="hidden xl:inline max-w-[110px] truncate text-zinc-400">
                 {currentUser.email}
@@ -953,12 +1085,18 @@ export default function App() {
                   setActiveTab(item.id)
                   setMobileMenuOpen(false)
                 }}
-                className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between transition ${
+                className={`relative w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between transition ${
                   active
-                    ? 'bg-orange-600/15 text-orange-400 border border-orange-500/40 font-semibold'
-                    : 'text-zinc-400 hover:bg-[#111113] hover:text-zinc-100 border border-transparent'
+                    ? 'bg-[#1C1C20] text-[#FAFAFA] border border-[#27272A] font-semibold'
+                    : 'text-zinc-400 hover:bg-[#141417] hover:text-zinc-100 border border-transparent'
                 }`}
               >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-[#FAFAFA]"
+                  />
+                )}
                 <span className="truncate">{item.label}</span>
               </button>
             )
@@ -968,15 +1106,15 @@ export default function App() {
             <div className="p-3.5 bg-[#111113] rounded-xl border border-[#27272A] text-[11px] font-mono text-zinc-400 space-y-1.5">
               <div className="flex justify-between">
                 <span>Lines</span>
-                <span className="text-white font-semibold">3</span>
+                <span className="text-[#FAFAFA] font-semibold">3</span>
               </div>
               <div className="flex justify-between">
                 <span>Asset Groups</span>
-                <span className="text-white font-semibold">19</span>
+                <span className="text-[#FAFAFA] font-semibold">19</span>
               </div>
               <div className="flex justify-between">
                 <span>Hopper Stock</span>
-                <span className="text-orange-400 font-semibold">
+                <span className="text-[#FAFAFA] font-semibold">
                   {totalHopperBalls !== null ? totalHopperBalls.toLocaleString() : '—'}
                 </span>
               </div>
@@ -994,16 +1132,16 @@ export default function App() {
         <main className="flex-1 overflow-y-auto p-5 sm:p-6 lg:p-7 min-w-0">
           {!isAuthorizedOps ? (
             <div className="max-w-lg mx-auto mt-16 bg-[#111113] border border-[#27272A] rounded-2xl p-8 text-center space-y-4">
-              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-orange-400">
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-400">
                 Operations Authentication
               </span>
-              <h2 className="text-2xl font-bold text-white">Sign in to inspect factory operations</h2>
+              <h2 className="text-2xl font-bold text-[#FAFAFA]">Sign in to inspect factory operations</h2>
               <p className="text-xs text-zinc-400">
                 Authorized credentials (Admin, Operator, Evaluator, or Viewer) are required to stream live telemetry and view the 3D factory.
               </p>
               <button
                 onClick={() => setIsLoginModalOpen(true)}
-                className="px-6 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-semibold text-xs transition"
+                className="px-6 py-2.5 rounded-xl bg-[#FAFAFA] hover:bg-white text-[#09090B] font-semibold text-xs transition"
               >
                 Open Sign In
               </button>
@@ -1018,7 +1156,7 @@ export default function App() {
                     <div className="bg-[#111113] border border-[#27272A] rounded-2xl p-5 space-y-3.5">
                       <div className="flex flex-wrap justify-between items-center gap-3">
                         <div>
-                          <h2 className="text-sm font-bold text-white">
+                          <h2 className="text-sm font-bold text-[#FAFAFA]">
                             System {systemState} — Pre-Start Readiness Verification
                           </h2>
                           <p className="text-xs text-zinc-400 mt-0.5">
@@ -1031,7 +1169,7 @@ export default function App() {
                           <button
                             onClick={startSystem}
                             disabled={systemStarting}
-                            className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs transition"
+                            className="px-4 py-2 rounded-xl bg-[#FAFAFA] hover:bg-white text-[#09090B] font-bold text-xs transition disabled:opacity-50"
                           >
                             {systemStarting ? 'Starting…' : 'START SYSTEM'}
                           </button>
@@ -1069,10 +1207,10 @@ export default function App() {
                       <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
                         Active Orders
                       </div>
-                      <div className="text-2xl font-bold font-mono text-white">
+                      <div className="text-2xl font-bold font-mono text-[#FAFAFA]">
                         {waitingOrdersCount} Waiting
                       </div>
-                      <div className="text-[11px] font-mono text-orange-400 truncate">
+                      <div className="text-[11px] font-mono text-zinc-400 truncate">
                         In Progress: {inProgressOrdersCount} · Done: {completedOrdersCount} · Boxes: {twinState?.observed_box_count ?? 0}/6
                       </div>
                     </div>
@@ -1081,7 +1219,7 @@ export default function App() {
                       <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
                         Throughput
                       </div>
-                      <div className="text-2xl font-bold font-mono text-white">
+                      <div className="text-2xl font-bold font-mono text-[#FAFAFA]">
                         {completedOrdersCount} Delivered
                       </div>
                       <div className="text-[11px] font-mono text-zinc-400 truncate">
@@ -1117,7 +1255,7 @@ export default function App() {
                       <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
                         Active Scheduler
                       </div>
-                      <div className="text-2xl font-bold font-mono text-orange-400 truncate">
+                      <div className="text-2xl font-bold font-mono text-[#FAFAFA] truncate">
                         {activeSchedulerLabel}
                       </div>
                       <div className="text-[11px] font-mono text-zinc-400 truncate">
@@ -1151,8 +1289,8 @@ export default function App() {
                     <div className="bg-[#111113] border border-[#27272A] rounded-2xl p-5 flex flex-col justify-between gap-4 min-h-[500px] lg:h-[540px] min-w-0">
                       <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#27272A] shrink-0">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
-                          <h2 className="text-sm font-bold text-white truncate">
+                          <span className="w-2 h-2 rounded-full bg-[#FAFAFA]" />
+                          <h2 className="text-sm font-bold text-[#FAFAFA] truncate">
                             Production Line &amp; Hopper Status
                           </h2>
                         </div>
@@ -1172,7 +1310,7 @@ export default function App() {
                             >
                               <div className="flex flex-wrap justify-between items-center gap-2">
                                 <div className="flex items-center gap-3">
-                                  <h3 className="font-bold text-sm text-white">Line {line}</h3>
+                                  <h3 className="font-bold text-sm text-[#FAFAFA]">Line {line}</h3>
                                   <span className="text-xs font-mono text-zinc-400">
                                     Temp:{' '}
                                     <strong className="text-zinc-200">
@@ -1185,7 +1323,7 @@ export default function App() {
                                   </span>
                                   <span className="text-xs font-mono text-zinc-400">
                                     Util:{' '}
-                                    <strong className="text-orange-400">
+                                    <strong className="text-zinc-100">
                                       {lineData?.utilization != null ? `${(lineData.utilization * 100).toFixed(0)}%` : '0%'}
                                     </strong>
                                   </span>
@@ -1245,8 +1383,8 @@ export default function App() {
                 <div className="space-y-6">
                   <div className="flex flex-wrap justify-between items-center gap-3">
                     <div>
-                      <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-orange-400">Order Fulfillment Ledger</span>
-                      <h1 className="text-2xl font-bold text-white mt-0.5">Orders &amp; Archived History</h1>
+                      <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-400">Order Fulfillment Ledger</span>
+                      <h1 className="text-2xl font-bold text-[#FAFAFA] mt-0.5">Orders &amp; Archived History</h1>
                     </div>
                     <div className="flex gap-1.5 text-xs font-mono">
                       {(['all', 'active', 'completed'] as const).map((f) => (
@@ -1255,8 +1393,8 @@ export default function App() {
                           onClick={() => setOrderViewFilter(f)}
                           className={`px-3 py-1 rounded-full border uppercase transition ${
                             orderViewFilter === f
-                              ? 'bg-orange-600 text-white border-orange-500 font-semibold'
-                              : 'bg-[#111113] text-zinc-400 border-[#27272A] hover:text-white'
+                              ? 'bg-[#FAFAFA] text-[#09090B] border-[#FAFAFA] font-semibold'
+                              : 'bg-[#111113] text-zinc-400 border-[#27272A] hover:text-white hover:bg-[#1C1C20]'
                           }`}
                         >
                           {f}
@@ -1273,55 +1411,113 @@ export default function App() {
                           <th className="p-3">Priority</th>
                           <th className="p-3">Batch</th>
                           <th className="p-3">Box</th>
+                          <th className="p-3">Line</th>
+                          <th className="p-3">Progress</th>
                           <th className="p-3">Items</th>
                           <th className="p-3">Total (₹)</th>
                           <th className="p-3">Status</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#222226] font-mono">
-                        {orders
-                          .filter((o) => {
-                            if (orderViewFilter === 'active') return !['COMPLETED', 'CANCELLED'].includes(o.state)
-                            if (orderViewFilter === 'completed') return o.state === 'COMPLETED'
+                        {(() => {
+                          const filteredOrders = mergedOrders.filter((o) => {
+                            const st = String(o.state || '').toUpperCase()
+                            if (orderViewFilter === 'active') {
+                              return !['COMPLETED', 'CANCELLED', 'FAILED'].includes(st)
+                            }
+                            if (orderViewFilter === 'completed') return st === 'COMPLETED'
                             return true
                           })
-                          .map((o) => (
-                            <tr key={o.order_id} className="hover:bg-white/[0.02]">
-                              <td className="p-3 text-orange-400 font-bold">{o.order_id}</td>
-                              <td className="p-3 uppercase text-zinc-300">{o.order_type}</td>
-                              <td className="p-3 text-zinc-400">{o.batch_id || '—'}</td>
-                              <td className="p-3 text-zinc-400">{o.box_id || '—'}</td>
-                              <td className="p-3 text-zinc-300">{JSON.stringify(o.items)}</td>
-                              <td className="p-3 text-white">₹{(o.total_paise / 100).toFixed(2)}</td>
-                              <td className="p-3">
-                                <span
-                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                    o.state === 'COMPLETED'
-                                      ? 'bg-green-500/15 text-green-300'
-                                      : o.state === 'IN_PRODUCTION'
-                                      ? 'bg-orange-500/15 text-orange-300'
-                                      : o.state === 'CANCELLED'
-                                      ? 'bg-red-500/15 text-red-300'
-                                      : 'bg-zinc-900 text-zinc-300 border border-[#27272A]'
-                                  }`}
-                                >
-                                  {o.state}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        {orders.length === 0 && (
-                          <tr>
-                            <td colSpan={7} className="p-6 text-center text-zinc-500">No orders recorded yet.</td>
-                          </tr>
-                        )}
+
+                          if (filteredOrders.length === 0) {
+                            return (
+                              <tr>
+                                <td colSpan={9} className="p-6 text-center text-zinc-500">
+                                  No orders recorded yet.
+                                </td>
+                              </tr>
+                            )
+                          }
+
+                          return filteredOrders.map((o) => {
+                            const st = String(o.state || '').toUpperCase()
+                            const isInProgress = [
+                              'IN_PRODUCTION',
+                              'IN_PROGRESS',
+                              'EXECUTING',
+                              'DISPATCHED',
+                              'FILLING',
+                            ].includes(st)
+                            const isFailedOrCancelled = st === 'CANCELLED' || st === 'FAILED'
+
+                            return (
+                              <tr key={o.order_id} className="hover:bg-[#1C1C20]/60 transition">
+                                <td className="p-3 text-[#FAFAFA] font-bold">{o.order_id}</td>
+                                <td className="p-3 uppercase text-zinc-300">{o.order_type}</td>
+                                <td className="p-3 text-zinc-400">{o.batch_id || '—'}</td>
+                                <td className="p-3 text-zinc-400">{o.box_id || '—'}</td>
+                                <td className="p-3">
+                                  {o.assignedLine ? (
+                                    <span
+                                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                        o.isLineFaulted
+                                          ? 'bg-red-500/15 border-red-500/40 text-red-300'
+                                          : 'bg-[#1C1C20] border-[#3F3F46] text-zinc-200'
+                                      }`}
+                                    >
+                                      Line {o.assignedLine}
+                                    </span>
+                                  ) : (
+                                    <span className="text-zinc-500">—</span>
+                                  )}
+                                </td>
+                                <td className="p-3 min-w-[130px]">
+                                  <div className="space-y-1">
+                                    <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
+                                      <div
+                                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                                          o.isLineFaulted
+                                            ? 'bg-red-500'
+                                            : o.progressPct >= 100
+                                            ? 'bg-green-500'
+                                            : 'bg-[#FAFAFA]'
+                                        }`}
+                                        style={{ width: `${o.progressPct}%` }}
+                                      />
+                                    </div>
+                                    <div className="text-[10px] text-zinc-400">
+                                      {o.filledBalls}/{o.totalBalls} ({o.progressPct}%)
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="p-3 text-zinc-300">{JSON.stringify(o.items)}</td>
+                                <td className="p-3 text-white">₹{(o.total_paise / 100).toFixed(2)}</td>
+                                <td className="p-3">
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                      st === 'COMPLETED'
+                                        ? 'bg-green-500/15 text-green-300'
+                                        : isInProgress
+                                        ? 'bg-[#1C1C20] text-[#FAFAFA] border border-[#3F3F46]'
+                                        : isFailedOrCancelled
+                                        ? 'bg-red-500/15 text-red-300'
+                                        : 'bg-zinc-900 text-zinc-300 border border-[#27272A]'
+                                    }`}
+                                  >
+                                    {o.state}
+                                  </span>
+                                </td>
+                              </tr>
+                            )
+                          })
+                        })()}
                       </tbody>
                     </table>
                   </div>
 
                   {/* Terminal Sink Archived Deliveries */}
                   <div className="bg-[#111113] border border-[#27272A] rounded-2xl overflow-x-auto">
-                    <div className="px-5 py-3.5 border-b border-[#27272A] text-sm font-bold text-white">
+                    <div className="px-5 py-3.5 border-b border-[#27272A] text-sm font-bold text-[#FAFAFA]">
                       Delivered &amp; Archived History ({deliveries.length})
                     </div>
                     <table className="w-full text-left text-xs font-mono">
@@ -1346,7 +1542,7 @@ export default function App() {
                               <td className="p-3 text-white">{d.order_id}</td>
                               <td className="p-3 text-zinc-400">{d.box_id}</td>
                               <td className="p-3 text-zinc-200">{d.delivered_qty} spheres</td>
-                              <td className="p-3 text-orange-400">{Number(d.elapsed_s).toFixed(2)}s</td>
+                              <td className="p-3 text-zinc-200">{Number(d.elapsed_s).toFixed(2)}s</td>
                             </tr>
                           ))
                         )}
@@ -1361,8 +1557,8 @@ export default function App() {
                 <div className="space-y-6">
                   <div className="flex flex-wrap justify-between items-center gap-4">
                     <div>
-                      <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-orange-400">Predefined Fault &amp; Demand Library</span>
-                      <h1 className="text-2xl font-bold text-white mt-0.5">What-If Scenarios</h1>
+                      <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-400">Predefined Fault &amp; Demand Library</span>
+                      <h1 className="text-2xl font-bold text-[#FAFAFA] mt-0.5">What-If Scenarios</h1>
                       <p className="text-xs text-zinc-400 mt-1">
                         Apply predefined scenarios at a safe production boundary (non-stacking) or run isolated shadow comparisons.
                       </p>
@@ -1370,7 +1566,7 @@ export default function App() {
                     {liveScenarioStatus?.has_active && canWriteOps && (
                       <button
                         onClick={restoreLiveScenario}
-                        className="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold rounded-xl transition"
+                        className="px-4 py-2 bg-[#FAFAFA] hover:bg-white text-[#09090B] text-xs font-bold rounded-xl transition"
                       >
                         End Scenario &amp; Restore Baseline
                       </button>
@@ -1378,9 +1574,9 @@ export default function App() {
                   </div>
 
                   {liveScenarioStatus?.active_scenario && (
-                    <div className="bg-orange-950/30 border border-orange-500/50 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-4 text-xs">
+                    <div className="bg-amber-950/20 border border-amber-500/40 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-4 text-xs">
                       <div>
-                        <div className="font-bold text-orange-300 text-sm">
+                        <div className="font-bold text-amber-300 text-sm">
                           ACTIVE SCENARIO: {liveScenarioStatus.active_scenario.name} ({liveScenarioStatus.active_scenario.target_asset_id})
                         </div>
                         <div className="text-zinc-300 font-mono mt-1">
@@ -1388,7 +1584,7 @@ export default function App() {
                         </div>
                       </div>
                       {canWriteOps && (
-                        <button onClick={restoreLiveScenario} className="px-3.5 py-1.5 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-xl">
+                        <button onClick={restoreLiveScenario} className="px-3.5 py-1.5 bg-[#FAFAFA] hover:bg-white text-[#09090B] font-bold rounded-xl transition">
                           End &amp; Restore
                         </button>
                       )}
@@ -1396,7 +1592,7 @@ export default function App() {
                   )}
 
                   {liveScenarioMsg && (
-                    <div className="bg-[#111113] border border-orange-500/40 rounded-xl p-3 text-xs font-mono text-orange-200">
+                    <div className="bg-[#111113] border border-[#3F3F46] rounded-xl p-3 text-xs font-mono text-zinc-200">
                       {liveScenarioMsg}
                     </div>
                   )}
@@ -1416,8 +1612,8 @@ export default function App() {
                         onClick={() => setScenarioCategory(cat.id)}
                         className={`px-3 py-1.5 rounded-full border font-medium transition ${
                           scenarioCategory === cat.id
-                            ? 'bg-orange-600 text-white border-orange-500 font-semibold'
-                            : 'bg-[#111113] border-[#27272A] text-zinc-400 hover:text-white'
+                            ? 'bg-[#FAFAFA] text-[#09090B] border-[#FAFAFA] font-semibold'
+                            : 'bg-[#111113] border-[#27272A] text-zinc-400 hover:text-white hover:bg-[#1C1C20]'
                         }`}
                       >
                         {cat.label}
@@ -1435,7 +1631,7 @@ export default function App() {
                           <div key={s.scenario_id} className="bg-[#111113] border border-[#27272A] p-4 rounded-2xl flex flex-col justify-between space-y-3">
                             <div className="space-y-1.5">
                               <div className="flex justify-between items-start gap-2">
-                                <h4 className="font-bold text-sm text-white">{s.name}</h4>
+                                <h4 className="font-bold text-sm text-[#FAFAFA]">{s.name}</h4>
                                 <span
                                   className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${
                                     s.severity === 'CRITICAL'
@@ -1457,7 +1653,7 @@ export default function App() {
                               <select
                                 value={selectedTarget}
                                 onChange={(e) => setScenarioTargets((prev) => ({ ...prev, [s.scenario_id]: e.target.value }))}
-                                className="bg-[#09090B] border border-[#27272A] rounded-xl px-2.5 py-1.5 text-xs font-mono text-zinc-200 w-full mt-1 focus:outline-none focus:border-orange-500"
+                                className="bg-[#09090B] border border-[#27272A] rounded-xl px-2.5 py-1.5 text-xs font-mono text-zinc-200 w-full mt-1 focus:outline-none focus:border-zinc-400"
                               >
                                 {(s.allowed_targets || [s.default_target_asset]).map((t: string) => (
                                   <option key={t} value={t}>{t}</option>
@@ -1467,7 +1663,7 @@ export default function App() {
                             <button
                               onClick={() => applyLiveScenario(s.scenario_id, selectedTarget)}
                               disabled={!canWriteOps || blockedByActive}
-                              className="w-full py-2 bg-orange-600 hover:bg-orange-500 disabled:bg-[#09090B] disabled:text-zinc-500 text-white text-xs font-semibold rounded-xl transition"
+                              className="w-full py-2 bg-[#FAFAFA] hover:bg-white disabled:bg-[#09090B] disabled:text-zinc-500 disabled:border disabled:border-[#27272A] text-[#09090B] text-xs font-semibold rounded-xl transition"
                             >
                               {s.category === 'recovery'
                                 ? 'Execute Recovery'
@@ -1484,7 +1680,7 @@ export default function App() {
                   <div className="bg-[#111113] border border-[#27272A] rounded-2xl p-5 space-y-4">
                     <div className="flex flex-wrap justify-between items-center gap-3">
                       <div>
-                        <h3 className="font-bold text-base text-white">Isolated Counterfactual Shadow Sandbox</h3>
+                        <h3 className="font-bold text-base text-[#FAFAFA]">Isolated Counterfactual Shadow Sandbox</h3>
                         <p className="text-xs text-zinc-400">Runs in an isolated clone without disturbing live Production or Twin.</p>
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -1493,7 +1689,7 @@ export default function App() {
                             key={pid}
                             onClick={() => runWhatIfScenario(pid)}
                             disabled={isRunningScenario || !canWriteOps}
-                            className="px-3 py-1.5 bg-[#09090B] hover:border-orange-500/60 border border-[#27272A] text-xs font-mono rounded-xl text-zinc-200 disabled:opacity-40"
+                            className="px-3 py-1.5 bg-[#09090B] hover:border-zinc-400 hover:bg-[#1C1C20] border border-[#27272A] text-xs font-mono rounded-xl text-zinc-200 disabled:opacity-40 transition"
                           >
                             {pid}
                           </button>
@@ -1502,10 +1698,15 @@ export default function App() {
                     </div>
                     {scenarioResult && (
                       <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
-                        <div>Orders: <span className="font-bold text-white">{scenarioResult.total_orders}</span></div>
+                        <div>Orders: <span className="font-bold text-[#FAFAFA]">{scenarioResult.total_orders}</span></div>
                         <div>On-Time: <span className="font-bold text-green-400">{scenarioResult.on_time_percentage?.toFixed(1)}%</span></div>
-                        <div>Avg Cycle: <span className="font-bold text-white">{scenarioResult.average_cycle_time_s}s</span></div>
-                        <div>Thermal Trips: <span className="font-bold text-orange-400">{scenarioResult.thermal_trips}</span></div>
+                        <div>Avg Cycle: <span className="font-bold text-[#FAFAFA]">{scenarioResult.average_cycle_time_s}s</span></div>
+                        <div>
+                          Thermal Trips:{' '}
+                          <span className={`font-bold ${scenarioResult.thermal_trips > 0 ? 'text-orange-400' : 'text-zinc-200'}`}>
+                            {scenarioResult.thermal_trips}
+                          </span>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -1514,21 +1715,21 @@ export default function App() {
                   <div className="bg-[#111113] border border-[#27272A] rounded-2xl p-5 space-y-4">
                     <div className="flex flex-wrap justify-between items-center gap-3">
                       <div>
-                        <h3 className="font-bold text-white text-sm">Operating Conditions Register</h3>
+                        <h3 className="font-bold text-[#FAFAFA] text-sm">Operating Conditions Register</h3>
                         <p className="text-xs text-zinc-400">Applied directly to simulation model. Locked while RUNNING.</p>
                       </div>
                       {canWriteOps && (
                         <button
                           onClick={saveOperatingConditions}
                           disabled={systemState === 'RUNNING'}
-                          className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 disabled:opacity-40 text-white font-bold text-xs transition"
+                          className="px-4 py-2 rounded-xl bg-[#FAFAFA] hover:bg-white disabled:opacity-40 text-[#09090B] font-bold text-xs transition"
                         >
                           Save &amp; Apply
                         </button>
                       )}
                     </div>
                     {conditionsStatus && (
-                      <div className="text-xs font-mono text-orange-300 bg-[#09090B] border border-orange-500/30 rounded-xl p-3">
+                      <div className="text-xs font-mono text-zinc-200 bg-[#09090B] border border-[#3F3F46] rounded-xl p-3">
                         {conditionsStatus}
                       </div>
                     )}
@@ -1547,7 +1748,7 @@ export default function App() {
                             value={field.val}
                             disabled={systemState === 'RUNNING' || !canWriteOps}
                             onChange={(e) => field.set(parseFloat(e.target.value))}
-                            className="w-full bg-[#111113] border border-[#27272A] rounded-lg p-2 font-mono text-white disabled:opacity-50 focus:outline-none focus:border-orange-500"
+                            className="w-full bg-[#111113] border border-[#27272A] rounded-lg p-2 font-mono text-white disabled:opacity-50 focus:outline-none focus:border-zinc-400"
                           />
                         </div>
                       ))}

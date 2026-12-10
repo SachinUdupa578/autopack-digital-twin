@@ -125,7 +125,7 @@ export default function DigitalTwin3DView({
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.25)
     dirLight.position.set(80, 240, 140)
     scene.add(dirLight)
-    const fillLight = new THREE.DirectionalLight(0xfdba74, 0.25)
+    const fillLight = new THREE.DirectionalLight(0xe4e4e7, 0.25)
     fillLight.position.set(-100, 120, -160)
     scene.add(fillLight)
     scene.add(new THREE.AmbientLight(0xffffff, 0.6))
@@ -680,7 +680,7 @@ export default function DigitalTwin3DView({
                 ? 'bg-orange-950/90 border-orange-500 text-orange-200'
                 : lbl.condition === 'STALE' || lbl.condition === 'UNCERTAIN'
                 ? 'bg-yellow-950/90 border-yellow-500 text-yellow-200'
-                : 'bg-[#111113]/90 border-[#27272A] text-zinc-200 hover:border-orange-500'
+                : 'bg-[#111113]/90 border-[#27272A] text-zinc-200 hover:border-zinc-400'
             }`}
           >
             {lbl.text}
@@ -692,11 +692,11 @@ export default function DigitalTwin3DView({
           <span className={`w-2 h-2 rounded-full ${
             twinAssetError ? 'bg-red-500' :
             wsStatus === 'STALE' || hasSensorIssue ? 'bg-yellow-400 animate-pulse' :
-            wsStatus === 'CONNECTED' ? 'bg-green-500 animate-pulse' : 'bg-orange-400'
+            wsStatus === 'CONNECTED' ? 'bg-green-500 animate-pulse' : 'bg-zinc-400'
           }`}></span>
-          <span className="text-white font-semibold">3D Digital Twin</span>
+          <span className="text-[#FAFAFA] font-semibold">3D Digital Twin</span>
           <span className="text-zinc-600">|</span>
-          <span className="text-orange-400">{meshCount > 0 ? `${meshCount} CAD Meshes` : 'Loading CAD...'}</span>
+          <span className="text-zinc-300">{meshCount > 0 ? `${meshCount} CAD Meshes` : 'Loading CAD...'}</span>
           <span className="text-zinc-600 hidden sm:inline">|</span>
           <span className="text-zinc-400 hidden sm:inline">{wsStatus}</span>
         </div>
@@ -709,7 +709,7 @@ export default function DigitalTwin3DView({
                 key={k}
                 onClick={() => applyPreset(k)}
                 className={`px-2.5 py-1 rounded-lg font-medium transition ${
-                  activePreset === k ? 'bg-orange-600 text-white font-semibold' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
+                  activePreset === k ? 'bg-[#FAFAFA] text-[#09090B] font-semibold' : 'text-zinc-400 hover:text-white hover:bg-[#1C1C20]'
                 }`}
               >
                 {p.label}
@@ -718,8 +718,8 @@ export default function DigitalTwin3DView({
           </div>
           <button
             onClick={() => setShowLabels(v => !v)}
-            className={`px-2.5 py-1 rounded-lg font-mono text-[11px] md:border-l md:border-[#27272A] md:ml-1 ${
-              showLabels ? 'text-orange-400' : 'text-zinc-500'
+            className={`px-2.5 py-1 rounded-lg font-mono text-[11px] md:border-l md:border-[#27272A] md:ml-1 transition ${
+              showLabels ? 'bg-[#1C1C20] text-[#FAFAFA]' : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
             Labels
@@ -731,8 +731,8 @@ export default function DigitalTwin3DView({
             aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
             className={`px-2.5 py-1 rounded-lg font-mono text-[11px] border-l border-[#27272A] ml-1 flex items-center gap-1.5 transition ${
               isFullscreen
-                ? 'bg-orange-600 text-white font-semibold'
-                : 'text-zinc-300 hover:text-white hover:bg-zinc-800'
+                ? 'bg-[#FAFAFA] text-[#09090B] font-semibold'
+                : 'text-zinc-300 hover:text-white hover:bg-[#1C1C20]'
             }`}
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -764,7 +764,7 @@ export default function DigitalTwin3DView({
         )}
 
         {lastCommandResult && (
-          <div className="absolute top-24 left-3 bg-[#141417]/95 border border-orange-500/60 px-3.5 py-1.5 rounded-xl text-xs font-mono text-orange-200 shadow-lg">
+          <div className="absolute top-24 left-3 bg-[#141417]/95 border border-[#3F3F46] px-3.5 py-1.5 rounded-xl text-xs font-mono text-zinc-200 shadow-lg">
             {lastCommandResult}
           </div>
         )}
@@ -773,7 +773,7 @@ export default function DigitalTwin3DView({
         {(selectedAsset || selectedBox) && (
           <div className="absolute top-16 right-3 w-72 bg-[#111113]/95 border border-[#27272A] rounded-xl p-3.5 text-xs font-mono space-y-2 shadow-2xl">
             <div className="flex justify-between items-center border-b border-[#27272A] pb-2">
-              <span className="font-bold text-orange-400">{selectedAssetId}</span>
+              <span className="font-bold text-[#FAFAFA]">{selectedAssetId}</span>
               <button onClick={() => setSelectedAssetId(null)} className="text-zinc-500 hover:text-white">✕</button>
             </div>
             {selectedAsset && (
@@ -808,14 +808,14 @@ export default function DigitalTwin3DView({
                 <button
                   onClick={() => sendTwinCommand('PAUSE_LINE', 'line-1')}
                   disabled={isSubmittingCmd}
-                  className="px-2.5 py-1 rounded bg-[#09090B] border border-[#27272A] hover:border-orange-500 text-zinc-200 font-medium transition disabled:opacity-50"
+                  className="px-2.5 py-1 rounded bg-[#09090B] border border-[#27272A] hover:border-[#3F3F46] hover:bg-[#1C1C20] text-zinc-200 font-medium transition disabled:opacity-50"
                 >
                   Pause Line 1
                 </button>
                 <button
                   onClick={() => sendTwinCommand('RESUME_LINE', 'line-1')}
                   disabled={isSubmittingCmd}
-                  className="px-2.5 py-1 rounded bg-[#09090B] border border-[#27272A] hover:border-orange-500 text-zinc-200 font-medium transition disabled:opacity-50"
+                  className="px-2.5 py-1 rounded bg-[#09090B] border border-[#27272A] hover:border-[#3F3F46] hover:bg-[#1C1C20] text-zinc-200 font-medium transition disabled:opacity-50"
                 >
                   Resume Line 1
                 </button>

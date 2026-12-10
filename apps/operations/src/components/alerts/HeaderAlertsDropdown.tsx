@@ -76,7 +76,7 @@ export default function HeaderAlertsDropdown({
             ? 'bg-red-500/15 border-red-500/50 text-red-300'
             : totalBadge > 0
             ? 'bg-orange-500/15 border-orange-500/40 text-orange-300'
-            : 'bg-[#111113] border-[#27272A] text-zinc-300 hover:text-white hover:border-orange-500/50'
+            : 'bg-[#111113] border-[#27272A] text-zinc-300 hover:text-[#FAFAFA] hover:bg-[#1C1C20] hover:border-[#3F3F46]'
         }`}
       >
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -135,8 +135,8 @@ export default function HeaderAlertsDropdown({
                   onClick={() => setSeverityFilter(f)}
                   className={`px-2 py-1 rounded-md border transition ${
                     severityFilter === f
-                      ? 'bg-orange-600 text-white border-orange-500 font-semibold'
-                      : 'bg-[#111113] text-zinc-400 border-[#27272A] hover:text-white'
+                      ? 'bg-[#FAFAFA] text-[#09090B] border-[#FAFAFA] font-semibold'
+                      : 'bg-[#111113] text-zinc-400 border-[#27272A] hover:text-white hover:bg-[#1C1C20]'
                   }`}
                 >
                   {f === 'WARN_ERR' ? 'WARN/ERR' : f}
@@ -151,7 +151,7 @@ export default function HeaderAlertsDropdown({
                 className={`px-2 py-1 rounded-md border transition ${
                   audioEnabled && !audioMuted
                     ? 'bg-red-500/15 border-red-500/40 text-red-300'
-                    : 'bg-[#111113] border-[#27272A] text-zinc-400 hover:text-white'
+                    : 'bg-[#111113] border-[#27272A] text-zinc-400 hover:text-white hover:bg-[#1C1C20]'
                 }`}
               >
                 {audioEnabled ? (audioMuted ? 'Crit Muted' : 'Crit Beep ON') : 'Enable Crit'}
@@ -159,7 +159,7 @@ export default function HeaderAlertsDropdown({
               <button
                 type="button"
                 onClick={onTestCritBeep}
-                className="px-2 py-1 rounded-md border border-[#27272A] bg-[#111113] text-zinc-300 hover:text-white hover:border-orange-500/50"
+                className="px-2 py-1 rounded-md border border-[#27272A] bg-[#111113] text-zinc-300 hover:text-white hover:border-[#3F3F46] hover:bg-[#1C1C20] transition"
                 title="Test 5-second critical alarm beep"
               >
                 Test
@@ -171,7 +171,7 @@ export default function HeaderAlertsDropdown({
                 step={0.05}
                 value={audioVolume}
                 onChange={(e) => onChangeCritVolume(parseFloat(e.target.value))}
-                className="w-12 accent-orange-500"
+                className="w-12 accent-zinc-200"
                 aria-label="Critical alarm volume"
               />
             </div>
@@ -197,7 +197,7 @@ export default function HeaderAlertsDropdown({
                       <button
                         type="button"
                         onClick={() => onApproveRestart(pa.asset_id)}
-                        className="px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-semibold shrink-0"
+                        className="px-2.5 py-1 rounded-lg bg-[#FAFAFA] hover:bg-white text-[#09090B] font-semibold shrink-0 transition"
                       >
                         Approve Restart
                       </button>
@@ -258,7 +258,7 @@ export default function HeaderAlertsDropdown({
                           <button
                             type="button"
                             onClick={() => onAckAlarm(alarm.alarm_id)}
-                            className="px-2 py-0.5 text-[10px] font-mono rounded bg-orange-600/20 border border-orange-500/40 text-orange-300 hover:bg-orange-600/35 font-semibold"
+                            className="px-2 py-0.5 text-[10px] font-mono rounded bg-[#1C1C20] border border-[#3F3F46] text-zinc-100 hover:bg-[#27272A] font-semibold transition"
                           >
                             ACK
                           </button>

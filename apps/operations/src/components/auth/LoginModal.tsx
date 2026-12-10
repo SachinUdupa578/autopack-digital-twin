@@ -85,7 +85,7 @@ export default function LoginModal({
           <button
             onClick={onClose}
             aria-label="Close login modal"
-            className="absolute top-5 right-5 w-8 h-8 rounded-full border border-[#27272A] text-zinc-400 hover:text-white hover:border-orange-500/60 flex items-center justify-center text-sm transition"
+            className="absolute top-5 right-5 w-8 h-8 rounded-full border border-[#27272A] text-zinc-400 hover:text-[#FAFAFA] hover:border-[#3F3F46] hover:bg-[#1C1C20] flex items-center justify-center text-sm transition"
           >
             ✕
           </button>
@@ -94,17 +94,17 @@ export default function LoginModal({
         {currentUser && !isUnauthorizedRole ? (
           <div className="space-y-5">
             <div>
-              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-orange-400">Operations Session</span>
-              <h2 className="text-2xl font-bold mt-1 text-white">Authenticated</h2>
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-400">Operations Session</span>
+              <h2 className="text-2xl font-bold mt-1 text-[#FAFAFA]">Authenticated</h2>
             </div>
             <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-4 space-y-2 text-xs">
               <div className="flex justify-between items-center">
                 <span className="text-zinc-400">Account</span>
-                <span className="font-mono text-white">{currentUser.email}</span>
+                <span className="font-mono text-[#FAFAFA]">{currentUser.email}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-zinc-400">Role</span>
-                <span className="font-mono uppercase font-bold text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/30">
+                <span className="font-mono uppercase font-bold text-[#FAFAFA] bg-[#1C1C20] px-2 py-0.5 rounded border border-[#3F3F46]">
                   {currentRole || 'UNKNOWN'}
                 </span>
               </div>
@@ -121,10 +121,10 @@ export default function LoginModal({
         ) : (
           <div>
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
-              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-orange-400">Access Control</span>
+              <span className="w-2 h-2 rounded-full bg-[#FAFAFA]" />
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-400">Access Control</span>
             </div>
-            <h2 className="text-2xl font-bold text-white mb-1.5">Operations Console Sign In</h2>
+            <h2 className="text-2xl font-bold text-[#FAFAFA] mb-1.5">Operations Console Sign In</h2>
             <p className="text-xs text-zinc-400 mb-6 leading-relaxed">
               Restricted to authorized personnel (Admin, Operator, Evaluator, or Viewer).
             </p>
@@ -140,7 +140,7 @@ export default function LoginModal({
                 <button
                   onClick={handleSignOut}
                   disabled={loading}
-                  className="w-full bg-zinc-900 hover:bg-zinc-800 border border-[#27272A] text-white font-medium py-3 px-4 rounded-xl transition"
+                  className="w-full bg-zinc-900 hover:bg-[#1C1C20] border border-[#27272A] text-white font-medium py-3 px-4 rounded-xl transition"
                 >
                   Sign Out &amp; Switch Account
                 </button>
@@ -157,7 +157,7 @@ export default function LoginModal({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@autopack.test"
-                    className="w-full bg-[#09090B] border border-[#27272A] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-orange-500"
+                    className="w-full bg-[#09090B] border border-[#27272A] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-400"
                   />
                 </div>
 
@@ -171,14 +171,14 @@ export default function LoginModal({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full bg-[#09090B] border border-[#27272A] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-orange-500"
+                    className="w-full bg-[#09090B] border border-[#27272A] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-400"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-orange-600 hover:bg-orange-500 text-white font-semibold py-3 px-4 rounded-xl transition disabled:opacity-50"
+                  className="w-full bg-[#FAFAFA] hover:bg-white text-[#09090B] font-semibold py-3 px-4 rounded-xl transition disabled:opacity-50"
                 >
                   {loading ? 'Authenticating...' : 'Sign In to Operations'}
                 </button>

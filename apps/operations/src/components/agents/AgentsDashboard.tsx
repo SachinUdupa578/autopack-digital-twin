@@ -117,7 +117,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
 
   const badgeClass = (status: string) => {
     if (status === 'EVALUATING_SANDBOX' || status === 'PLANNING') {
-      return 'bg-orange-500/15 text-orange-300 border-orange-500/40'
+      return 'bg-[#1C1C20] text-[#FAFAFA] border-[#3F3F46]'
     }
     if (status === 'ACTIVE_WAITING' || status === 'COMMITTED') {
       return 'bg-green-500/15 text-green-300 border-green-500/40'
@@ -152,10 +152,10 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
       {/* Header & Global Lifecycle Status (NO Start Agents Button) */}
       <div className="flex flex-wrap justify-between items-start gap-4">
         <div>
-          <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-orange-400">
+          <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-400">
             Autonomous Arbitration
           </span>
-          <h1 className="text-2xl font-bold text-white mt-0.5">
+          <h1 className="text-2xl font-bold text-[#FAFAFA] mt-0.5">
             Scheduler &amp; AI Agent Comparison
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
@@ -167,8 +167,8 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
             Coordinator: <span className="font-bold">{overview?.coordinator_state || 'STOPPED'}</span>
           </div>
           <div className="px-3 py-1.5 rounded-xl bg-[#111113] border border-[#27272A] text-zinc-300">
-            60s Intake: <span className="text-orange-400 font-bold">{overview?.intake_window?.remaining_seconds ?? 60}s</span>
-            {' · '}FIFO Queue: <span className="text-white font-bold">{overview?.fifo_queue_depth ?? 0}</span>
+            60s Intake: <span className="text-[#FAFAFA] font-bold">{overview?.intake_window?.remaining_seconds ?? 60}s</span>
+            {' · '}FIFO Queue: <span className="text-[#FAFAFA] font-bold">{overview?.fifo_queue_depth ?? 0}</span>
           </div>
         </div>
       </div>
@@ -211,7 +211,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
               {ag.last_score !== undefined && ag.last_score !== null && (
                 <div className="flex justify-between">
                   <span className="text-zinc-500">Latest Score</span>
-                  <span className="text-orange-400 font-bold">{Number(ag.last_score).toFixed(2)} / 100</span>
+                  <span className="text-[#FAFAFA] font-bold">{Number(ag.last_score).toFixed(2)} / 100</span>
                 </div>
               )}
               {ag.last_decision && (
@@ -246,7 +246,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
         ) : (
           <div className="space-y-4">
             <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-3.5 text-xs text-zinc-300">
-              <span className="text-orange-400 font-mono uppercase text-[10px] mr-2">Main Agent Verdict:</span>
+              <span className="text-zinc-400 font-mono uppercase text-[10px] mr-2">Main Agent Verdict:</span>
               {latest.decision_reason}
             </div>
 
@@ -295,7 +295,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                         </div>
                         <div>
                           <div className="text-zinc-500 text-[10px]">FINAL (50/50)</div>
-                          <div className="text-orange-400 font-bold mt-0.5">{sb.final_score.toFixed(2)}</div>
+                          <div className="text-[#FAFAFA] font-bold mt-0.5">{sb.final_score.toFixed(2)}</div>
                         </div>
                       </div>
                     )}
@@ -333,9 +333,9 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
 
                     <button
                       onClick={() => setExpandedCandidate((p) => ({ ...p, [key]: !showDetails }))}
-                      className="text-[11px] font-mono text-orange-400 hover:text-orange-300"
+                      className="text-[11px] font-mono text-zinc-300 hover:text-[#FAFAFA] transition"
                     >
-                      {showDetails ? '▾ Hide Allocations, Box Routes & Machine Health Predictions' : '▸ Show Allocations, Box Routes & Machine Predictions'}
+                      {showDetails ? '▾ Hide Allocations, Box Routes & Machine Health Predictions' : '▸ Show Allocations, Box Routes & Machine Health Predictions'}
                     </button>
 
                     {showDetails && (
@@ -350,7 +350,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                               <div key={al.order_id} className="bg-[#111113] border border-[#27272A] rounded-lg p-2 space-y-1">
                                 <div className="flex justify-between text-white">
                                   <span>{al.order_id} → <strong>{al.box_id}</strong></span>
-                                  <span className="text-orange-300">Lines: [{(al.line_sequence || []).join(' → ')}]</span>
+                                  <span className="text-zinc-200">Lines: [{(al.line_sequence || []).join(' → ')}]</span>
                                 </div>
                                 <div className="text-zinc-400">
                                   Feeds: {(al.feed_assignments || []).map((f: any) => `L${f.line}:${f.product}(${f.quantity})`).join(', ')}
@@ -403,7 +403,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
               <button
                 onClick={handleTrainCandidate}
                 disabled={busyAction === 'train' || overview?.training_in_progress}
-                className="px-3.5 py-1.5 bg-orange-600 hover:bg-orange-500 disabled:opacity-50 text-white text-xs font-semibold rounded-xl transition"
+                className="px-3.5 py-1.5 bg-[#FAFAFA] hover:bg-white disabled:opacity-50 text-[#09090B] text-xs font-semibold rounded-xl transition"
               >
                 {overview?.training_in_progress ? 'Training PPO…' : 'Train Candidate & Gate Promote'}
               </button>
@@ -413,7 +413,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
           <div className="grid grid-cols-3 gap-2 bg-[#09090B] border border-[#27272A] p-3 rounded-xl text-xs font-mono">
             <div>
               <div className="text-zinc-500 text-[10px]">ACTIVE VERSION</div>
-              <div className="text-orange-400 font-bold truncate">{rlReg?.active_version || 'ppo-batch-v1.0.0'}</div>
+              <div className="text-[#FAFAFA] font-bold truncate">{rlReg?.active_version || 'ppo-batch-v1.0.0'}</div>
             </div>
             <div>
               <div className="text-zinc-500 text-[10px]">HELD-OUT SCORE</div>
@@ -432,7 +432,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
             </div>
             <div>
               Counterfactual Twin Exp:{' '}
-              <span className="text-orange-300 font-bold">{rlExp?.counterfactual_twin_count ?? 0}</span>
+              <span className="text-zinc-100 font-bold">{rlExp?.counterfactual_twin_count ?? 0}</span>
             </div>
           </div>
 
@@ -449,7 +449,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                     <button
                       onClick={() => handleRollback(h.model_version)}
                       disabled={busyAction === `rollback-${h.model_version}`}
-                      className="text-orange-400 hover:text-orange-300 underline"
+                      className="text-zinc-300 hover:text-[#FAFAFA] underline transition"
                     >
                       Rollback
                     </button>
@@ -469,7 +469,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                 Blocks materially equivalent rejected signatures permanently; admin audit unblock only.
               </p>
             </div>
-            <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-[#09090B] border border-[#27272A] text-orange-300">
+            <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-[#09090B] border border-[#27272A] text-zinc-200">
               Active: {blocks.filter((b: any) => !b.unblocked_at).length}
             </span>
           </div>
@@ -501,12 +501,12 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                           value={unblockReason[b.plan_signature] || ''}
                           onChange={(e) => setUnblockReason((prev) => ({ ...prev, [b.plan_signature]: e.target.value }))}
                           placeholder="Admin unblock audit reason..."
-                          className="flex-1 bg-[#111113] border border-[#27272A] rounded-lg px-2.5 py-1 text-[11px] text-white focus:outline-none focus:border-orange-500"
+                          className="flex-1 bg-[#111113] border border-[#27272A] rounded-lg px-2.5 py-1 text-[11px] text-white focus:outline-none focus:border-zinc-400"
                         />
                         <button
                           onClick={() => handleUnblock(b.plan_signature)}
                           disabled={busyAction === b.plan_signature}
-                          className="px-3 py-1 bg-orange-600 hover:bg-orange-500 text-white font-semibold rounded-lg text-[11px]"
+                          className="px-3 py-1 bg-[#FAFAFA] hover:bg-white text-[#09090B] font-semibold rounded-lg text-[11px] transition"
                         >
                           Admin Unblock
                         </button>
@@ -536,8 +536,8 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                 onClick={() => setHistoryFilter(f.id)}
                 className={`px-3 py-1 rounded-full border transition ${
                   historyFilter === f.id
-                    ? 'bg-orange-600 text-white border-orange-500 font-semibold'
-                    : 'bg-[#09090B] text-zinc-400 border-[#27272A] hover:text-white'
+                    ? 'bg-[#FAFAFA] text-[#09090B] border-[#FAFAFA] font-semibold'
+                    : 'bg-[#09090B] text-zinc-400 border-[#27272A] hover:text-white hover:bg-[#1C1C20]'
                 }`}
               >
                 {f.label}
@@ -575,14 +575,14 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                       <tr
                         key={d.decision_id}
                         onClick={() => setExpandedDecisionId(isExp ? null : d.decision_id)}
-                        className="hover:bg-white/[0.03] cursor-pointer transition"
+                        className="hover:bg-[#1C1C20]/60 cursor-pointer transition"
                       >
                         <td className="p-2.5 text-zinc-200">{d.batch_id}</td>
-                        <td className="p-2.5 text-orange-400 font-bold">{d.winning_agent || 'DEFERRED'}</td>
+                        <td className="p-2.5 text-[#FAFAFA] font-bold">{d.winning_agent || 'DEFERRED'}</td>
                         <td className="p-2.5 text-zinc-200">{d.rule_plan_score !== null ? Number(d.rule_plan_score).toFixed(2) : '—'}</td>
                         <td className="p-2.5 text-green-300">{d.rl_plan_score !== null ? Number(d.rl_plan_score).toFixed(2) : '—'}</td>
                         <td className="p-2.5">{d.predicted_makespan_s != null ? `${Number(d.predicted_makespan_s).toFixed(2)}s` : '—'}</td>
-                        <td className="p-2.5 text-yellow-300">{d.actual_makespan_s != null ? `${Number(d.actual_makespan_s).toFixed(2)}s` : 'Executing'}</td>
+                        <td className="p-2.5 text-zinc-300">{d.actual_makespan_s != null ? `${Number(d.actual_makespan_s).toFixed(2)}s` : 'Executing'}</td>
                         <td className="p-2.5">{d.actual_completion_pct != null ? `${Number(d.actual_completion_pct).toFixed(1)}%` : '—'}</td>
                         <td className="p-2.5">{d.actual_health_delta != null ? Number(d.actual_health_delta).toFixed(4) : '—'}</td>
                       </tr>

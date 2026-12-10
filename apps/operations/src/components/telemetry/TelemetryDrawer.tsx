@@ -54,9 +54,9 @@ export default function TelemetryDrawer({
         {/* Drawer Header */}
         <div className="px-5 py-4 border-b border-[#27272A] bg-[#111113] flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-orange-500" />
+            <span className="w-2 h-2 rounded-full bg-[#FAFAFA]" />
             <div>
-              <h2 className="text-sm font-bold text-white">Telemetry &amp; Machine Health</h2>
+              <h2 className="text-sm font-bold text-[#FAFAFA]">Telemetry &amp; Machine Health</h2>
               <p className="text-[11px] font-mono text-zinc-400">
                 Side-by-side live asset telemetry graphs · Press Esc or click outside to close
               </p>
@@ -67,7 +67,7 @@ export default function TelemetryDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close telemetry drawer"
-            className="px-3 py-1.5 rounded-lg bg-[#09090B] border border-[#27272A] hover:border-orange-500/60 text-xs font-mono text-zinc-300 hover:text-white transition flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg bg-[#09090B] border border-[#27272A] hover:border-[#3F3F46] hover:bg-[#1C1C20] text-xs font-mono text-zinc-300 hover:text-[#FAFAFA] transition flex items-center gap-1.5"
           >
             <span>Close</span>
             <span>✕</span>
