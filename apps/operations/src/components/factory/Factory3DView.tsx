@@ -2,6 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { apiFetch, getCadAssetUrl } from '../../api/client'
+import {
+  DEFAULT_HOPPER_BALL_SCALE,
+  HOPPER_BALL_BASE_RADIUS,
+  HopperBounds,
+  INITIAL_HOPPER_CAPACITY,
+  computeHopperBallLayout,
+  getDefaultHopperBounds,
+  matchHopperSlotFromBounds,
+} from '../shared/hopperBallLayout'
 
 interface CameraPreset {
   label: string
@@ -72,9 +81,13 @@ export default function Factory3DView({ systemRunning = false, heightClass = 'h-
   const ballsGroupRef = useRef<THREE.Group | null>(null)
   const ballMaterialsRef = useRef<Record<string, THREE.MeshPhysicalMaterial>>({})
   const ballGeomRef = useRef<THREE.SphereGeometry | null>(null)
-  const simStateRef = useRef<{ boxes: SimBoxState[]; active_balls: SimBallState[] }>({
+  const hopperBallMeshesRef = useRef<Record<string, THREE.InstancedMesh>>({})
+  const hopperBoundsRef = useRef<Record<string, HopperBounds>>({})
+  const lastHopperSigRef = useRef<string>('')
+  const simStateRef = useRef<{ boxes: SimBoxState[]; active_balls: SimBallState[]; hoppers?: any[] }>({
     boxes: [],
     active_balls: [],
+    hoppers: [],
   })
 
   useEffect(() => {
@@ -144,7 +157,8 @@ export default function Factory3DView({ systemRunning = false, heightClass = 'h-
           }
 
           let meshColor = m.color || '#52525b'
-          if (m.name.includes('Storage')) meshColor = '#71717a'
+          const isHopper = m.name.includes('Storage')
+          if (isHopper) meshColor = '#71717a'
           else if (m.name.includes('Dispenser')) meshColor = '#f59e0b'
           else if (m.name.includes('Belt') || m.name.includes('Conveyer')) meshColor = '#18181b'
           else if (m.name.includes('Roller')) meshColor = '#a1a1aa'
@@ -153,6 +167,8 @@ export default function Factory3DView({ systemRunning = false, heightClass = 'h-
             color: meshColor,
             metalness: 0.28,
             roughness: 0.52,
+            transparent: isHopper,
+            opacity: isHopper ? 0.52 : 1.0,
             side: THREE.DoubleSide,
           })
 
@@ -160,7 +176,27 @@ export default function Factory3DView({ systemRunning = false, heightClass = 'h-
           mesh.name = m.name
           mesh.userData = { id: m.id, name: m.name }
           scene.add(mesh)
+
+          if (isHopper) {
+            geom.computeBoundingBox()
+            if (geom.boundingBox) {
+              const bb = geom.boundingBox
+              const measured: HopperBounds = {
+                minX: bb.min.x,
+                maxX: bb.max.x,
+                minY: bb.min.y,
+                maxY: bb.max.y,
+                minZ: bb.min.z,
+                maxZ: bb.max.z,
+              }
+              const slot = matchHopperSlotFromBounds(measured)
+              if (slot) {
+                hopperBoundsRef.current[`${slot.line}-${slot.pos}`] = measured
+              }
+            }
+          }
         })
+        lastHopperSigRef.current = ''
       })
       .catch((err) => {
         if (!cancelled) {
@@ -186,10 +222,12 @@ export default function Factory3DView({ systemRunning = false, heightClass = 'h-
     scene.add(ballsGroup)
     ballsGroupRef.current = ballsGroup
 
-    const ballGeom = new THREE.SphereGeometry(1.5, 12, 12)
+    const ballGeom = new THREE.SphereGeometry(HOPPER_BALL_BASE_RADIUS, 12, 12)
     ballGeomRef.current = ballGeom
+    const maxBallsPerSku = 3 * INITIAL_HOPPER_CAPACITY
+    const hopperInstancedMap: Record<string, THREE.InstancedMesh> = {}
     Object.entries(SKU_COLORS).forEach(([sku, hex]) => {
-      ballMaterialsRef.current[sku] = new THREE.MeshPhysicalMaterial({
+      const mat = new THREE.MeshPhysicalMaterial({
         color: hex,
         roughness: 0.08,
         metalness: 0.05,
@@ -197,14 +235,72 @@ export default function Factory3DView({ systemRunning = false, heightClass = 'h-
         opacity: 0.9,
         transmission: 0.45,
       })
+      ballMaterialsRef.current[sku] = mat
+      const inst = new THREE.InstancedMesh(ballGeom, mat, maxBallsPerSku)
+      inst.name = `FactoryHopperBalls-${sku}`
+      inst.count = 0
+      inst.frustumCulled = false
+      scene.add(inst)
+      hopperInstancedMap[sku] = inst
     })
+    hopperBallMeshesRef.current = hopperInstancedMap
+    lastHopperSigRef.current = ''
+
+    const dummyObj = new THREE.Object3D()
+    const syncHopperBalls = (hList?: any[]) => {
+      const countsBySku: Record<string, Array<{ line: number; pos: number; count: number }>> = {
+        P1: [],
+        P2: [],
+        P3: [],
+        P4: [],
+      }
+      const sigParts: number[] = []
+      for (let ln = 1; ln <= 3; ln++) {
+        for (let pos = 1; pos <= 4; pos++) {
+          const sku = `P${pos}`
+          const hItem = Array.isArray(hList) ? hList.find((h: any) => h.line === ln && h.position === pos) : null
+          const rawCount = typeof hItem?.available_balls === 'number' ? hItem.available_balls : INITIAL_HOPPER_CAPACITY
+          const count = Math.max(0, Math.min(INITIAL_HOPPER_CAPACITY, Math.round(rawCount)))
+          sigParts.push(count)
+          countsBySku[sku].push({ line: ln, pos, count })
+        }
+      }
+      const nextSig = sigParts.join(',')
+      if (nextSig === lastHopperSigRef.current) return
+      lastHopperSigRef.current = nextSig
+
+      Object.entries(countsBySku).forEach(([sku, slots]) => {
+        const inst = hopperBallMeshesRef.current[sku]
+        if (!inst) return
+        let idx = 0
+        slots.forEach(({ line, pos, count }) => {
+          const bounds = hopperBoundsRef.current[`${line}-${pos}`] ?? getDefaultHopperBounds(line, pos)
+          const { scale, positions } = computeHopperBallLayout(bounds, count, {
+            baseRadius: HOPPER_BALL_BASE_RADIUS,
+            preferredScale: DEFAULT_HOPPER_BALL_SCALE,
+          })
+          for (let k = 0; k < positions.length && idx < maxBallsPerSku; k++) {
+            const [bx, by, bz] = positions[k]
+            dummyObj.position.set(bx, by, bz)
+            dummyObj.scale.setScalar(scale)
+            dummyObj.updateMatrix()
+            inst.setMatrixAt(idx, dummyObj.matrix)
+            idx += 1
+          }
+        })
+        inst.count = idx
+        inst.instanceMatrix.needsUpdate = true
+      })
+    }
+    syncHopperBalls(simStateRef.current.hoppers)
 
     let animId: number
     const animate = () => {
       animId = requestAnimationFrame(animate)
       controls.update()
 
-      const { boxes, active_balls } = simStateRef.current
+      const { boxes, active_balls, hoppers } = simStateRef.current
+      syncHopperBalls(hoppers)
       boxes.forEach((bx) => {
         const mesh = boxesRef.current.get(bx.id)
         if (mesh) {
@@ -305,6 +401,7 @@ export default function Factory3DView({ systemRunning = false, heightClass = 'h-
         simStateRef.current = {
           boxes: data.boxes || [],
           active_balls: data.active_balls || [],
+          hoppers: data.hoppers || [],
         }
         const activeBoxes = (data.boxes || []).filter((b: SimBoxState) => b.state !== 'STORAGE').length
         setSimStats({

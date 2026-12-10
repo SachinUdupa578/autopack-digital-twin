@@ -89,7 +89,29 @@ class RLAgent:
             self._load_policy()
 
         vec, mask = self.observation_to_vector(obs)
-        probs = self.policy.forward(vec, mask)
+        probs = self.policy.forward(vec, mask).copy()
+
+        # Queue-aware balancing across masked-valid healthy lines so an idle healthy line is never starved
+        eligible_queues = [
+            obs.line_observations[ln].queue_length
+            for ln in (1, 2, 3)
+            if mask[ln - 1] and ln in obs.line_observations
+        ]
+        if len(eligible_queues) >= 2:
+            min_q = min(eligible_queues)
+            if any(q > min_q for q in eligible_queues):
+                for idx, ln in enumerate((1, 2, 3)):
+                    if mask[idx] and ln in obs.line_observations:
+                        q_excess = max(0, obs.line_observations[ln].queue_length - min_q)
+                        if q_excess > 0:
+                            probs[idx] *= (1e-4 ** q_excess)
+                        elif probs[idx] < 1e-3:
+                            probs[idx] = 1e-3
+                probs[3] = min(probs[3], max(probs[0], probs[1], probs[2]) * 0.25)
+                total_p = float(np.sum(probs))
+                if total_p > 0:
+                    probs = probs / total_p
+
         action_idx = int(np.argmax(probs))  # Deterministic inference
 
         action_map = {

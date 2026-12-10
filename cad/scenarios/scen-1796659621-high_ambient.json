@@ -1,0 +1,19 @@
+{
+  "scenario_id": "scen-1796659621-high_ambient",
+  "preset_id": "high_ambient",
+  "agent": "rule_based",
+  "total_orders": 4,
+  "completed_orders": 4,
+  "on_time_orders": 4,
+  "on_time_percentage": 100.0,
+  "average_cycle_time_s": 19.3,
+  "line_utilization": {
+    "Line 1": 0.5,
+    "Line 2": 0.25,
+    "Line 3": 0.25
+  },
+  "thermal_trips": 0,
+  "sim_duration_s": 19.3,
+  "steps_executed": 405,
+  "executed_at": 1796659621.547763
+}

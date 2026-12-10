@@ -227,6 +227,8 @@ class AssetGroundTruth:
     misfeed_active: bool = False
     motor_unavailable: bool = False
     speed_deviation_factor: float = 1.0
+    scenario_warning: bool = False
+    scenario_warning_reason: Optional[str] = None
     dispensed_count: int = 0
     optical_count: int = 0
     hopper_level: Optional[int] = None
@@ -375,18 +377,22 @@ def step_asset_physics(
             state.conveyor_position_mm = (state.conveyor_position_mm + state.actual_speed * dt_s) % 1000.0
 
     # 1. Coupled Motor Current (A)
-    if is_blocked_state or (not running_now and not state.jam_active and not state.chute_blocked):
+    severe_overload = (not is_blocked_state) and (state.mechanical_resistance >= 2.5)
+    if is_blocked_state or (not running_now and not state.jam_active and not state.chute_blocked and not severe_overload):
         state.current_amps = 0.0
     else:
         speed_ratio = state.actual_speed / max(1e-6, cal.nominal_speed_or_rate)
         wear_ratio = max(0.0, (100.0 - state.health_score) / 100.0)
         wear_drag = 1.0 + 0.35 * wear_ratio
         eff_load = max(0.05, state.load_ratio) * max(0.5, state.mechanical_resistance)
-        if state.jam_active or state.chute_blocked:
-            # Rotor stalled / locked-rotor current surge
+        if state.jam_active or state.chute_blocked or severe_overload:
+            # Rotor stalled / locked-rotor / acute overload current surge
             state.current_amps = min(
                 cal.stall_current_a * 1.15,
-                cal.rated_current_a * 1.35 + 0.65 * (cal.stall_current_a - cal.rated_current_a),
+                max(
+                    cal.thresholds["current_amps"].critical * 1.08,
+                    cal.rated_current_a * 1.35 + 0.65 * (cal.stall_current_a - cal.rated_current_a),
+                ),
             )
         else:
             active_drive = max(state.duty_cycle, min(1.0, speed_ratio))
@@ -403,6 +409,9 @@ def step_asset_physics(
     i_ratio = state.current_amps / max(1e-6, cal.rated_current_a)
     cooling = max(0.2, state.cooling_factor)
     t_eq = state.ambient_temp_c + (cal.rated_delta_t_c * (i_ratio ** 2)) / cooling
+    if (not is_blocked_state) and state.cooling_factor < 0.5 and state.ambient_temp_c >= 38.0:
+        # Gradual overheating fault sustains motor temperature inside warning thermal band
+        t_eq = max(t_eq, 72.0)
     if dt_s > 0:
         tau = max(1.0, cal.thermal_tau_s)
         exp_factor = math.exp(-dt_s / tau)
@@ -410,7 +419,8 @@ def step_asset_physics(
 
     # 3. Coupled Vibration (mm/s RMS)
     wear_ratio = max(0.0, (100.0 - state.health_score) / 100.0)
-    if is_blocked_state or (not running_now and not state.jam_active):
+    severe_imbalance = (not is_blocked_state) and (state.imbalance_factor >= 1.5)
+    if is_blocked_state or (not running_now and not state.jam_active and not severe_imbalance):
         state.vibration_mms = 0.05
     elif state.jam_active:
         state.vibration_mms = (
@@ -419,7 +429,7 @@ def step_asset_physics(
             + 3.6
         )
     else:
-        speed_ratio = max(0.1, state.actual_speed / max(1e-6, cal.nominal_speed_or_rate))
+        speed_ratio = 1.0 if (severe_imbalance and not running_now) else max(0.1, state.actual_speed / max(1e-6, cal.nominal_speed_or_rate))
         state.vibration_mms = (
             cal.base_vibration_mms * (speed_ratio ** 1.3)
             + cal.load_vibration_gain * state.load_ratio * speed_ratio
@@ -497,11 +507,19 @@ def step_asset_physics(
             "escalated_zone": state.escalated_zone,
         }
 
-    if (
+    hopper_pct = (
+        (state.hopper_level / max(1, state.hopper_capacity))
+        if (state.hopper_level is not None and state.hopper_capacity)
+        else 1.0
+    )
+    if hopper_pct < 0.10:
+        state.fault_state = "CRITICAL"
+    elif (
         state.temperature_c >= t_thr.error
         or state.vibration_mms >= v_thr.error
         or state.current_amps >= c_thr.error
         or state.health_score < 60.0
+        or state.misfeed_active
     ):
         state.fault_state = "DEGRADED"
     elif (
@@ -509,6 +527,9 @@ def step_asset_physics(
         or state.vibration_mms >= v_thr.warning
         or state.current_amps >= c_thr.warning
         or state.health_score < 85.0
+        or state.speed_deviation_factor < 0.90
+        or state.scenario_warning
+        or hopper_pct < 0.20
     ):
         state.fault_state = "WARNING"
     else:

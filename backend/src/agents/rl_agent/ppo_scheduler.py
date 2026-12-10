@@ -195,6 +195,10 @@ def decode_action_to_plan(
         ln: int(baseline.active_commitments.get("line_queues", {}).get(ln, 0)) * 8
         for ln in (1, 2, 3)
     }
+    line_order_count: Dict[int, int] = {
+        ln: int(baseline.active_commitments.get("line_queues", {}).get(ln, 0))
+        for ln in (1, 2, 3)
+    }
 
     prioritized_orders = sorted(
         baseline.orders,
@@ -236,10 +240,12 @@ def decode_action_to_plan(
                     float(baseline.asset_states.get(cid, {}).get("temperature_c", 26.0)),
                 )
                 temp_score = max(0.0, min(1.0, (80.0 - t_c) / 55.0))
-                pref_bonus = 0.28 if ln == pref_line else 0.0
-                consolidate_bonus = (0.18 if ln in lines_in_order else 0.0) if balance_mode == 0 else 0.0
-                load_weight = 0.35 if balance_mode == 0 else 0.75
-                load_pen = min(0.8, line_ball_load[ln] / 100.0) * load_weight
+                # Apply preferred-line bias primarily for initial tie-breaking so healthy lines are never starved
+                pref_bonus = (0.14 if line_order_count[ln] == 0 else 0.02) if ln == pref_line else 0.0
+                consolidate_bonus = (0.16 if ln in lines_in_order else 0.0) if balance_mode == 0 else 0.0
+                load_weight = 0.65 if balance_mode == 0 else 0.95
+                order_pen = 0.22 * max(0, line_order_count[ln] - (1 if ln in lines_in_order else 0))
+                load_pen = min(0.85, line_ball_load[ln] / 70.0) * load_weight + order_pen
 
                 score = 0.38 * min(f_h, c_h) + 0.25 * temp_score + pref_bonus + consolidate_bonus - load_pen
                 if score > best_score:
@@ -250,6 +256,8 @@ def decode_action_to_plan(
                 choices.append((chosen_ln, sku, qty))
                 stock_rem[f"hopper-L{chosen_ln}-{sku}"] -= qty
                 line_ball_load[chosen_ln] += qty
+                if chosen_ln not in lines_in_order:
+                    line_order_count[chosen_ln] += 1
                 lines_in_order.add(chosen_ln)
             else:
                 # Split across eligible lines if single hopper insufficient
@@ -269,6 +277,8 @@ def decode_action_to_plan(
                     choices.append((ln, sku, take))
                     stock_rem[f"hopper-L{ln}-{sku}"] -= take
                     line_ball_load[ln] += take
+                    if ln not in lines_in_order:
+                        line_order_count[ln] += 1
                     lines_in_order.add(ln)
                     need -= take
 

@@ -1,6 +1,6 @@
 {
-  "active_version": "ppo-batch-v1.0.0",
-  "active_checkpoint": "ppo_batch_v1.json",
+  "active_version": "ppo-batch-v1796660772",
+  "active_checkpoint": "ppo-batch-v1796660772.json",
   "history": [
     {
       "model_version": "ppo-batch-v1.0.0",
@@ -20,6 +20,137 @@
       "replayed_transitions": 0,
       "timestamp_ms": 1796444209677,
       "notes": "Promoted candidate ppo-batch-v1.0.0 (val_score=81.215 vs active=0.0, safety=1.0)"
+    },
+    {
+      "model_version": "ppo-batch-v1796652330",
+      "checkpoint": "ppo-batch-v1796652330.json",
+      "status": "promoted",
+      "candidate_val": {
+        "mean_score": 81.27,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "previous_active_val": {
+        "mean_score": 80.768,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "training_episodes": 32,
+      "replayed_transitions": 18,
+      "timestamp_ms": 1796652331670,
+      "notes": "Promoted candidate ppo-batch-v1796652330 (val_score=81.27 vs active=80.768, safety=1.0)"
+    },
+    {
+      "model_version": "ppo-batch-v1796652340",
+      "checkpoint": "ppo-batch-v1796652340.json",
+      "status": "promoted",
+      "candidate_val": {
+        "mean_score": 81.196,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "previous_active_val": {
+        "mean_score": 81.27,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "training_episodes": 32,
+      "replayed_transitions": 18,
+      "timestamp_ms": 1796652341957,
+      "notes": "Promoted candidate ppo-batch-v1796652340 (val_score=81.196 vs active=81.27, safety=1.0)"
+    },
+    {
+      "model_version": "ppo-batch-v1796652352",
+      "checkpoint": "ppo-batch-v1796652352.json",
+      "status": "promoted",
+      "candidate_val": {
+        "mean_score": 81.196,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "previous_active_val": {
+        "mean_score": 81.196,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "training_episodes": 32,
+      "replayed_transitions": 18,
+      "timestamp_ms": 1796652354114,
+      "notes": "Promoted candidate ppo-batch-v1796652352 (val_score=81.196 vs active=81.196, safety=1.0)"
+    },
+    {
+      "model_version": "ppo-batch-v1796660772",
+      "checkpoint": "ppo-batch-v1796660772.json",
+      "status": "promoted",
+      "candidate_val": {
+        "mean_score": 87.122,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "previous_active_val": {
+        "mean_score": 87.115,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "training_episodes": 32,
+      "replayed_transitions": 20,
+      "timestamp_ms": 1796660774210,
+      "notes": "Promoted candidate ppo-batch-v1796660772 (val_score=87.122 vs active=87.115, safety=1.0)"
+    },
+    {
+      "model_version": "ppo-batch-v1796802655",
+      "checkpoint": "ppo-batch-v1796802655.json",
+      "status": "promoted",
+      "candidate_val": {
+        "mean_score": 87.254,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "previous_active_val": {
+        "mean_score": 87.122,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "training_episodes": 32,
+      "replayed_transitions": 23,
+      "timestamp_ms": 1796802657360,
+      "notes": "Promoted candidate ppo-batch-v1796802655 (val_score=87.254 vs active=87.122, safety=1.0)"
+    },
+    {
+      "model_version": "ppo-batch-v1796660772",
+      "checkpoint": "ppo-batch-v1796660772.json",
+      "status": "promoted",
+      "candidate_val": {
+        "mean_score": 87.122,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "notes": "Admin/safety rollback from ppo-batch-v1796802655 to ppo-batch-v1796660772",
+      "timestamp_ms": 1796802667446
+    },
+    {
+      "model_version": "ppo-batch-v1796802655",
+      "checkpoint": "ppo-batch-v1796802655.json",
+      "status": "promoted",
+      "candidate_val": {
+        "mean_score": 87.254,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "notes": "Admin/safety rollback from ppo-batch-v1796660772 to ppo-batch-v1796802655",
+      "timestamp_ms": 1796802671427
+    },
+    {
+      "model_version": "ppo-batch-v1796660772",
+      "checkpoint": "ppo-batch-v1796660772.json",
+      "status": "promoted",
+      "candidate_val": {
+        "mean_score": 87.122,
+        "safety_rate": 1.0,
+        "steps_evaluated": 72
+      },
+      "notes": "Admin/safety rollback from ppo-batch-v1796802655 to ppo-batch-v1796660772",
+      "timestamp_ms": 1796802673973
     }
   ]
 }

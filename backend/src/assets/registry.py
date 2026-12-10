@@ -117,7 +117,7 @@ def _build_registry() -> Dict[str, AssetGroupDefinition]:
             hopper_cid = ph["component_id"] if ph else f"storage-L{line}-P{pos}"
 
             disp_cids, disp_idxs = _find_components(
-                line, ("dispenser", "dispenser_shaft", "dispenser_housing", "chute"), x_target=x_target
+                line, ("hopper", "dispenser", "dispenser_shaft", "dispenser_housing", "chute"), x_target=x_target
             )
             # Pick the primary dispenser / shaft as drive subcomponent
             drive_cid = next((cid for cid in disp_cids if cid.startswith("dispenser-") and "shaft" not in cid and "housing" not in cid), f"dispenser-L{line}-{sku}")
@@ -240,7 +240,7 @@ def _build_registry() -> Dict[str, AssetGroupDefinition]:
         br_cids, br_idxs = _find_components(
             line, ("conveyor", "roller", "roller_shaft", "roller_housing"),
             y_range=(-48.0, -30.0),
-            x_range=(-20.0, 105.0),
+            x_range=(-20.0, 165.0),
         )
         # Also include the main belt mesh at x=75.342 for that line if its x_range overlaps
         for c in components:

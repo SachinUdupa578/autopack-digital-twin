@@ -1,0 +1,19 @@
+{
+  "scenario_id": "scen-1796659703-line2_failure",
+  "preset_id": "line2_failure",
+  "agent": "rl_agent",
+  "total_orders": 6,
+  "completed_orders": 6,
+  "on_time_orders": 0,
+  "on_time_percentage": 0.0,
+  "average_cycle_time_s": 30.2,
+  "line_utilization": {
+    "Line 1": 0.5,
+    "Line 2": 0.0,
+    "Line 3": 0.5
+  },
+  "thermal_trips": 1,
+  "sim_duration_s": 30.2,
+  "steps_executed": 737,
+  "executed_at": 1796659703.8879316
+}

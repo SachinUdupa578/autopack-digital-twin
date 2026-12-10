@@ -226,41 +226,66 @@ class SensorChannelBuffer:
         # 5. Numeric filtering + bounded noise + bias + calibration drift
         if isinstance(raw_val, (int, float)) and not isinstance(raw_val, bool):
             val_f = float(raw_val)
-            # First-order sensor lag
-            if isinstance(self._last_output, (int, float)) and not isinstance(self._last_output, bool):
-                filtered = self.lag_alpha * val_f + (1.0 - self.lag_alpha) * float(self._last_output)
+            has_drift = bool(f and (abs(f.drift_offset) > 0.0 or abs(f.drift_rate_per_s) > 0.0))
+            has_high_noise = bool(f and f.noise_multiplier > 1.5)
+            has_delay = bool(f and f.delay_s > 0.0)
+            if (
+                self.signal_id in ("conveyor_speed", "dispenser_rate")
+                and abs(val_f) < 1e-6
+                and not has_drift
+                and not has_high_noise
+                and not has_delay
+            ):
+                # Idle / stopped motion reports clean zero speed with no jitter or lag tail
+                observed_val = 0.0
+                status = TelemetryStatus.STALE if is_stale else TelemetryStatus.FRESH
+                conf = 0.35 if is_stale else 0.98
+            elif (
+                self.signal_id in ("hopper_level", "hopper_fill_pct", "optical_ball_count")
+                and not has_drift
+                and not has_high_noise
+                and not has_delay
+            ):
+                # Discrete inventory counts report exact live quantity unless a sensor fault is injected
+                observed_val = max(0, int(round(val_f))) if self.unit in ("balls",) else round(max(0.0, val_f), 3)
+                status = TelemetryStatus.STALE if is_stale else TelemetryStatus.FRESH
+                conf = 0.35 if is_stale else 0.99
             else:
-                filtered = val_f
+                # First-order sensor lag
+                if isinstance(self._last_output, (int, float)) and not isinstance(self._last_output, bool):
+                    filtered = self.lag_alpha * val_f + (1.0 - self.lag_alpha) * float(self._last_output)
+                else:
+                    filtered = val_f
 
-            noise_mult = f.noise_multiplier if f else 1.0
-            noise = rng.gauss(0.0, self.noise_sigma * noise_mult) if self.noise_sigma > 0 else 0.0
-            # Bound noise to +/- 3 sigma so it never spikes wildly
-            if self.noise_sigma > 0:
-                bound = 3.0 * self.noise_sigma * noise_mult
-                noise = max(-bound, min(bound, noise))
+                noise_mult = f.noise_multiplier if f else 1.0
+                noise = rng.gauss(0.0, self.noise_sigma * noise_mult) if self.noise_sigma > 0 else 0.0
+                # Bound noise to +/- 3 sigma so it never spikes wildly
+                if self.noise_sigma > 0:
+                    bound = 3.0 * self.noise_sigma * noise_mult
+                    noise = max(-bound, min(bound, noise))
 
-            drift = 0.0
-            is_drifted = False
-            if f and (abs(f.drift_offset) > 0.0 or abs(f.drift_rate_per_s) > 0.0):
-                elapsed_f = max(0.0, now_s - f.activated_at_s)
-                drift = f.drift_offset + f.drift_rate_per_s * elapsed_f
-                if abs(drift) > max(0.5, self.noise_sigma * 3.0):
-                    is_drifted = True
+                drift = 0.0
+                is_drifted = False
+                if has_drift and f is not None:
+                    elapsed_f = max(0.0, now_s - f.activated_at_s)
+                    drift = f.drift_offset + f.drift_rate_per_s * elapsed_f
+                    if abs(drift) > max(0.5, self.noise_sigma * 3.0):
+                        is_drifted = True
 
-            observed_val: Any = filtered + self.small_bias + noise + drift
-            if self.non_negative:
-                observed_val = max(0.0, observed_val)
-            if self.unit in ("balls",):
-                observed_val = int(round(observed_val))
-            else:
-                observed_val = round(float(observed_val), 3)
+                observed_val = filtered + self.small_bias + noise + drift
+                if self.non_negative:
+                    observed_val = max(0.0, observed_val)
+                if self.unit in ("balls",):
+                    observed_val = int(round(observed_val))
+                else:
+                    observed_val = round(float(observed_val), 3)
 
-            status = (
-                TelemetryStatus.STALE if is_stale
-                else TelemetryStatus.DRIFTED if is_drifted
-                else TelemetryStatus.FRESH
-            )
-            conf = 0.35 if is_stale else (0.55 if is_drifted else (0.75 if noise_mult > 1.5 else 0.96))
+                status = (
+                    TelemetryStatus.STALE if is_stale
+                    else TelemetryStatus.DRIFTED if is_drifted
+                    else TelemetryStatus.FRESH
+                )
+                conf = 0.35 if is_stale else (0.55 if is_drifted else (0.75 if noise_mult > 1.5 else 0.96))
         else:
             observed_val = raw_val
             status = TelemetryStatus.STALE if is_stale else TelemetryStatus.FRESH
@@ -428,9 +453,10 @@ class TelemetryIngestionService:
         for (aid, sig), ch in self._channels.items():
             if sig not in ("temperature_c", "vibration_mms", "current_amps", "conveyor_speed", "hopper_level"):
                 continue
-            if ch._last_status in (TelemetryStatus.DROPOUT, TelemetryStatus.STALE):
+            has_intermittent = bool(ch.fault and ch.fault.intermittent_dropout_prob > 0.0)
+            if ch._last_status in (TelemetryStatus.DROPOUT, TelemetryStatus.STALE, TelemetryStatus.STUCK) or has_intermittent:
                 age = max(0.0, t_now - ch._last_sample_s) if ch._last_sample_s > 0 else SENSOR_STALE_TIMEOUT_S + 1.0
-                if ch._last_status == TelemetryStatus.DROPOUT or age > SENSOR_STALE_TIMEOUT_S:
+                if ch._last_status in (TelemetryStatus.DROPOUT, TelemetryStatus.STUCK) or has_intermittent or age > SENSOR_STALE_TIMEOUT_S:
                     timeouts.append((aid, sig, age))
         return timeouts
 
@@ -464,6 +490,8 @@ class TelemetryIngestionService:
                 raw_signals["health_score"] = (gt.health_score, "%")
                 raw_signals["jam_detected"] = (1 if (gt.jam_active or gt.chute_blocked) else 0, "bool")
 
+                is_halted = bool(getattr(orchestrator, "is_paused", False))
+                eff_speed = 0.0 if is_halted else gt.actual_speed
                 if defn.asset_type == "hopper_chute_dispenser":
                     lvl = gt.hopper_level if gt.hopper_level is not None else 294
                     cap = gt.hopper_capacity or 294
@@ -474,22 +502,22 @@ class TelemetryIngestionService:
                         "PROTECTED" if gt.protected_stopped
                         else "UNAVAILABLE" if gt.motor_unavailable
                         else "FAULT" if gt.chute_blocked
-                        else "ACTIVE" if gt.duty_cycle > 0.01
+                        else "ACTIVE" if (not is_halted and gt.duty_cycle > 0.01)
                         else "IDLE"
                     )
                     raw_signals["dispenser_state"] = (disp_st, "state")
-                    raw_signals["dispenser_rate"] = (gt.actual_speed, "balls/s")
+                    raw_signals["dispenser_rate"] = (eff_speed, "balls/s")
                     raw_signals["optical_ball_count"] = (gt.optical_count, "balls")
                 elif defn.asset_type == "production_conveyor":
-                    raw_signals["conveyor_speed"] = (gt.actual_speed, "mm/s")
+                    raw_signals["conveyor_speed"] = (eff_speed, "mm/s")
                     raw_signals["conveyor_position"] = (gt.conveyor_position_mm, "mm")
                     raw_signals["optical_ball_count"] = (gt.optical_count, "balls")
                 elif defn.asset_type == "main_conveyor":
-                    raw_signals["conveyor_speed"] = (gt.actual_speed, "mm/s")
+                    raw_signals["conveyor_speed"] = (eff_speed, "mm/s")
                     raw_signals["conveyor_position"] = (gt.conveyor_position_mm, "mm")
                     raw_signals["box_presence"] = (len(gt.box_presence_ids), "boxes")
                 elif defn.asset_type == "transfer_branch":
-                    raw_signals["conveyor_speed"] = (gt.actual_speed, "mm/s")
+                    raw_signals["conveyor_speed"] = (eff_speed, "mm/s")
                     raw_signals["branch_occupancy"] = (1 if gt.branch_occupied else 0, "occupied")
                     raw_signals["box_presence"] = (len(gt.box_presence_ids), "boxes")
                     raw_signals["box_position_mm"] = (
@@ -717,8 +745,14 @@ class TelemetryIngestionService:
             t_sig = sigs.get("temperature_c", {})
             v_sig = sigs.get("vibration_mms", {})
             c_sig = sigs.get("current_amps", {})
+            h_sig = sigs.get("hopper_level", {})
+            hp_sig = sigs.get("hopper_fill_pct", {})
+
+            ch_temp = self._channels.get((aid, "temperature_c"))
+            has_intermittent = bool(ch_temp and ch_temp.fault and ch_temp.fault.intermittent_dropout_prob > 0.0)
 
             qualities = [s.get("quality") for s in (t_sig, v_sig, c_sig) if s]
+            fstate = adata.get("fault_state", "NORMAL")
             if any(q in ("DROPOUT", "MISSING") for q in qualities):
                 obs_cond = "SENSOR_LOST"
                 lost_assets.append(aid)
@@ -727,9 +761,13 @@ class TelemetryIngestionService:
                 stale_assets.append(aid)
             elif adata.get("protected_stopped"):
                 obs_cond = "PROTECTED_STOP"
-            elif adata.get("fault_state") in ("DEGRADED", "WARNING"):
-                obs_cond = adata["fault_state"]
-            elif any(q == "DRIFTED" for q in qualities):
+            elif fstate == "CRITICAL":
+                obs_cond = "CRITICAL"
+            elif fstate == "UNAVAILABLE":
+                obs_cond = "ERROR" if adata.get("asset_type") == "hopper_chute_dispenser" else "UNAVAILABLE"
+            elif fstate in ("DEGRADED", "WARNING", "ERROR"):
+                obs_cond = fstate
+            elif any(q == "DRIFTED" for q in qualities) or has_intermittent:
                 obs_cond = "UNCERTAIN"
             else:
                 obs_cond = "HEALTHY"
@@ -747,6 +785,10 @@ class TelemetryIngestionService:
                 "temperature_quality": t_sig.get("quality", "MISSING"),
                 "vibration_quality": v_sig.get("quality", "MISSING"),
                 "current_quality": c_sig.get("quality", "MISSING"),
+                "hopper_level": h_sig.get("value") if adata["asset_type"] == "hopper_chute_dispenser" else None,
+                "hopper_fill_pct": hp_sig.get("value") if adata["asset_type"] == "hopper_chute_dispenser" else None,
+                "hopper_capacity": get_health_calibration().global_cfg.get("hopper_capacity", 294) if adata["asset_type"] == "hopper_chute_dispenser" else None,
+                "hopper_level_quality": h_sig.get("quality", "MISSING") if adata["asset_type"] == "hopper_chute_dispenser" else None,
                 "protected_stopped": adata.get("protected_stopped", False),
                 "cad_component_ids": adata.get("cad_component_ids", []),
                 "provenance": "estimated",
@@ -754,6 +796,7 @@ class TelemetryIngestionService:
 
         for line_num in [1, 2, 3]:
             pc_twin = assets_twin.get(f"L{line_num}_PRODUCT_CONVEYOR", {})
+            br_twin = assets_twin.get(f"L{line_num}_BOX_BRANCH", {})
             lt_snap = snap["lines"].get(f"line_{line_num}", {})
             temp = pc_twin.get("temperature_c")
             speed = lt_snap.get("conveyor_speed", {}).get("value")
@@ -761,11 +804,20 @@ class TelemetryIngestionService:
             curr = pc_twin.get("current_amps")
 
             pc_cond = pc_twin.get("condition", "HEALTHY")
+            br_cond = br_twin.get("condition", "HEALTHY")
             if pc_cond in ("SENSOR_LOST", "STALE", "UNCERTAIN"):
                 condition = pc_cond
-            elif pc_cond == "PROTECTED_STOP" or (temp is not None and temp >= 95.0):
+            elif (
+                pc_cond in ("PROTECTED_STOP", "UNAVAILABLE", "CRITICAL")
+                or br_cond in ("PROTECTED_STOP", "UNAVAILABLE", "CRITICAL")
+                or (temp is not None and temp >= 95.0)
+            ):
                 condition = "TRIPPED"
-            elif pc_cond in ("DEGRADED", "WARNING") or (temp is not None and temp >= 80.0):
+            elif (
+                pc_cond in ("DEGRADED", "WARNING", "ERROR")
+                or br_cond in ("DEGRADED", "WARNING", "ERROR")
+                or (temp is not None and temp >= 80.0)
+            ):
                 condition = "DERATED"
             else:
                 condition = "HEALTHY"

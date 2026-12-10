@@ -463,13 +463,15 @@ class InventoryLedger:
             y_box = baseline.box_center_y_mm
 
             if progress < 0.2:
-                # Stage 1: Perpendicular drop down own chute onto shared line conveyor
+                # Stage 1: Perpendicular drop down own chute from hopper bottom (y=40) onto shared line conveyor
                 sub = progress / 0.2
                 stage = "chute"
                 x_curr = x_start
-                y_curr = 45.0 * (1.0 - sub)
+                y_top = 40.0
+                y_belt = baseline.ball_diameter_mm / 2.0
+                y_curr = y_top + (y_belt - y_top) * sub
             elif progress < 0.9:
-                # Stage 2: Travel along shared production conveyor in +X (orange) direction
+                # Stage 2: Travel along shared production conveyor in +X (hopper -> box) direction
                 sub = (progress - 0.2) / 0.7
                 stage = "belt"
                 x_curr = x_start + (x_discharge - x_start) * sub

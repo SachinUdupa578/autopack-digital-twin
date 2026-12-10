@@ -104,6 +104,7 @@ class ProductionOrchestrator:
 
         # Active scheduler
         self.rule_agent = RuleBasedAgent()
+        self.rl_agent: Optional[Any] = None
         self.active_agent_type: str = "rule_based"
 
         # Tracking orders, batches, completion records, and event log
@@ -390,10 +391,11 @@ class ProductionOrchestrator:
                 for line in (1, 2, 3)
             }
             first_prod = next(iter(batch.items_to_fill.keys()), "P1")
+            max_sku_qty = max((int(q) for q in batch.items_to_fill.values()), default=0)
             agent_obs = AgentObservation(
                 order_id=order.order_id,
                 product=first_prod,
-                candidate_batch=sum(batch.items_to_fill.values()),
+                candidate_batch=max_sku_qty,
                 reservation_count=sum(batch.items_to_fill.values()),
                 deadline_remaining_us=max(0, order.deadline_us - self.sim.deadline_tick_us),
                 is_rush=(order.order_type == "rush"),
@@ -401,7 +403,13 @@ class ProductionOrchestrator:
                 eligibility_mask=eligibility_mask,
                 observation_tick_us=self.sim.sim_tick_us,
             )
-            decision = self.rule_agent.decide(agent_obs, tick_us=self.sim.sim_tick_us)
+            if self.active_agent_type == "rl_agent":
+                if self.rl_agent is None:
+                    from ..agents.rl_agent.inference import RLAgent
+                    self.rl_agent = RLAgent()
+                decision = self.rl_agent.decide(agent_obs, tick_us=self.sim.sim_tick_us)
+            else:
+                decision = self.rule_agent.decide(agent_obs, tick_us=self.sim.sim_tick_us)
             if decision.action == AgentAction.DEFER or decision.selected_line is None:
                 any_line_operational = any(eligibility_mask.values())
                 if not any_line_operational:
@@ -800,13 +808,20 @@ class ProductionOrchestrator:
             items_this_line = batch.line_allocations.get(line, {})
             prod_to_dispense = None
             for p, req_count in items_this_line.items():
-                filled_count = sum(
+                in_box_count = sum(
                     1 for bid in box.balls
                     if self.ledger._balls[bid].product.value == p
                     and self.ledger._balls[bid].original_hopper_id.startswith(f"hopper-L{line}-")
                 )
-                if filled_count < req_count:
-                    prod_to_dispense = (p, req_count - filled_count)
+                in_transit_count = sum(
+                    1 for tr in self.ledger._active_transits.values()
+                    if tr.box_id == box.box_id
+                    and tr.line == line
+                    and self.ledger._balls[tr.ball_id].product.value == p
+                )
+                accounted_count = in_box_count + in_transit_count
+                if accounted_count < req_count:
+                    prod_to_dispense = (p, req_count - accounted_count)
                     break
 
             if prod_to_dispense:
@@ -858,6 +873,21 @@ class ProductionOrchestrator:
                     },
                 )
             else:
+                # Wait for any balls still traveling along the shared line belt into this box before departing
+                pending_tr = [
+                    tr for tr in self.ledger._active_transits.values()
+                    if tr.box_id == box.box_id and tr.line == line
+                ]
+                if pending_tr:
+                    max_end_us = max(tr.start_tick_us + tr.duration_us for tr in pending_tr)
+                    self.sim.schedule(
+                        tick_us=max(self.sim.sim_tick_us + 50_000, max_end_us + 50_000),
+                        priority=EventPriority.BALL_TRANSFER,
+                        event_type="BOX_ARRIVE_NODE",
+                        payload={"box_id": box.box_id, "node_id": f"fill-L{line}"},
+                    )
+                    return
+
                 # Line allocation complete! Turn off motor duty
                 t_state = self.thermal_states[line]
                 self.thermal_states[line] = advance_thermal(
@@ -898,6 +928,16 @@ class ProductionOrchestrator:
         feed_gt = self.asset_states.get(feed_id)
         pc_gt = self.asset_states.get(f"L{line}_PRODUCT_CONVEYOR")
 
+        if box.is_full and box.state == BoxState.FILLING and box.current_node == f"fill-L{line}":
+            self._active_dispensers.pop(feed_id, None)
+            self.sim.schedule(
+                tick_us=self.sim.sim_tick_us + 50_000,
+                priority=EventPriority.BALL_TRANSFER,
+                event_type="BOX_ARRIVE_NODE",
+                payload={"box_id": box.box_id, "node_id": f"fill-L{line}"},
+            )
+            return
+
         # Safety / Containment guard: require box aligned at filling station, not full, line & feed operational
         if (
             box.state != BoxState.FILLING
@@ -925,7 +965,12 @@ class ProductionOrchestrator:
         if reserved_balls:
             ball = reserved_balls[0]
             line_spd = self.line_conveyor_speeds_mm_s.get(line, self.nominal_conveyor_speed_mm_s)
-            transit_us = int(300_000 * (50.0 / max(10.0, float(line_spd))))
+            x_start = _BASELINE.hopper_x_mm.get(pos, 0.0)
+            belt_dist_mm = max(10.0, _BASELINE.production_discharge_x_mm - x_start)
+            transit_us = max(
+                550_000,
+                int((belt_dist_mm / max(10.0, float(line_spd))) * 1_000_000) + 250_000,
+            )
             self.ledger.dispatch_ball_to_transfer(
                 ball_id=ball.ball_id,
                 box_id=box.box_id,
@@ -980,9 +1025,9 @@ class ProductionOrchestrator:
             )
         else:
             self._active_dispensers.pop(feed_id, None)
-            # Wait for last ball transit (300ms) + 100ms before evaluating next SKU or departure
+            # Evaluate next SKU on this line (or wait for last ball transit before departure)
             self.sim.schedule(
-                tick_us=self.sim.sim_tick_us + 350_000,
+                tick_us=self.sim.sim_tick_us + max(50_000, self.microseconds_per_ball),
                 priority=EventPriority.BALL_TRANSFER,
                 event_type="BOX_ARRIVE_NODE",
                 payload={"box_id": box.box_id, "node_id": f"fill-L{line}"},
@@ -1222,15 +1267,18 @@ class ProductionOrchestrator:
             # 5: Shared Production Conveyor PC_line
             pc = self.asset_states[f"L{line}_PRODUCT_CONVEYOR"]
             balls_on_belt = sum(1 for tr in active_transits if tr.line == line and tr.stage in ("chute", "belt"))
-            line_busy = balls_on_belt > 0 or any(b.state == BoxState.FILLING and b.current_node == f"fill-L{line}" for b in self.boxes.values())
+            line_busy = (not self.sim.is_paused) and (
+                balls_on_belt > 0
+                or any(b.state == BoxState.FILLING and b.current_node == f"fill-L{line}" for b in self.boxes.values())
+            )
             if t_state.tripped and not pc.protected_stopped:
                 pc.protected_stopped = True
                 pc.fault_state = "PROTECTED_STOP"
                 pc.protection_reason = f"Line {line} thermal trip ({t_state.t_motor_mdeg/1000.0:.1f}°C)"
-            if not pc.protected_stopped and not pc.motor_unavailable and not pc.jam_active:
+            if line_busy and not pc.protected_stopped and not pc.motor_unavailable and not pc.jam_active:
                 pc.target_speed = self.line_conveyor_speeds_mm_s.get(line, self.nominal_conveyor_speed_mm_s)
-                pc.duty_cycle = 1.0 if line_busy else 0.45
-                pc.load_ratio = min(1.8, 0.25 + 0.15 * balls_on_belt) if line_busy else 0.15
+                pc.duty_cycle = 1.0
+                pc.load_ratio = min(1.8, 0.25 + 0.15 * balls_on_belt)
             else:
                 pc.target_speed = 0.0
                 pc.duty_cycle = 0.0
@@ -1253,7 +1301,9 @@ class ProductionOrchestrator:
             br.branch_occupied = len(branch_boxes) > 0
             br.box_presence_ids = [b.box_id for b in branch_boxes]
             br.box_position_mm = self._interpolated_box_coords(branch_boxes[0])[0] if branch_boxes else None
-            moving_on_br = any(b.current_edge and f"br{line}" in b.current_edge for b in branch_boxes)
+            moving_on_br = (not self.sim.is_paused) and any(
+                b.current_edge and f"br{line}" in b.current_edge for b in branch_boxes
+            )
             if moving_on_br and not br.protected_stopped and not br.jam_active and not br.motor_unavailable:
                 br.target_speed = self.nominal_conveyor_speed_mm_s
                 br.duty_cycle = 1.0
@@ -1273,14 +1323,15 @@ class ProductionOrchestrator:
         main_boxes = [
             b for b in self.boxes.values()
             if b.state in (BoxState.DISPATCHED, BoxState.IN_TRANSIT, BoxState.TERMINAL)
-            or (b.current_edge and "main" in b.current_edge or (b.current_edge == "e-storage-L1"))
+            or (b.current_edge and ("main" in b.current_edge or b.current_edge == "e-storage-L1"))
         ]
         mc.box_presence_ids = [b.box_id for b in main_boxes]
-        if not mc.protected_stopped and not mc.jam_active and not mc.motor_unavailable:
-            mc.target_speed = self.nominal_conveyor_speed_mm_s
-            mc.duty_cycle = 1.0 if main_boxes else 0.35
+        main_busy = (not self.sim.is_paused) and len(main_boxes) > 0
+        if main_busy and not mc.protected_stopped and not mc.jam_active and not mc.motor_unavailable:
+            mc.target_speed = self.main_conveyor_speed_mm_s
+            mc.duty_cycle = 1.0
             total_fill = sum(b.fill_count for b in main_boxes)
-            mc.load_ratio = min(1.8, 0.25 + 0.15 * len(main_boxes) + total_fill / 240.0) if main_boxes else 0.15
+            mc.load_ratio = min(1.8, 0.25 + 0.15 * len(main_boxes) + total_fill / 240.0)
         else:
             mc.target_speed = 0.0
             mc.duty_cycle = 0.0
@@ -1587,6 +1638,12 @@ class ProductionOrchestrator:
 
     def pause(self) -> None:
         self.sim.pause()
+        for gt in self.asset_states.values():
+            gt.target_speed = 0.0
+            gt.actual_speed = 0.0
+            gt.duty_cycle = 0.0
+            gt.load_ratio = 0.0
+            gt.current_amps = 0.0
 
     def resume(self) -> None:
         self.sim.resume()
@@ -1631,6 +1688,20 @@ class ProductionOrchestrator:
             })
 
         active_balls = self.ledger.get_active_balls_for_visualization(self.sim.sim_tick_us)
+        hoppers_state = []
+        for line in (1, 2, 3):
+            for pos in (1, 2, 3, 4):
+                hid = f"hopper-L{line}-P{pos}"
+                prod = f"P{pos}"
+                avail = len(self.ledger.available_in_hopper(hid))
+                hoppers_state.append({
+                    "hopper_id": hid,
+                    "line": line,
+                    "position": pos,
+                    "product": prod,
+                    "available_balls": avail,
+                    "capacity": _BASELINE.hopper_capacity,
+                })
 
         return {
             "sim_tick_us": self.sim.sim_tick_us,
@@ -1640,6 +1711,7 @@ class ProductionOrchestrator:
             "boxes": boxes_state,
             "active_balls": active_balls,
             "active_balls_count": len(active_balls),
+            "hoppers": hoppers_state,
             "pending_batches_count": len(self.pending_batches),
             "completed_orders_count": len(self.completed_records),
             "inventory_conservation": self.ledger.verify_conservation(),
@@ -1796,6 +1868,8 @@ class ProductionOrchestrator:
                     "misfeed_active": gt.misfeed_active,
                     "motor_unavailable": gt.motor_unavailable,
                     "speed_deviation_factor": gt.speed_deviation_factor,
+                    "scenario_warning": gt.scenario_warning,
+                    "scenario_warning_reason": gt.scenario_warning_reason,
                     "dispensed_count": gt.dispensed_count,
                     "optical_count": gt.optical_count,
                     "conveyor_position_mm": gt.conveyor_position_mm,

@@ -97,7 +97,7 @@ SCENARIO_CATALOG: Dict[str, ScenarioDefinition] = {
         default_target_asset="L2_PRODUCT_CONVEYOR",
         allowed_targets=_ALL_ASSETS,
         severity="CRITICAL",
-        parameters={"imbalance_factor": 1.65, "mechanical_resistance": 1.35},
+        parameters={"imbalance_factor": 2.45, "mechanical_resistance": 1.45},
         duration_s=90.0,
         onset_ramp_s=5.0,
         safe_boundary="next_simulation_tick",
@@ -226,7 +226,7 @@ SCENARIO_CATALOG: Dict[str, ScenarioDefinition] = {
         description="Chute obstruction stops ball flow from one specific feed without stopping other feeds.",
         default_target_asset="L1_P1_FEED",
         allowed_targets=_FEED_IDS,
-        severity="ERROR",
+        severity="CRITICAL",
         parameters={"chute_blocked": True},
         duration_s=90.0,
         onset_ramp_s=0.0,
@@ -438,7 +438,7 @@ SCENARIO_CATALOG: Dict[str, ScenarioDefinition] = {
         description="Drains Line 1 P1/P2 feeds unevenly while leaving Line 2/3 full to test multi-line balancing.",
         default_target_asset="L1_P1_FEED",
         allowed_targets=_FEED_IDS,
-        severity="WARNING",
+        severity="CRITICAL",
         parameters={"multi_feed_deplete": {"L1_P1_FEED": 0.08, "L1_P2_FEED": 0.16}},
         duration_s=120.0,
         onset_ramp_s=0.0,
@@ -714,6 +714,9 @@ class LiveScenarioController:
             "ambient_temp_c": orchestrator.ambient_temp_c,
             "dispense_rate_balls_per_s": orchestrator.dispense_rate_balls_per_s,
             "nominal_conveyor_speed_mm_s": orchestrator.nominal_conveyor_speed_mm_s,
+            "main_conveyor_speed_mm_s": orchestrator.main_conveyor_speed_mm_s,
+            "line_conveyor_speeds_mm_s": dict(orchestrator.line_conveyor_speeds_mm_s),
+            "edge_speeds": {eid: e.speed_mm_per_s for eid, e in orchestrator.graph.edges.items()},
             "unavailable_lines": sorted(orchestrator.unavailable_lines),
             "assets": {
                 aid: {
@@ -726,7 +729,18 @@ class LiveScenarioController:
                     "chute_blocked": gt.chute_blocked,
                     "misfeed_active": gt.misfeed_active,
                     "motor_unavailable": gt.motor_unavailable,
+                    "temperature_c": gt.temperature_c,
+                    "vibration_mms": gt.vibration_mms,
+                    "current_amps": gt.current_amps,
                     "health_score": gt.health_score,
+                    "protected_stopped": gt.protected_stopped,
+                    "protection_reason": gt.protection_reason,
+                    "diagnosis": gt.diagnosis,
+                    "recommended_recovery": gt.recommended_recovery,
+                    "escalated_zone": gt.escalated_zone,
+                    "fault_state": gt.fault_state,
+                    "scenario_warning": gt.scenario_warning,
+                    "scenario_warning_reason": gt.scenario_warning_reason,
                 }
                 for aid, gt in orchestrator.asset_states.items()
             },
@@ -752,6 +766,8 @@ class LiveScenarioController:
                 gt.cooling_factor = float(params["cooling_factor"])
             if "ambient_boost_c" in params:
                 gt.ambient_temp_c = gt.ambient_temp_c + float(params["ambient_boost_c"])
+                if gt.cooling_factor < 0.5 and "temperature_c" not in params:
+                    gt.temperature_c = max(gt.temperature_c, 67.0)
             if "temperature_c" in params:
                 gt.temperature_c = float(params["temperature_c"])
             if "imbalance_factor" in params:
@@ -761,11 +777,23 @@ class LiveScenarioController:
             if "health_score" in params:
                 gt.health_score = float(params["health_score"])
             if "speed_deviation_factor" in params:
-                gt.speed_deviation_factor = float(params["speed_deviation_factor"])
+                factor = float(params["speed_deviation_factor"])
+                gt.speed_deviation_factor = factor
                 if target == "MAIN_BOX_CONVEYOR":
-                    orchestrator.apply_operating_conditions({
-                        "conveyor_speed_mm_per_s": orchestrator.nominal_conveyor_speed_mm_s * float(params["speed_deviation_factor"])
-                    })
+                    main_spd = max(5.0, orchestrator.main_conveyor_speed_mm_s * factor)
+                    orchestrator.main_conveyor_speed_mm_s = main_spd
+                    for edge in orchestrator.graph.edges.values():
+                        if edge.edge_type.value == "main_conveyor":
+                            edge.speed_mm_per_s = main_spd
+                    if scenario_id == "queue_congestion":
+                        for ln in (1, 2, 3):
+                            br = orchestrator.asset_states.get(f"L{ln}_BOX_BRANCH")
+                            if br:
+                                br.speed_deviation_factor = factor
+                elif gt.asset_type == "production_conveyor" and gt.line_number:
+                    orchestrator.line_conveyor_speeds_mm_s[gt.line_number] = max(
+                        5.0, orchestrator.line_conveyor_speeds_mm_s.get(gt.line_number, orchestrator.nominal_conveyor_speed_mm_s) * factor
+                    )
             if params.get("jam_active"):
                 gt.jam_active = True
             if params.get("chute_blocked"):
@@ -777,9 +805,16 @@ class LiveScenarioController:
                 if gt.asset_type in ("production_conveyor", "transfer_branch") and gt.line_number:
                     orchestrator.unavailable_lines.add(gt.line_number)
             if "dispense_rate_balls_per_s" in params:
+                drate = float(params["dispense_rate_balls_per_s"])
                 orchestrator.apply_operating_conditions({
-                    "dispense_rate_balls_per_s": float(params["dispense_rate_balls_per_s"])
+                    "dispense_rate_balls_per_s": drate
                 })
+                if drate < 5.0:
+                    gt.scenario_warning = True
+                    gt.scenario_warning_reason = defn.name
+            if defn.severity == "WARNING" and scenario_id in ("demand_spike", "queue_congestion"):
+                gt.scenario_warning = True
+                gt.scenario_warning_reason = defn.name
 
             # Inventory holds (tagged with scenario ID so restore never touches real order postings)
             if "target_fill_pct" in params:
@@ -789,13 +824,13 @@ class LiveScenarioController:
                     self._apply_hopper_scenario_hold(orchestrator, scenario_id, fid, float(pct))
 
             # Demand / synthetic orders injected into simulation queue
-            if "order_count" in params:
-                cnt = int(params["order_count"])
+            order_cnt = int(params.get("order_count") or params.get("inject_orders") or 0)
+            if order_cnt > 0:
                 otype = str(params.get("order_type", "standard"))
                 items = dict(params.get("items", {"P1": 5, "P2": 5}))
                 base_tick = orchestrator.sim.sim_tick_us
                 deadline_delta = 12_000_000 if otype == "rush" else 30_000_000
-                for idx in range(cnt):
+                for idx in range(order_cnt):
                     oid = f"scen-{scenario_id[:8]}-{int(time.time()*1000)%100000}-{idx+1}"
                     orchestrator.submit_order(
                         order_id=oid,
@@ -874,11 +909,19 @@ class LiveScenarioController:
             gt.mechanical_resistance = 1.0
             gt.imbalance_factor = 0.0
             gt.speed_deviation_factor = 1.0
+            gt.scenario_warning = False
+            gt.scenario_warning_reason = None
             gt.temperature_c = min(gt.temperature_c, 45.0)
             if gt.protected_stopped:
                 gt.fault_state = "RESTORED_PENDING_APPROVAL"
             else:
                 gt.fault_state = "NORMAL"
+                if gt.line_number is not None:
+                    ln = gt.line_number
+                    pc = orchestrator.asset_states.get(f"L{ln}_PRODUCT_CONVEYOR")
+                    br = orchestrator.asset_states.get(f"L{ln}_BOX_BRANCH")
+                    if (pc and not pc.protected_stopped and not pc.motor_unavailable) and (br and not br.protected_stopped and not br.motor_unavailable):
+                        orchestrator.unavailable_lines.discard(ln)
         elif action == "reassign_unfinished":
             if orchestrator.pending_batches:
                 from ..simulation.engine.events import EventPriority
@@ -888,6 +931,7 @@ class LiveScenarioController:
                     event_type="ORCHESTRATOR_DISPATCH_BATCH",
                     payload={"reason": "recovery_reassign_unfinished"},
                 )
+                orchestrator.advance(100_000)
 
         ingestion_service.refresh(orchestrator=orchestrator, force=True)
         audit = self._record_audit(
@@ -931,6 +975,13 @@ class LiveScenarioController:
                 "dispense_rate_balls_per_s": bkp["dispense_rate_balls_per_s"],
                 "conveyor_speed_mm_per_s": bkp["nominal_conveyor_speed_mm_s"],
             })
+            if "main_conveyor_speed_mm_s" in bkp:
+                orchestrator.main_conveyor_speed_mm_s = bkp["main_conveyor_speed_mm_s"]
+            if "line_conveyor_speeds_mm_s" in bkp:
+                orchestrator.line_conveyor_speeds_mm_s = dict(bkp["line_conveyor_speeds_mm_s"])
+            for eid, spd in bkp.get("edge_speeds", {}).items():
+                if eid in orchestrator.graph.edges:
+                    orchestrator.graph.edges[eid].speed_mm_per_s = spd
             orchestrator.unavailable_lines = set(bkp["unavailable_lines"])
             for aid, abkp in bkp.get("assets", {}).items():
                 gt = orchestrator.asset_states.get(aid)
@@ -945,12 +996,22 @@ class LiveScenarioController:
                 gt.chute_blocked = abkp["chute_blocked"]
                 gt.misfeed_active = abkp["misfeed_active"]
                 gt.motor_unavailable = abkp["motor_unavailable"]
-                # Do NOT silently erase protected_stopped without approval if it tripped, OR mark pending approval!
-                if gt.protected_stopped:
-                    gt.temperature_c = min(gt.temperature_c, 45.0)
-                    gt.fault_state = "RESTORED_PENDING_APPROVAL"
-                else:
-                    gt.fault_state = "NORMAL"
+                gt.temperature_c = abkp.get("temperature_c", abkp["ambient_temp_c"])
+                gt.vibration_mms = abkp.get("vibration_mms", 0.05)
+                gt.current_amps = abkp.get("current_amps", 0.0)
+                gt.health_score = abkp.get("health_score", gt.health_score)
+                gt.protected_stopped = bool(abkp.get("protected_stopped", False))
+                gt.protection_reason = abkp.get("protection_reason")
+                gt.diagnosis = abkp.get("diagnosis")
+                gt.recommended_recovery = abkp.get("recommended_recovery")
+                gt.escalated_zone = abkp.get("escalated_zone")
+                gt.fault_state = abkp.get("fault_state", "NORMAL")
+                gt.scenario_warning = bool(abkp.get("scenario_warning", False))
+                gt.scenario_warning_reason = abkp.get("scenario_warning_reason")
+            for ln in (1, 2, 3):
+                if ln not in orchestrator.unavailable_lines:
+                    orchestrator.thermal_states[ln].tripped = False
+                    orchestrator.thermal_states[ln].derated = False
 
         orchestrator.advance(100_000)
         ingestion_service.refresh(orchestrator=orchestrator, force=True)
@@ -1067,11 +1128,14 @@ class WhatIfEngine:
             ts.t_ambient_mdeg = ambient_mdeg
             ts.t_motor_mdeg = ambient_mdeg
 
-        if preset_id in ("line2_failure", "conveyor_belt_jam", "scheduling_line_unavailable") or injected_fault_line == 2:
-            orch.thermal_states[2].tripped = True
-            orch.thermal_states[2].t_motor_mdeg = 75_000
-            orch.asset_states["L2_PRODUCT_CONVEYOR"].protected_stopped = True
-            orch.unavailable_lines.add(2)
+        fault_line = injected_fault_line or (
+            2 if preset_id in ("line2_failure", "conveyor_belt_jam", "scheduling_line_unavailable") else None
+        )
+        if fault_line in (1, 2, 3):
+            orch.thermal_states[fault_line].tripped = True
+            orch.thermal_states[fault_line].t_motor_mdeg = 75_000
+            orch.asset_states[f"L{fault_line}_PRODUCT_CONVEYOR"].protected_stopped = True
+            orch.unavailable_lines.add(fault_line)
 
         if preset_id in ("hopper_depletion", "inventory_empty_hopper"):
             avail_balls = list(orch.ledger.available_in_hopper("hopper-L1-P1"))

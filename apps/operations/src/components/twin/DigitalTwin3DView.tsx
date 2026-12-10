@@ -2,9 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { getCadAssetUrl, apiFetch, WsConnectionStatus } from '../../api/client'
+import {
+  DEFAULT_HOPPER_BALL_SCALE,
+  HOPPER_BALL_BASE_RADIUS,
+  HopperBounds,
+  INITIAL_HOPPER_CAPACITY,
+  computeHopperBallLayout,
+  getDefaultHopperBounds,
+  matchHopperSlotFromBounds,
+} from '../shared/hopperBallLayout'
 
 interface DigitalTwin3DViewProps {
   twinData?: any
+  hoppers?: Array<{ hopper_id: string; line: number; position: number; product: string; available_balls: number; capacity: number }>
   systemRunning?: boolean
   wsStatus?: WsConnectionStatus
   userRole?: string | null
@@ -36,6 +46,7 @@ const TWIN_PRESETS: Record<string, CameraPreset> = {
 
 export default function DigitalTwin3DView({
   twinData,
+  hoppers = [],
   systemRunning = false,
   wsStatus = 'DISCONNECTED',
   userRole = 'viewer',
@@ -58,14 +69,22 @@ export default function DigitalTwin3DView({
   const boxDisplayPosRef = useRef<Map<string, THREE.Vector3>>(new Map())
   const assetMeshesRef = useRef<Map<string, THREE.Mesh[]>>(new Map())
   const ballsGroupRef = useRef<THREE.Group | null>(null)
+  const hopperBallMeshesRef = useRef<Record<string, THREE.InstancedMesh>>({})
+  const hopperBoundsRef = useRef<Record<string, HopperBounds>>({})
+  const lastHopperSigRef = useRef<string>('')
   const ballGeomRef = useRef<THREE.SphereGeometry | null>(null)
   const ballMaterialsRef = useRef<Record<string, THREE.MeshPhysicalMaterial>>({})
   const twinDataRef = useRef<any>(twinData)
+  const hoppersRef = useRef<any[]>(hoppers)
   const showLabelsRef = useRef<boolean>(showLabels)
 
   useEffect(() => {
     twinDataRef.current = twinData
   }, [twinData])
+
+  useEffect(() => {
+    hoppersRef.current = hoppers
+  }, [hoppers])
 
   useEffect(() => {
     showLabelsRef.current = showLabels
@@ -169,9 +188,13 @@ export default function DigitalTwin3DView({
           }
 
           const cid = comp?.component_id || m.id || `mesh-${idx}`
-          const assetId = compToAsset[cid] || (
-            role === 'conveyor' && comp?.proposed_line ? `L${comp.proposed_line}_PRODUCT_CONVEYOR` : 'MAIN_BOX_CONVEYOR'
-          )
+          const fallbackAsset =
+            role === 'conveyor' && comp?.proposed_line
+              ? `L${comp.proposed_line}_PRODUCT_CONVEYOR`
+              : role === 'conveyor'
+              ? 'MAIN_BOX_CONVEYOR'
+              : ''
+          const assetId = compToAsset[cid] || fallbackAsset
 
           let baseHex = '#475569'
           if (role === 'hopper') baseHex = '#64748b'
@@ -184,22 +207,44 @@ export default function DigitalTwin3DView({
             metalness: 0.2,
             roughness: 0.55,
             transparent: true,
-            opacity: role === 'hopper' ? 0.65 : 0.9,
+            opacity: role === 'hopper' ? 0.55 : 0.9,
             side: THREE.DoubleSide,
           })
 
           const mesh = new THREE.Mesh(geom, mat)
-          mesh.name = assetId
-          mesh.userData = { assetId, componentId: cid, role, baseHex }
+          mesh.name = assetId || cid
+          mesh.userData = { assetId: assetId || undefined, componentId: cid, role, baseHex }
           scene.add(mesh)
           loaded += 1
 
-          const list = assetMap.get(assetId) || []
-          list.push(mesh)
-          assetMap.set(assetId, list)
+          if (role === 'hopper') {
+            geom.computeBoundingBox()
+            if (geom.boundingBox) {
+              const bb = geom.boundingBox
+              const measured: HopperBounds = {
+                minX: bb.min.x,
+                maxX: bb.max.x,
+                minY: bb.min.y,
+                maxY: bb.max.y,
+                minZ: bb.min.z,
+                maxZ: bb.max.z,
+              }
+              const slot = matchHopperSlotFromBounds(measured)
+              if (slot) {
+                hopperBoundsRef.current[`${slot.line}-${slot.pos}`] = measured
+              }
+            }
+          }
+
+          if (assetId) {
+            const list = assetMap.get(assetId) || []
+            list.push(mesh)
+            assetMap.set(assetId, list)
+          }
         })
 
         assetMeshesRef.current = assetMap
+        lastHopperSigRef.current = ''
         setMeshCount(loaded)
       })
       .catch(err => {
@@ -237,17 +282,86 @@ export default function DigitalTwin3DView({
     scene.add(ballsGroup)
     ballsGroupRef.current = ballsGroup
 
-    const ballGeom = new THREE.SphereGeometry(1.5, 10, 10)
+    const ballGeom = new THREE.SphereGeometry(HOPPER_BALL_BASE_RADIUS, 10, 10)
     ballGeomRef.current = ballGeom
+    const maxBallsPerSku = 3 * INITIAL_HOPPER_CAPACITY
+    const hopperInstancedMap: Record<string, THREE.InstancedMesh> = {}
     Object.entries(SKU_COLORS).forEach(([sku, hex]) => {
-      ballMaterialsRef.current[sku] = new THREE.MeshPhysicalMaterial({
+      const mat = new THREE.MeshPhysicalMaterial({
         color: hex,
         roughness: 0.08,
         metalness: 0.05,
         transparent: true,
         opacity: 0.88,
       })
+      ballMaterialsRef.current[sku] = mat
+      const inst = new THREE.InstancedMesh(ballGeom, mat, maxBallsPerSku)
+      inst.name = `HopperBalls-${sku}`
+      inst.count = 0
+      inst.frustumCulled = false
+      scene.add(inst)
+      hopperInstancedMap[sku] = inst
     })
+    hopperBallMeshesRef.current = hopperInstancedMap
+    lastHopperSigRef.current = ''
+
+    const dummyObj = new THREE.Object3D()
+    const syncHopperBalls = (td: any, hList: any[]) => {
+      const assetsTwin = td?.assets || {}
+      const countsBySku: Record<string, Array<{ line: number; pos: number; count: number }>> = {
+        P1: [],
+        P2: [],
+        P3: [],
+        P4: [],
+      }
+      const sigParts: number[] = []
+      for (let ln = 1; ln <= 3; ln++) {
+        for (let pos = 1; pos <= 4; pos++) {
+          const sku = `P${pos}`
+          const feedAid = `L${ln}_${sku}_FEED`
+          const twinLevel = assetsTwin?.[feedAid]?.hopper_level
+          const hItem = Array.isArray(hList) ? hList.find((h: any) => h.line === ln && h.position === pos) : null
+          const rawCount =
+            typeof twinLevel === 'number'
+              ? twinLevel
+              : typeof hItem?.available_balls === 'number'
+              ? hItem.available_balls
+              : INITIAL_HOPPER_CAPACITY
+          const count = Math.max(0, Math.min(INITIAL_HOPPER_CAPACITY, Math.round(rawCount)))
+          sigParts.push(count)
+          countsBySku[sku].push({ line: ln, pos, count })
+        }
+      }
+      const nextSig = sigParts.join(',')
+      if (nextSig === lastHopperSigRef.current) return
+      lastHopperSigRef.current = nextSig
+
+      Object.entries(countsBySku).forEach(([sku, slots]) => {
+        const inst = hopperBallMeshesRef.current[sku]
+        if (!inst) return
+        let idx = 0
+        slots.forEach(({ line, pos, count }) => {
+          const bounds = hopperBoundsRef.current[`${line}-${pos}`] ?? getDefaultHopperBounds(line, pos)
+          const { scale, positions } = computeHopperBallLayout(bounds, count, {
+            baseRadius: HOPPER_BALL_BASE_RADIUS,
+            preferredScale: DEFAULT_HOPPER_BALL_SCALE,
+          })
+          for (let k = 0; k < positions.length && idx < maxBallsPerSku; k++) {
+            const [bx, by, bz] = positions[k]
+            dummyObj.position.set(bx, by, bz)
+            dummyObj.scale.setScalar(scale)
+            dummyObj.updateMatrix()
+            inst.setMatrixAt(idx, dummyObj.matrix)
+            idx += 1
+          }
+        })
+        inst.count = idx
+        inst.instanceMatrix.needsUpdate = true
+      })
+    }
+
+    // Populate stocked hopper balls immediately on initial mount before first telemetry frame
+    syncHopperBalls(twinDataRef.current, hoppersRef.current)
 
     // Raycaster for clicking any asset or box
     const raycaster = new THREE.Raycaster()
@@ -288,6 +402,7 @@ export default function DigitalTwin3DView({
 
       const td = twinDataRef.current
       const assetsTwin = td?.assets || {}
+      syncHopperBalls(td, hoppersRef.current)
 
       // Color asset meshes strictly from observed Twin condition
       assetMeshesRef.current.forEach((meshes, aid) => {
@@ -298,16 +413,21 @@ export default function DigitalTwin3DView({
           const baseHex = mesh.userData?.baseHex || '#475569'
           if (cond === 'SENSOR_LOST' || cond === 'STALE' || cond === 'UNCERTAIN') {
             mat.color.set('#a855f7')
-            mat.opacity = 0.42
-          } else if (cond === 'PROTECTED_STOP' || cond === 'TRIPPED') {
+            mat.opacity = 0.45
+          } else if (
+            cond === 'PROTECTED_STOP' ||
+            cond === 'TRIPPED' ||
+            cond === 'UNAVAILABLE' ||
+            cond === 'CRITICAL'
+          ) {
             mat.color.set('#ef4444')
             mat.opacity = 0.92
-          } else if (cond === 'DEGRADED' || cond === 'WARNING') {
+          } else if (cond === 'DEGRADED' || cond === 'WARNING' || cond === 'ERROR') {
             mat.color.set('#f59e0b')
             mat.opacity = 0.88
           } else {
             mat.color.set(baseHex)
-            mat.opacity = mesh.userData?.role === 'hopper' ? 0.65 : 0.9
+            mat.opacity = mesh.userData?.role === 'hopper' ? 0.55 : 0.9
           }
         })
       })
@@ -479,9 +599,14 @@ export default function DigitalTwin3DView({
             onClick={() => setSelectedAssetId(lbl.id)}
             style={{ left: `${lbl.x}px`, top: `${lbl.y}px` }}
             className={`absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border backdrop-blur transition ${
-              lbl.condition === 'PROTECTED_STOP' || lbl.condition === 'TRIPPED'
+              lbl.condition === 'PROTECTED_STOP' ||
+              lbl.condition === 'TRIPPED' ||
+              lbl.condition === 'UNAVAILABLE' ||
+              lbl.condition === 'CRITICAL'
                 ? 'bg-red-950/90 border-red-500 text-red-200'
-                : lbl.condition === 'SENSOR_LOST' || lbl.condition === 'STALE'
+                : lbl.condition === 'DEGRADED' || lbl.condition === 'WARNING' || lbl.condition === 'ERROR'
+                ? 'bg-amber-950/90 border-amber-500 text-amber-200'
+                : lbl.condition === 'SENSOR_LOST' || lbl.condition === 'STALE' || lbl.condition === 'UNCERTAIN'
                 ? 'bg-purple-950/90 border-purple-500 text-purple-200'
                 : 'bg-zinc-900/85 border-zinc-700 text-zinc-200 hover:border-orange-400'
             }`}

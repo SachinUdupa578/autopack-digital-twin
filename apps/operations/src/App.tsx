@@ -14,28 +14,63 @@ import AgentsDashboard from './components/agents/AgentsDashboard'
 // ─── Web Audio API CRITICAL-only alarm synthesizer (ONE continuous 5-second beep) ───
 let audioCtx: AudioContext | null = null
 let activeOsc: OscillatorNode | null = null
+let activeGain: GainNode | null = null
 
-function getAudioCtx(): AudioContext {
-  if (!audioCtx) {
-    audioCtx = new AudioContext()
+function getOrCreateAudioCtx(): AudioContext | null {
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || (window as any).webkitAudioContext
+      if (!Ctx) return null
+      audioCtx = new Ctx()
+    }
+    return audioCtx
+  } catch {
+    return null
   }
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume()
-  }
-  return audioCtx
 }
 
-function playCriticalContinuousBeep(volume: number = 0.35) {
-  try {
-    const ctx = getAudioCtx()
-    if (activeOsc) {
-      try {
-        activeOsc.stop()
-      } catch {
-        // Ignore stop race
-      }
-      activeOsc = null
+async function unlockAudioContext(): Promise<AudioContext | null> {
+  const ctx = getOrCreateAudioCtx()
+  if (!ctx) return null
+  if (ctx.state === 'suspended') {
+    try {
+      await ctx.resume()
+    } catch {
+      // Browser blocked resume without active gesture
     }
+  }
+  return ctx
+}
+
+function stopCriticalContinuousBeep() {
+  if (activeOsc) {
+    try {
+      activeOsc.stop()
+    } catch {
+      // Ignore already stopped
+    }
+    try {
+      activeOsc.disconnect()
+    } catch {
+      // Ignore disconnect error
+    }
+    activeOsc = null
+  }
+  if (activeGain) {
+    try {
+      activeGain.disconnect()
+    } catch {
+      // Ignore disconnect error
+    }
+    activeGain = null
+  }
+}
+
+async function playCriticalContinuousBeep(volume: number = 0.35) {
+  try {
+    const ctx = await unlockAudioContext()
+    if (!ctx || ctx.state !== 'running') return
+    stopCriticalContinuousBeep()
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
     osc.type = 'sine'
@@ -51,8 +86,12 @@ function playCriticalContinuousBeep(volume: number = 0.35) {
     osc.start(now)
     osc.stop(now + 5.0)
     activeOsc = osc
+    activeGain = gain
     osc.onended = () => {
-      if (activeOsc === osc) activeOsc = null
+      if (activeOsc === osc) {
+        activeOsc = null
+        activeGain = null
+      }
     }
   } catch {
     // Web Audio unavailable in headless environment without user gesture
@@ -137,8 +176,42 @@ export default function App() {
   const [audioEnabled, setAudioEnabled] = useState(false)
   const [audioMuted, setAudioMuted] = useState(false)
   const [audioVolume, setAudioVolume] = useState(0.35)
+  const audioEnabledRef = useRef(false)
+  const audioMutedRef = useRef(false)
+  const audioVolumeRef = useRef(0.35)
   const seenCriticalAlarmIds = useRef<Set<string>>(new Set())
   const audioSeededRef = useRef(false)
+
+  useEffect(() => {
+    audioEnabledRef.current = audioEnabled
+  }, [audioEnabled])
+
+  useEffect(() => {
+    audioMutedRef.current = audioMuted
+    if (audioMuted) stopCriticalContinuousBeep()
+  }, [audioMuted])
+
+  useEffect(() => {
+    audioVolumeRef.current = audioVolume
+  }, [audioVolume])
+
+  // Unlock Web Audio automatically on first user gesture so critical alarms always sound reliably
+  useEffect(() => {
+    const handleFirstGesture = () => {
+      unlockAudioContext().then((ctx) => {
+        if (ctx && ctx.state === 'running' && !audioEnabledRef.current) {
+          audioEnabledRef.current = true
+          setAudioEnabled(true)
+        }
+      })
+    }
+    window.addEventListener('pointerdown', handleFirstGesture, { passive: true })
+    window.addEventListener('keydown', handleFirstGesture, { passive: true })
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture)
+      window.removeEventListener('keydown', handleFirstGesture)
+    }
+  }, [])
 
   const [activeTab, setActiveTab] = useState<NavTab>('overview')
   const [hoppers, setHoppers] = useState<Hopper[]>([])
@@ -218,6 +291,21 @@ export default function App() {
               has_active: Boolean(state.active_scenario),
             }))
           }
+          const aSum = state.alarms_summary
+          if (aSum) {
+            if (aSum.critical_active === 0) {
+              stopCriticalContinuousBeep()
+            } else if (
+              audioSeededRef.current &&
+              aSum.latest_critical?.alarm_id &&
+              !seenCriticalAlarmIds.current.has(aSum.latest_critical.alarm_id)
+            ) {
+              seenCriticalAlarmIds.current.add(aSum.latest_critical.alarm_id)
+              if (audioEnabledRef.current && !audioMutedRef.current) {
+                playCriticalContinuousBeep(audioVolumeRef.current)
+              }
+            }
+          }
         },
         onStatusChange: (status) => setWsStatus(status),
         onGapDetected: () => {
@@ -292,14 +380,22 @@ export default function App() {
       setUnacknowledgedCount(active.length)
 
       const activeCriticals = active.filter((a: any) => a.severity === 'CRITICAL')
+      const activeCritIds = new Set(activeCriticals.map((a: any) => a.alarm_id))
+      // Prune cleared/acknowledged IDs so a re-triggered alarm of the same type plays cleanly
+      Array.from(seenCriticalAlarmIds.current).forEach((id) => {
+        if (!activeCritIds.has(id)) seenCriticalAlarmIds.current.delete(id)
+      })
+      if (activeCriticals.length === 0) {
+        stopCriticalContinuousBeep()
+      }
       if (!audioSeededRef.current) {
         activeCriticals.forEach((a: any) => seenCriticalAlarmIds.current.add(a.alarm_id))
         audioSeededRef.current = true
       } else {
         const newlyRaisedCrit = activeCriticals.find((a: any) => !seenCriticalAlarmIds.current.has(a.alarm_id))
         activeCriticals.forEach((a: any) => seenCriticalAlarmIds.current.add(a.alarm_id))
-        if (newlyRaisedCrit && audioEnabled && !audioMuted) {
-          playCriticalContinuousBeep(audioVolume)
+        if (newlyRaisedCrit && audioEnabledRef.current && !audioMutedRef.current) {
+          playCriticalContinuousBeep(audioVolumeRef.current)
         }
       }
     }
@@ -328,7 +424,7 @@ export default function App() {
     if (rTwinCmds.status === 'fulfilled' && Array.isArray(rTwinCmds.value)) setTwinCommands(rTwinCmds.value)
     if (rSnap.status === 'fulfilled') setTelemetrySnap(rSnap.value)
     if (rRl.status === 'fulfilled') setRlTrainStatus(rRl.value)
-  }, [isAuthorizedOps, audioEnabled, audioMuted, audioVolume])
+  }, [isAuthorizedOps])
 
   useEffect(() => {
     fetchState()
@@ -385,13 +481,19 @@ export default function App() {
 
   const applyLiveScenario = async (scenarioId: string, targetAssetId?: string) => {
     setLiveScenarioMsg(null)
+    // Unlock AudioContext directly inside the user click gesture so critical alarms always beep
+    await unlockAudioContext()
+    if (!audioEnabledRef.current) {
+      audioEnabledRef.current = true
+      setAudioEnabled(true)
+    }
     try {
       const res = await apiFetch('/scenarios/live/apply', {
         method: 'POST',
         body: JSON.stringify({ scenario_id: scenarioId, target_asset_id: targetAssetId }),
       })
       setLiveScenarioMsg(`Activated: ${res.active_scenario?.name || res.recovery_applied}`)
-      fetchState()
+      await fetchState()
     } catch (err: any) {
       setLiveScenarioMsg(`Rejected: ${err.message}`)
     }
@@ -399,10 +501,11 @@ export default function App() {
 
   const restoreLiveScenario = async () => {
     setLiveScenarioMsg(null)
+    stopCriticalContinuousBeep()
     try {
       const res = await apiFetch('/scenarios/live/restore', { method: 'POST' })
       setLiveScenarioMsg(`Restored baseline (${res.restored_scenario || 'none'})`)
-      fetchState()
+      await fetchState()
     } catch (err: any) {
       setLiveScenarioMsg(`Restore failed: ${err.message}`)
     }
@@ -460,18 +563,20 @@ export default function App() {
   }
 
   const ackAlarm = async (alarm_id: string) => {
+    stopCriticalContinuousBeep()
     try {
       await apiFetch(`/alarms/${alarm_id}/ack`, { method: 'POST' })
-      fetchState()
+      await fetchState()
     } catch (err: any) {
       setApiError(err?.message || 'Acknowledge alarm failed')
     }
   }
 
   const clearAlarm = async (alarm_id: string) => {
+    stopCriticalContinuousBeep()
     try {
       await apiFetch(`/alarms/${alarm_id}/clear`, { method: 'POST' })
-      fetchState()
+      await fetchState()
     } catch (err: any) {
       setApiError(err?.message || 'Clear alarm failed')
     }
@@ -645,12 +750,19 @@ export default function App() {
           {/* Audio State */}
           <button
             onClick={() => {
+              unlockAudioContext()
               if (!audioEnabled) {
-                getAudioCtx()
+                audioEnabledRef.current = true
+                audioMutedRef.current = false
                 setAudioEnabled(true)
                 setAudioMuted(false)
               } else {
-                setAudioMuted((m) => !m)
+                setAudioMuted((m) => {
+                  const next = !m
+                  audioMutedRef.current = next
+                  if (next) stopCriticalContinuousBeep()
+                  return next
+                })
               }
             }}
             title="CRITICAL alarms only (one 5s beep)"
@@ -877,6 +989,7 @@ export default function App() {
                   {/* Embedded All-3-Lines Live Digital Twin Overview */}
                   <DigitalTwin3DView
                     twinData={twinState}
+                    hoppers={hoppers}
                     systemRunning={systemState === 'RUNNING'}
                     wsStatus={wsStatus}
                     userRole={currentRole}
@@ -896,7 +1009,11 @@ export default function App() {
                               className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full border ${
                                 lineData?.condition === 'HEALTHY' || !lineData
                                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                                  : 'bg-orange-500/15 border-orange-500/40 text-orange-300'
+                                  : lineData?.condition === 'TRIPPED' || lineData?.condition === 'PROTECTED_STOP' || lineData?.status === 'FAULTED'
+                                  ? 'bg-red-500/15 border-red-500/40 text-red-300'
+                                  : lineData?.condition === 'SENSOR_LOST' || lineData?.condition === 'STALE' || lineData?.condition === 'UNCERTAIN'
+                                  ? 'bg-purple-500/15 border-purple-500/40 text-purple-300'
+                                  : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
                               }`}
                             >
                               {lineData?.status || 'READY'}
@@ -970,6 +1087,7 @@ export default function App() {
                   </div>
                   <DigitalTwin3DView
                     twinData={twinState}
+                    hoppers={hoppers}
                     systemRunning={systemState === 'RUNNING'}
                     wsStatus={wsStatus}
                     userRole={currentRole}
@@ -1318,9 +1436,15 @@ export default function App() {
                     <div className="flex flex-wrap items-center gap-2.5 text-xs">
                       <button
                         onClick={() => {
-                          getAudioCtx()
+                          unlockAudioContext()
+                          audioEnabledRef.current = true
                           setAudioEnabled(true)
-                          setAudioMuted((m) => !m)
+                          setAudioMuted((m) => {
+                            const next = !m
+                            audioMutedRef.current = next
+                            if (next) stopCriticalContinuousBeep()
+                            return next
+                          })
                         }}
                         className={`px-3.5 py-1.5 rounded-full border font-semibold transition ${
                           audioEnabled && !audioMuted
@@ -1332,7 +1456,9 @@ export default function App() {
                       </button>
                       <button
                         onClick={() => {
-                          getAudioCtx()
+                          unlockAudioContext()
+                          audioEnabledRef.current = true
+                          audioMutedRef.current = false
                           setAudioEnabled(true)
                           setAudioMuted(false)
                           playCriticalContinuousBeep(audioVolume)
@@ -1564,6 +1690,8 @@ export default function App() {
                                       ? 'bg-red-500/15 text-red-300 border border-red-500/30'
                                       : s.severity === 'ERROR'
                                       ? 'bg-orange-500/15 text-orange-300 border border-orange-500/30'
+                                      : s.severity === 'WARNING'
+                                      ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
                                       : 'bg-white/5 text-zinc-300 border border-white/10'
                                   }`}
                                 >

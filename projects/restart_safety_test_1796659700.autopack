@@ -1,0 +1,371 @@
+{
+  "metadata": {
+    "format": "autopack",
+    "format_version": "1.0.0",
+    "project_name": "restart_safety_test_1796659700",
+    "exported_at": 1796659700.5852604,
+    "exported_iso": "2026-12-07T16:08:20Z",
+    "platform_version": "10.1.0"
+  },
+  "conditions": {
+    "ambient_temp_mdeg": 25000,
+    "nominal_dispense_rate": 10,
+    "nominal_conveyor_speed": 50.0,
+    "active_agent": "rule_based",
+    "clock_multiplier": 1.0,
+    "provisional_hold_timeout_s": 120.0
+  },
+  "path_graph": {
+    "nodes": [
+      {
+        "node_id": "node-storage",
+        "node_type": "NodeType.STORAGE",
+        "line": null
+      },
+      {
+        "node_id": "jct-branch-L1",
+        "node_type": "NodeType.JUNCTION",
+        "line": 1
+      },
+      {
+        "node_id": "jct-branch-L2",
+        "node_type": "NodeType.JUNCTION",
+        "line": 2
+      },
+      {
+        "node_id": "jct-branch-L3",
+        "node_type": "NodeType.JUNCTION",
+        "line": 3
+      },
+      {
+        "node_id": "terminal-sink",
+        "node_type": "NodeType.SINK",
+        "line": null
+      },
+      {
+        "node_id": "fill-L1",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 1
+      },
+      {
+        "node_id": "fill-L2",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 2
+      },
+      {
+        "node_id": "fill-L3",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 3
+      }
+    ],
+    "edges": [
+      {
+        "edge_id": "e-storage-L1",
+        "from_node": "node-storage",
+        "to_node": "jct-branch-L1",
+        "speed_mm_s": 75.0,
+        "capacity": 2,
+        "length_mm": 55.0
+      },
+      {
+        "edge_id": "e-main-L1-L2",
+        "from_node": "jct-branch-L1",
+        "to_node": "jct-branch-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 57.0
+      },
+      {
+        "edge_id": "e-main-L2-L3",
+        "from_node": "jct-branch-L2",
+        "to_node": "jct-branch-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 57.0
+      },
+      {
+        "edge_id": "e-main-L3-sink",
+        "from_node": "jct-branch-L3",
+        "to_node": "terminal-sink",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 18.0
+      },
+      {
+        "edge_id": "e-br1-enter",
+        "from_node": "jct-branch-L1",
+        "to_node": "fill-L1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br1-return",
+        "from_node": "fill-L1",
+        "to_node": "jct-branch-L1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br2-enter",
+        "from_node": "jct-branch-L2",
+        "to_node": "fill-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br3-enter",
+        "from_node": "jct-branch-L3",
+        "to_node": "fill-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br3-return",
+        "from_node": "fill-L3",
+        "to_node": "jct-branch-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br2-return",
+        "from_node": "fill-L2",
+        "to_node": "jct-branch-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      }
+    ]
+  },
+  "inventory": {
+    "hoppers": {
+      "hopper-L1-P1": 277,
+      "hopper-L1-P2": 233,
+      "hopper-L1-P3": 254,
+      "hopper-L1-P4": 264,
+      "hopper-L2-P1": 239,
+      "hopper-L2-P2": 247,
+      "hopper-L2-P3": 242,
+      "hopper-L2-P4": 257,
+      "hopper-L3-P1": 272,
+      "hopper-L3-P2": 292,
+      "hopper-L3-P3": 276,
+      "hopper-L3-P4": 266
+    },
+    "total_balls": 3119,
+    "conservation_verified": true
+  },
+  "orders": [
+    {
+      "order_id": "acceptance-80ball-order",
+      "state": "COMPLETED",
+      "completed_at": 1796659620.9772172
+    },
+    {
+      "invoice_ref": "INV-ord-162f6a413afb",
+      "batch_id": "batch_b30b47fe56",
+      "total_qty": 15,
+      "can_cancel": true,
+      "created_at": 1796659245002,
+      "firebase_uid": "guest-Guest_72",
+      "unloaded_cycle_time_us": 16500000,
+      "base_price_paise": 200000,
+      "total_paise": 240000,
+      "total_inr": 2400.0,
+      "guest_display_id": "Guest_72",
+      "estimated_completion_at_ms": 1796659276002,
+      "customer_status": "Order Placed",
+      "idempotency_key": "good-key-Guest_72",
+      "state": "ACCEPTED",
+      "deadline_us": 18975000,
+      "customer_id": "Guest_72",
+      "order_id": "ord-162f6a413afb",
+      "items": {
+        "P1": 10,
+        "P2": 5
+      },
+      "order_type": "rush",
+      "surcharge_paise": 40000
+    },
+    {
+      "invoice_ref": "INV-ord-1a67f0c7899b",
+      "batch_id": "batch_8fed5d4b6a",
+      "total_qty": 20,
+      "can_cancel": true,
+      "created_at": 1796659617028,
+      "firebase_uid": "N3wDecVsiHIvzVA7oTHvuy8zqXXE",
+      "unloaded_cycle_time_us": 17000000,
+      "base_price_paise": 550000,
+      "total_paise": 660000,
+      "total_inr": 6600.0,
+      "guest_display_id": null,
+      "estimated_completion_at_ms": 1796659649028,
+      "customer_status": "Order Placed",
+      "idempotency_key": "tx-demo-1796659617003948800",
+      "state": "ACCEPTED",
+      "deadline_us": 19550000,
+      "customer_id": "N3wDecVsiHIvzVA7oTHvuy8zqXXE",
+      "order_id": "ord-1a67f0c7899b",
+      "items": {
+        "P1": 5,
+        "P2": 5,
+        "P3": 5,
+        "P4": 5
+      },
+      "order_type": "rush",
+      "surcharge_paise": 110000
+    },
+    {
+      "invoice_ref": "INV-ord-20d17191fe8f",
+      "batch_id": "batch_205792aa28",
+      "total_qty": 2,
+      "can_cancel": true,
+      "created_at": 1796659176499,
+      "firebase_uid": "iQx3UQmTM8lR6C209uZyFfnVDJLi",
+      "unloaded_cycle_time_us": 15200000,
+      "base_price_paise": 20000,
+      "total_paise": 20000,
+      "total_inr": 200.0,
+      "guest_display_id": null,
+      "estimated_completion_at_ms": 1796659236499,
+      "idempotency_key": "cancel-tx-36626a0aa8004f72907dfb7ad5260f1e",
+      "deadline_us": 22800000,
+      "customer_id": "iQx3UQmTM8lR6C209uZyFfnVDJLi",
+      "order_id": "ord-20d17191fe8f",
+      "items": {
+        "P1": 2
+      },
+      "order_type": "standard",
+      "surcharge_paise": 0,
+      "reason": "Customer requested cancellation",
+      "updated_at": 1796659178630,
+      "customer_status": "Cancelled",
+      "state": "CANCELLED"
+    },
+    {
+      "invoice_ref": "INV-ord-9b32fa89015b",
+      "batch_id": "batch_b30b47fe56",
+      "total_qty": 8,
+      "can_cancel": true,
+      "created_at": 1796659268365,
+      "firebase_uid": "guest-Guest_73",
+      "unloaded_cycle_time_us": 15800000,
+      "base_price_paise": 160000,
+      "total_paise": 160000,
+      "total_inr": 1600.0,
+      "guest_display_id": "Guest_73",
+      "estimated_completion_at_ms": 1796659329365,
+      "idempotency_key": "p5-guest-41fec0fdfeea4fa29c7058131a144225",
+      "deadline_us": 23700000,
+      "customer_id": "Guest_73",
+      "order_id": "ord-9b32fa89015b",
+      "items": {
+        "P1": 4,
+        "P3": 4
+      },
+      "order_type": "standard",
+      "surcharge_paise": 0,
+      "reason": "Customer requested cancellation",
+      "updated_at": 1796659270465,
+      "customer_status": "Cancelled",
+      "state": "CANCELLED"
+    },
+    {
+      "invoice_ref": "INV-ord-c1ed8d4c619c",
+      "batch_id": "batch_205792aa28",
+      "total_qty": 2,
+      "can_cancel": true,
+      "created_at": 1796659209359,
+      "firebase_uid": "cDbIvXMDuAAWm7SzUxBx9BFJcV4x",
+      "unloaded_cycle_time_us": 15200000,
+      "base_price_paise": 20000,
+      "total_paise": 20000,
+      "total_inr": 200.0,
+      "guest_display_id": null,
+      "estimated_completion_at_ms": 1796659269359,
+      "customer_status": "Order Placed",
+      "idempotency_key": "tx-iso-164e23cd06d54f549c5bb18f2572c425",
+      "state": "ACCEPTED",
+      "deadline_us": 22800000,
+      "customer_id": "cDbIvXMDuAAWm7SzUxBx9BFJcV4x",
+      "order_id": "ord-c1ed8d4c619c",
+      "items": {
+        "P1": 2
+      },
+      "order_type": "standard",
+      "surcharge_paise": 0
+    },
+    {
+      "invoice_ref": "INV-ord-df7468681a01",
+      "batch_id": "batch_205792aa28",
+      "total_qty": 7,
+      "can_cancel": true,
+      "created_at": 1796659162183,
+      "firebase_uid": "K9MwEdSxEAzJ0S3bt1jbqiW4STam",
+      "unloaded_cycle_time_us": 15700000,
+      "base_price_paise": 90000,
+      "total_paise": 90000,
+      "total_inr": 900.0,
+      "guest_display_id": null,
+      "estimated_completion_at_ms": 1796659223183,
+      "customer_status": "Order Placed",
+      "idempotency_key": "unique-tx-313aa4b23a7341c1b087ecac7870daa9",
+      "state": "ACCEPTED",
+      "deadline_us": 23550000,
+      "customer_id": "K9MwEdSxEAzJ0S3bt1jbqiW4STam",
+      "order_id": "ord-df7468681a01",
+      "items": {
+        "P1": 5,
+        "P2": 2
+      },
+      "order_type": "standard",
+      "surcharge_paise": 0
+    }
+  ],
+  "wallets": [
+    {
+      "customer_id": "3woPpAxxpwSnn5qTm4eOfux7HKCq",
+      "balance_paise": 980000,
+      "balance_inr": 9800.0,
+      "created_at": 1796659671.2872622,
+      "updated_at": 1796659671.3150663,
+      "version": 2
+    },
+    {
+      "customer_id": "CLUwpWfNwvuLOqtUgNS0TySjnI87",
+      "balance_paise": 1300000,
+      "balance_inr": 13000.0,
+      "created_at": 1796659642.6314125,
+      "updated_at": 1796659642.6547515,
+      "version": 2
+    },
+    {
+      "customer_id": "IT5svn9XmuFCOOznb481KX4dBpla",
+      "balance_paise": 1000000,
+      "balance_inr": 10000.0,
+      "created_at": 1796659640.4489787,
+      "updated_at": 1796659640.5478358,
+      "version": 3
+    },
+    {
+      "customer_id": "N3wDecVsiHIvzVA7oTHvuy8zqXXE",
+      "balance_paise": 1000000,
+      "balance_inr": 10000.0,
+      "created_at": 1796659616.960234,
+      "updated_at": 1796659621.7738085,
+      "version": 3
+    },
+    {
+      "customer_id": "w71SPbMdrMlXJni4po1In9nbR74i",
+      "balance_paise": 910000,
+      "balance_inr": 9100.0,
+      "created_at": 1796659624.0030365,
+      "updated_at": 1796659624.0304964,
+      "version": 2
+    }
+  ]
+}

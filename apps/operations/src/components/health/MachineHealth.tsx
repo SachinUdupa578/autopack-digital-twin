@@ -269,7 +269,11 @@ export default function MachineHealth({
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
                 <XAxis dataKey="timeLabel" tick={{ fill: '#71717a', fontSize: 10 }} minTickGap={24} />
-                <YAxis tick={{ fill: '#71717a', fontSize: 10 }} width={42} />
+                <YAxis
+                  domain={dataKey === 'conveyor_speed' || dataKey === 'dispenser_rate' ? [0, 'auto'] : ['auto', 'auto']}
+                  tick={{ fill: '#71717a', fontSize: 10 }}
+                  width={42}
+                />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#09090b',
@@ -434,6 +438,7 @@ export default function MachineHealth({
           <option value="vibration_mms">Vibration Only</option>
           <option value="temperature_c">Temperature Only</option>
           <option value="current_amps">Current Only</option>
+          <option value="conveyor_speed">Conveyor Speed Only</option>
         </select>
       </div>
 
@@ -527,8 +532,11 @@ export default function MachineHealth({
                   key={aid}
                   onClick={() => { setSelectedAssetId(aid); setViewMode('drilldown') }}
                   className={`bg-zinc-950 border rounded-2xl p-4 cursor-pointer transition hover:border-orange-500/70 ${
-                    a?.protected_stopped ? 'border-red-600' :
-                    a?.fault_state === 'DEGRADED' ? 'border-amber-600' : 'border-zinc-800'
+                    a?.protected_stopped || a?.fault_state === 'CRITICAL' || a?.fault_state === 'UNAVAILABLE'
+                      ? 'border-red-600'
+                      : a?.fault_state === 'DEGRADED' || a?.fault_state === 'WARNING' || a?.fault_state === 'ERROR'
+                      ? 'border-amber-600'
+                      : 'border-zinc-800'
                   }`}
                 >
                   <div className="flex justify-between items-start mb-2">
@@ -537,9 +545,11 @@ export default function MachineHealth({
                       <div className="text-[11px] text-zinc-400">{a?.name}</div>
                     </div>
                     <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
-                      a?.protected_stopped ? 'bg-red-950 text-red-300 border border-red-700' :
-                      a?.fault_state === 'NORMAL' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
-                      'bg-amber-950 text-amber-300 border border-amber-700'
+                      a?.protected_stopped || a?.fault_state === 'CRITICAL' || a?.fault_state === 'UNAVAILABLE'
+                        ? 'bg-red-950 text-red-300 border border-red-700'
+                        : a?.fault_state === 'NORMAL'
+                        ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                        : 'bg-amber-950 text-amber-300 border border-amber-700'
                     }`}>
                       {a?.fault_state || 'UNKNOWN'}
                     </span>
@@ -616,13 +626,15 @@ export default function MachineHealth({
           </div>
 
           {/* Supporting Trend Charts when backed by real telemetry */}
-          {chartSeries.some(p => p.conveyor_speed !== null || p.hopper_fill_pct !== null || p.dispenser_rate !== null) && (
+          {(sensorFilter === 'conveyor_speed' ||
+            sigs.conveyor_speed !== undefined ||
+            chartSeries.some(p => p.conveyor_speed !== null || p.hopper_fill_pct !== null || p.dispenser_rate !== null)) && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {chartSeries.some(p => p.conveyor_speed !== null) &&
+              {(sensorFilter === 'conveyor_speed' || sigs.conveyor_speed !== undefined || chartSeries.some(p => p.conveyor_speed !== null)) &&
                 renderMetricGraph('CONVEYOR SPEED', 'conveyor_speed', sigs.conveyor_speed, 'mm/s', '#e4e4e7', 'gradSpd')}
-              {chartSeries.some(p => p.hopper_fill_pct !== null) &&
+              {sensorFilter === 'all_primary' && chartSeries.some(p => p.hopper_fill_pct !== null) &&
                 renderMetricGraph('HOPPER LEVEL', 'hopper_fill_pct', sigs.hopper_fill_pct, '%', '#fb923c', 'gradHop')}
-              {chartSeries.some(p => p.dispenser_rate !== null) &&
+              {sensorFilter === 'all_primary' && chartSeries.some(p => p.dispenser_rate !== null) &&
                 renderMetricGraph('DISPENSER RATE', 'dispenser_rate', sigs.dispenser_rate, 'b/s', '#f59e0b', 'gradDisp')}
             </div>
           )}
