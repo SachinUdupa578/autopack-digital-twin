@@ -339,6 +339,98 @@ def _serialize_order_row(r: aiosqlite.Row, is_ops_privileged: bool) -> dict:
     return payload
 
 
+async def get_live_orders_snapshot(
+    orchestrator=None,
+    status_filter: Optional[str] = None,
+    include_ops_merge: bool = True,
+) -> dict:
+    """Return merged live orders and real-time queue counts across SQLite WAL and orchestrator."""
+    settings = get_settings()
+    merged: dict[str, dict] = {}
+
+    async with aiosqlite.connect(settings.db_path, timeout=10.0) as conn:
+        conn.row_factory = aiosqlite.Row
+        cur = await conn.execute("SELECT * FROM orders ORDER BY created_at DESC LIMIT 200")
+        rows = await cur.fetchall()
+        for r in rows:
+            merged[r["id"]] = _serialize_order_row(r, is_ops_privileged=True)
+
+    if include_ops_merge and orchestrator is not None:
+        for oid, ord_obj in list(orchestrator.orders.items()):
+            existing = merged.get(oid)
+            if existing:
+                if existing.get("state") != "CANCELLED":
+                    existing["state"] = ord_obj.state
+                if ord_obj.assigned_box_id:
+                    existing["box_id"] = ord_obj.assigned_box_id
+                if ord_obj.batches and not existing.get("batch_id"):
+                    existing["batch_id"] = ord_obj.batches[0].batch_id
+            else:
+                merged[oid] = {
+                    "order_id": oid,
+                    "customer_id": ord_obj.customer_id,
+                    "state": ord_obj.state,
+                    "order_type": ord_obj.order_type,
+                    "items": dict(ord_obj.requested_items),
+                    "total_qty": sum(ord_obj.requested_items.values()),
+                    "total_paise": 0,
+                    "total_inr": 0.0,
+                    "batch_id": ord_obj.batches[0].batch_id if ord_obj.batches else None,
+                    "box_id": ord_obj.assigned_box_id,
+                    "created_at": int(ord_obj.created_at_us // 1000) if ord_obj.created_at_us else int(time.time() * 1000),
+                }
+
+    waiting_states = {"PENDING", "ACCEPTED", "QUEUED", "SCHEDULED"}
+    waiting = 0
+    in_progress = 0
+    completed = 0
+    cancelled = 0
+    for o in merged.values():
+        st = str(o.get("state", "")).upper()
+        if st in waiting_states:
+            waiting += 1
+        elif st == "IN_PRODUCTION":
+            in_progress += 1
+        elif st == "COMPLETED":
+            completed += 1
+        elif st == "CANCELLED":
+            cancelled += 1
+
+    all_orders = list(merged.values())
+    if status_filter == "active":
+        filtered = [o for o in all_orders if str(o.get("state", "")).upper() not in ("COMPLETED", "CANCELLED")]
+    elif status_filter == "completed":
+        filtered = [o for o in all_orders if str(o.get("state", "")).upper() == "COMPLETED"]
+    else:
+        filtered = all_orders
+
+    active_orders = [
+        {
+            "order_id": o["order_id"],
+            "items": o["items"],
+            "order_type": o.get("order_type", "standard"),
+            "state": o["state"],
+            "batch_id": o.get("batch_id"),
+            "box_id": o.get("box_id"),
+            "created_at": o.get("created_at", 0),
+        }
+        for o in all_orders
+        if str(o.get("state", "")).upper() not in ("COMPLETED", "CANCELLED")
+    ]
+
+    return {
+        "orders": filtered,
+        "active_orders": active_orders,
+        "orders_summary": {
+            "waiting": waiting,
+            "in_progress": in_progress,
+            "completed": completed,
+            "cancelled": cancelled,
+            "total": len(merged),
+        },
+    }
+
+
 @router.get("")
 async def list_orders(
     status_filter: Optional[str] = None,
@@ -355,13 +447,22 @@ async def list_orders(
 
     is_ops_privileged = bool(user and user.get("role") in ("admin", "operator", "evaluator"))
 
+    if is_ops_privileged:
+        try:
+            orch = get_orchestrator()
+        except Exception:
+            orch = None
+        snap = await get_live_orders_snapshot(
+            orchestrator=orch,
+            status_filter=status_filter,
+            include_ops_merge=True,
+        )
+        return snap["orders"]
+
     async with aiosqlite.connect(settings.db_path) as conn:
         conn.row_factory = aiosqlite.Row
 
-        if is_ops_privileged:
-            cur = await conn.execute(f"SELECT * FROM orders WHERE 1=1{where_extra} ORDER BY created_at DESC LIMIT 100")
-            rows = await cur.fetchall()
-        elif user and user.get("uid"):
+        if user and user.get("uid"):
             cur = await conn.execute(f"SELECT * FROM orders WHERE customer_id = ?{where_extra} ORDER BY created_at DESC", (user["uid"],))
             rows = await cur.fetchall()
         elif x_guest_id and x_guest_token:

@@ -79,13 +79,13 @@ export default function LoginModal({
   const isUnauthorizedRole = Boolean(currentUser && currentRole && !ALLOWED_OPS_ROLES.includes(currentRole));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-      <div className="bg-[#0b0b0f] border border-white/10 rounded-3xl max-w-md w-full p-8 shadow-2xl relative text-zinc-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+      <div className="bg-[#111113] border border-[#27272A] rounded-2xl max-w-md w-full p-8 shadow-2xl relative text-zinc-100">
         {!isUnauthorizedRole && (
           <button
             onClick={onClose}
             aria-label="Close login modal"
-            className="absolute top-5 right-5 w-8 h-8 rounded-full border border-white/10 text-zinc-400 hover:text-white hover:border-orange-500/40 flex items-center justify-center text-sm transition"
+            className="absolute top-5 right-5 w-8 h-8 rounded-full border border-[#27272A] text-zinc-400 hover:text-white hover:border-orange-500/60 flex items-center justify-center text-sm transition"
           >
             ✕
           </button>
@@ -97,14 +97,14 @@ export default function LoginModal({
               <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-orange-400">Operations Session</span>
               <h2 className="text-2xl font-bold mt-1 text-white">Authenticated</h2>
             </div>
-            <div className="bg-[#050507] border border-white/10 rounded-2xl p-4 space-y-2 text-xs">
+            <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-4 space-y-2 text-xs">
               <div className="flex justify-between items-center">
                 <span className="text-zinc-400">Account</span>
                 <span className="font-mono text-white">{currentUser.email}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-zinc-400">Role</span>
-                <span className="font-mono uppercase font-bold text-orange-300 bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/30">
+                <span className="font-mono uppercase font-bold text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/30">
                   {currentRole || 'UNKNOWN'}
                 </span>
               </div>
@@ -113,7 +113,7 @@ export default function LoginModal({
             <button
               onClick={handleSignOut}
               disabled={loading}
-              className="w-full bg-white/10 hover:bg-red-500/20 border border-white/15 hover:border-red-500/40 text-white font-medium py-3 px-4 rounded-xl transition"
+              className="w-full bg-zinc-900 hover:bg-red-500/20 border border-[#27272A] hover:border-red-500/40 text-white font-medium py-3 px-4 rounded-xl transition"
             >
               {loading ? 'Signing out...' : 'Sign Out'}
             </button>
@@ -121,7 +121,7 @@ export default function LoginModal({
         ) : (
           <div>
             <div className="flex items-center gap-2.5 mb-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.8)]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
               <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-orange-400">Access Control</span>
             </div>
             <h2 className="text-2xl font-bold text-white mb-1.5">Operations Console Sign In</h2>
@@ -140,7 +140,7 @@ export default function LoginModal({
                 <button
                   onClick={handleSignOut}
                   disabled={loading}
-                  className="w-full bg-white/10 hover:bg-white/15 border border-white/15 text-white font-medium py-3 px-4 rounded-xl transition"
+                  className="w-full bg-zinc-900 hover:bg-zinc-800 border border-[#27272A] text-white font-medium py-3 px-4 rounded-xl transition"
                 >
                   Sign Out &amp; Switch Account
                 </button>
@@ -157,7 +157,7 @@ export default function LoginModal({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@autopack.test"
-                    className="w-full bg-[#050507] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-orange-500"
+                    className="w-full bg-[#09090B] border border-[#27272A] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-orange-500"
                   />
                 </div>
 
@@ -171,21 +171,21 @@ export default function LoginModal({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full bg-[#050507] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-orange-500"
+                    className="w-full bg-[#09090B] border border-[#27272A] rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-orange-500"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-orange-500 hover:bg-orange-400 text-black font-semibold py-3 px-4 rounded-xl transition disabled:opacity-50 shadow-lg shadow-orange-500/20"
+                  className="w-full bg-orange-600 hover:bg-orange-500 text-white font-semibold py-3 px-4 rounded-xl transition disabled:opacity-50"
                 >
                   {loading ? 'Authenticating...' : 'Sign In to Operations'}
                 </button>
               </form>
             )}
 
-            <div className="mt-5 pt-4 border-t border-white/10 text-center text-[11px] font-mono text-zinc-500">
+            <div className="mt-5 pt-4 border-t border-[#27272A] text-center text-[11px] font-mono text-zinc-500">
               Public self-registration is disabled for Operations Console.
             </div>
           </div>

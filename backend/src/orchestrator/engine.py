@@ -292,183 +292,258 @@ class ProductionOrchestrator:
             )
         return obs
 
+    def _schedule_dispatch_once(self, tick_us: int) -> None:
+        """Schedule ORCHESTRATOR_DISPATCH_BATCH at tick_us if not already queued at that tick."""
+        for ev in self.sim._queue:
+            if ev.event_type == "ORCHESTRATOR_DISPATCH_BATCH" and ev.tick_us == tick_us:
+                return
+        self.sim.schedule(
+            tick_us=tick_us,
+            priority=EventPriority.AGENT_DECISION,
+            event_type="ORCHESTRATOR_DISPATCH_BATCH",
+            payload={},
+        )
+
+    def _is_branch_free(self, line: int) -> bool:
+        cz = self.graph.conflict_zones.get(f"CZ_BRANCH_{line}")
+        return cz is None or cz.reserved_by is None
+
+    def _try_reserve_planned_batch(
+        self,
+        batch: ProductionBatch,
+        order: OrchestratorOrder,
+        planned: Dict[str, Any],
+        unavail: Set[int],
+    ) -> Optional[Tuple[Dict[int, Dict[str, int]], List[str], List[int]]]:
+        """Attempt to reserve balls according to MainAgent's pre-planned allocation."""
+        res: Dict[str, List[str]] = {}
+        reserved_balls = []
+        plan_ok = True
+        for fa in planned.get("feed_assignments", []):
+            ln = int(fa["line"])
+            sku = str(fa["product"])
+            qty = int(fa["quantity"])
+            if qty <= 0:
+                continue
+            pos = PRODUCT_TO_POSITION[Product[sku]]
+            fid = f"L{ln}_P{pos}_FEED"
+            fgt = self.asset_states.get(fid)
+            if ln in unavail or (fgt and (fgt.protected_stopped or fgt.motor_unavailable or fgt.chute_blocked)):
+                plan_ok = False
+                break
+            hid = make_hopper_id(ln, pos)
+            avail_balls = self.ledger.available_in_hopper(hid)
+            if len(avail_balls) < qty:
+                plan_ok = False
+                break
+            chosen = avail_balls[:qty]
+            res.setdefault(hid, []).extend([b.ball_id for b in chosen])
+            reserved_balls.extend(chosen)
+
+        if not plan_ok or not res:
+            return None
+
+        res_id = f"res-{batch.batch_id}"
+        for b in reserved_balls:
+            b.state = BallState.RESERVED
+            b.reservation_id = res_id
+            b.order_id = order.order_id
+            b.updated_at_us = self.sim.sim_tick_us
+
+        line_allocs: Dict[int, Dict[str, int]] = {}
+        allocated_ball_ids: List[str] = []
+        for hid, bids in res.items():
+            parts = hid.split("-")
+            line_num = int(parts[1][1:])
+            pos_num = int(parts[2][1:])
+            prod_str = f"P{pos_num}"
+            line_allocs.setdefault(line_num, {})[prod_str] = len(bids)
+            allocated_ball_ids.extend(bids)
+
+        lines_seq = [int(ln) for ln in planned.get("line_sequence", []) if int(ln) in line_allocs]
+        for ln in sorted(line_allocs.keys()):
+            if ln not in lines_seq:
+                lines_seq.append(ln)
+        return line_allocs, allocated_ball_ids, lines_seq
+
+    def _try_reserve_dynamic_batch(
+        self,
+        batch: ProductionBatch,
+        order: OrchestratorOrder,
+        unavail: Set[int],
+    ) -> Optional[Tuple[Dict[int, Dict[str, int]], List[str], List[int], bool]]:
+        """Evaluate active scheduler and reserve stock across eligible lines, preferring idle branches."""
+        line_obs = self._build_line_observations()
+        eligibility_mask = {
+            line: (line not in unavail and not self.thermal_states[line].tripped)
+            for line in (1, 2, 3)
+        }
+        any_line_operational = any(eligibility_mask.values())
+        if not any_line_operational:
+            return None
+
+        first_prod = next(iter(batch.items_to_fill.keys()), "P1")
+        max_sku_qty = max((int(q) for q in batch.items_to_fill.values()), default=0)
+        agent_obs = AgentObservation(
+            order_id=order.order_id,
+            product=first_prod,
+            candidate_batch=max_sku_qty,
+            reservation_count=sum(batch.items_to_fill.values()),
+            deadline_remaining_us=max(0, order.deadline_us - self.sim.deadline_tick_us),
+            is_rush=(order.order_type == "rush"),
+            line_observations=line_obs,
+            eligibility_mask=eligibility_mask,
+            observation_tick_us=self.sim.sim_tick_us,
+        )
+        if self.active_agent_type == "rl_agent":
+            if self.rl_agent is None:
+                from ..agents.rl_agent.inference import RLAgent
+                self.rl_agent = RLAgent()
+            decision = self.rl_agent.decide(agent_obs, tick_us=self.sim.sim_tick_us)
+        else:
+            decision = self.rule_agent.decide(agent_obs, tick_us=self.sim.sim_tick_us)
+
+        if decision.action == AgentAction.DEFER or decision.selected_line is None:
+            preferred_line = next(l for l in (1, 2, 3) if eligibility_mask.get(l, False))
+        else:
+            preferred_line = decision.selected_line
+
+        dedup_eligible: List[int] = []
+        for l in (preferred_line, 1, 2, 3):
+            if eligibility_mask.get(l, False) and l not in dedup_eligible:
+                dedup_eligible.append(l)
+
+        # Prefer currently free branches first so idle healthy lines never wait behind a busy line
+        idle_first = [l for l in dedup_eligible if self._is_branch_free(l)]
+        busy_rest = [l for l in dedup_eligible if not self._is_branch_free(l)]
+        ordered_eligible = idle_first + busy_rest
+
+        items_by_prod = {Product[p]: q for p, q in batch.items_to_fill.items()}
+        res = self._reserve_across_eligible_lines(
+            reservation_id=f"res-{batch.batch_id}",
+            order_id=order.order_id,
+            items=items_by_prod,
+            ordered_lines=ordered_eligible,
+            tick_us=self.sim.sim_tick_us,
+        )
+        if not res:
+            return None
+
+        line_allocs: Dict[int, Dict[str, int]] = {}
+        allocated_ball_ids: List[str] = []
+        for hid, bids in res.items():
+            parts = hid.split("-")
+            line_num = int(parts[1][1:])
+            pos_num = int(parts[2][1:])
+            prod_str = f"P{pos_num}"
+            line_allocs.setdefault(line_num, {})[prod_str] = len(bids)
+            allocated_ball_ids.extend(bids)
+
+        # Start on an idle allocated line first when multi-line order spans busy+idle lines
+        lines_seq = sorted(line_allocs.keys(), key=lambda ln: (0 if self._is_branch_free(ln) else 1, ln))
+        return line_allocs, allocated_ball_ids, lines_seq, any_line_operational
+
     def _handle_dispatch_batch(self, event: Event, engine: SimulationEngine) -> None:
         """Evaluate pending batches, reserve stock, plan lines, and dispatch box from storage."""
         if not self.pending_batches:
             return
 
-        box = self._get_storage_box()
-        if not box:
+        default_box = self._get_storage_box()
+        if not default_box:
             # All 6 boxes busy outside storage, wait and re-check when a box returns
             return
 
         # Check storage exit clearance (boxes must exit one at a time cleanly)
-        if not self.graph.reserve_zone("CZ_STORAGE_EXIT", box.box_id):
-            self.sim.schedule(
-                tick_us=self.sim.sim_tick_us + 500_000,
-                priority=EventPriority.AGENT_DECISION,
-                event_type="ORCHESTRATOR_DISPATCH_BATCH",
-                payload={},
-            )
+        if not self.graph.reserve_zone("CZ_STORAGE_EXIT", default_box.box_id):
+            self._schedule_dispatch_once(self.sim.sim_tick_us + 250_000)
             return
 
-        batch = self.pending_batches[0]
-        order = self.orders[batch.order_id]
-        planned = self._planned_allocations.get(order.order_id)
+        unavail = self._get_unavailable_lines()
+        any_line_operational = any(
+            ln not in unavail and not self.thermal_states[ln].tripped
+            for ln in (1, 2, 3)
+        )
 
-        if planned is not None:
-            # Execute Main Agent's approved allocation deterministically
-            pref_box_id = planned.get("box_id")
-            if pref_box_id and pref_box_id in self.boxes and self.boxes[pref_box_id].state == BoxState.STORAGE:
-                if pref_box_id != box.box_id:
-                    self.graph.release_zone("CZ_STORAGE_EXIT", box.box_id)
-                    box = self.boxes[pref_box_id]
-                    if not self.graph.reserve_zone("CZ_STORAGE_EXIT", box.box_id):
-                        self.sim.schedule(
-                            tick_us=self.sim.sim_tick_us + 500_000,
-                            priority=EventPriority.AGENT_DECISION,
-                            event_type="ORCHESTRATOR_DISPATCH_BATCH",
-                            payload={},
-                        )
-                        return
+        chosen_idx: Optional[int] = None
+        chosen_batch: Optional[ProductionBatch] = None
+        chosen_order: Optional[OrchestratorOrder] = None
+        chosen_box: ProductionBox = default_box
+        chosen_line_allocs: Dict[int, Dict[str, int]] = {}
+        chosen_ball_ids: List[str] = []
+        chosen_lines_seq: List[int] = []
+        saw_branch_busy = False
 
-            unavail = self._get_unavailable_lines()
-            res: Dict[str, List[str]] = {}
-            reserved_balls = []
-            plan_ok = True
-            for fa in planned.get("feed_assignments", []):
-                ln = int(fa["line"])
-                sku = str(fa["product"])
-                qty = int(fa["quantity"])
-                if qty <= 0:
+        # Scan pending_batches in order so one batch waiting on a busy line never HoL-blocks
+        # subsequent batches destined for idle healthy lines.
+        for idx, candidate_batch in enumerate(self.pending_batches):
+            candidate_order = self.orders.get(candidate_batch.order_id)
+            if not candidate_order or candidate_order.state in ("COMPLETED", "CANCELLED"):
+                continue
+
+            planned = self._planned_allocations.get(candidate_order.order_id)
+            reserved_tuple: Optional[Tuple[Dict[int, Dict[str, int]], List[str], List[int]]] = None
+
+            if planned is not None:
+                reserved_tuple = self._try_reserve_planned_batch(
+                    candidate_batch, candidate_order, planned, unavail
+                )
+                if reserved_tuple is None:
+                    # Stale pre-plan (e.g., line faulted before dispatch); fall back dynamically
+                    self._planned_allocations.pop(candidate_order.order_id, None)
+                    planned = None
+
+            if reserved_tuple is None:
+                dyn = self._try_reserve_dynamic_batch(candidate_batch, candidate_order, unavail)
+                if dyn is None:
                     continue
-                pos = PRODUCT_TO_POSITION[Product[sku]]
-                fid = f"L{ln}_P{pos}_FEED"
-                fgt = self.asset_states.get(fid)
-                if ln in unavail or (fgt and (fgt.protected_stopped or fgt.motor_unavailable or fgt.chute_blocked)):
-                    plan_ok = False
-                    break
-                hid = make_hopper_id(ln, pos)
-                avail_balls = self.ledger.available_in_hopper(hid)
-                if len(avail_balls) < qty:
-                    plan_ok = False
-                    break
-                chosen = avail_balls[:qty]
-                res.setdefault(hid, []).extend([b.ball_id for b in chosen])
-                reserved_balls.extend(chosen)
+                reserved_tuple = (dyn[0], dyn[1], dyn[2])
 
-            if not plan_ok or not res:
-                self.graph.release_zone("CZ_STORAGE_EXIT", box.box_id)
-                return
+            line_allocs, allocated_ball_ids, lines_seq = reserved_tuple
+            first_line = lines_seq[0]
 
-            res_id = f"res-{batch.batch_id}"
-            for b in reserved_balls:
-                b.state = BallState.RESERVED
-                b.reservation_id = res_id
-                b.order_id = order.order_id
-                b.updated_at_us = self.sim.sim_tick_us
+            target_box = default_box
+            if planned is not None:
+                pref_box_id = planned.get("box_id")
+                if pref_box_id and pref_box_id in self.boxes and self.boxes[pref_box_id].state == BoxState.STORAGE:
+                    target_box = self.boxes[pref_box_id]
 
-            line_allocs: Dict[int, Dict[str, int]] = {}
-            allocated_ball_ids: List[str] = []
-            for hid, bids in res.items():
-                parts = hid.split("-")
-                line_num = int(parts[1][1:])
-                pos_num = int(parts[2][1:])
-                prod_str = f"P{pos_num}"
-                line_allocs.setdefault(line_num, {})[prod_str] = len(bids)
-                allocated_ball_ids.extend(bids)
+            # Pre-check if first target branch is free (prevent blocking jct-branch-L1 if line is busy)
+            if not self.graph.reserve_zone(f"CZ_BRANCH_{first_line}", target_box.box_id):
+                self.ledger.rollback_reservation(f"res-{candidate_batch.batch_id}", self.sim.sim_tick_us)
+                saw_branch_busy = True
+                continue
 
-            lines_seq = [int(ln) for ln in planned.get("line_sequence", []) if int(ln) in line_allocs]
-            for ln in sorted(line_allocs.keys()):
-                if ln not in lines_seq:
-                    lines_seq.append(ln)
-        else:
-            # Legacy single-order RuleBasedAgent fallback (preserves Part 2/3 tests)
-            line_obs = self._build_line_observations()
-            unavail = self._get_unavailable_lines()
-            eligibility_mask = {
-                line: (line not in unavail and not self.thermal_states[line].tripped)
-                for line in (1, 2, 3)
-            }
-            first_prod = next(iter(batch.items_to_fill.keys()), "P1")
-            max_sku_qty = max((int(q) for q in batch.items_to_fill.values()), default=0)
-            agent_obs = AgentObservation(
-                order_id=order.order_id,
-                product=first_prod,
-                candidate_batch=max_sku_qty,
-                reservation_count=sum(batch.items_to_fill.values()),
-                deadline_remaining_us=max(0, order.deadline_us - self.sim.deadline_tick_us),
-                is_rush=(order.order_type == "rush"),
-                line_observations=line_obs,
-                eligibility_mask=eligibility_mask,
-                observation_tick_us=self.sim.sim_tick_us,
-            )
-            if self.active_agent_type == "rl_agent":
-                if self.rl_agent is None:
-                    from ..agents.rl_agent.inference import RLAgent
-                    self.rl_agent = RLAgent()
-                decision = self.rl_agent.decide(agent_obs, tick_us=self.sim.sim_tick_us)
-            else:
-                decision = self.rule_agent.decide(agent_obs, tick_us=self.sim.sim_tick_us)
-            if decision.action == AgentAction.DEFER or decision.selected_line is None:
-                any_line_operational = any(eligibility_mask.values())
-                if not any_line_operational:
-                    self.graph.release_zone("CZ_STORAGE_EXIT", box.box_id)
-                    self.sim.schedule(
-                        tick_us=self.sim.sim_tick_us + 500_000,
-                        priority=EventPriority.AGENT_DECISION,
-                        event_type="ORCHESTRATOR_DISPATCH_BATCH",
-                        payload={"order_id": order.order_id},
-                    )
+            # Swap CZ_STORAGE_EXIT to target_box if MainAgent requested a specific storage box
+            if target_box.box_id != default_box.box_id:
+                self.graph.release_zone("CZ_STORAGE_EXIT", default_box.box_id)
+                if not self.graph.reserve_zone("CZ_STORAGE_EXIT", target_box.box_id):
+                    self.graph.release_zone(f"CZ_BRANCH_{first_line}", target_box.box_id)
+                    self.ledger.rollback_reservation(f"res-{candidate_batch.batch_id}", self.sim.sim_tick_us)
+                    self._schedule_dispatch_once(self.sim.sim_tick_us + 250_000)
                     return
-                preferred_line = next(l for l in (1, 2, 3) if eligibility_mask.get(l, False))
-            else:
-                preferred_line = decision.selected_line
 
-            eligible_lines = [l for l in (preferred_line, 1, 2, 3) if eligibility_mask.get(l, False)]
-            ordered_eligible: List[int] = []
-            for l in eligible_lines:
-                if l not in ordered_eligible:
-                    ordered_eligible.append(l)
+            chosen_idx = idx
+            chosen_batch = candidate_batch
+            chosen_order = candidate_order
+            chosen_box = target_box
+            chosen_line_allocs = line_allocs
+            chosen_ball_ids = allocated_ball_ids
+            chosen_lines_seq = lines_seq
+            break
 
-            items_by_prod = {Product[p]: q for p, q in batch.items_to_fill.items()}
-            res = self._reserve_across_eligible_lines(
-                reservation_id=f"res-{batch.batch_id}",
-                order_id=order.order_id,
-                items=items_by_prod,
-                ordered_lines=ordered_eligible,
-                tick_us=self.sim.sim_tick_us,
-            )
-
-            if not res:
-                self.graph.release_zone("CZ_STORAGE_EXIT", box.box_id)
-                return
-
-            line_allocs = {}
-            allocated_ball_ids = []
-            for hid, bids in res.items():
-                parts = hid.split("-")
-                line_num = int(parts[1][1:])
-                pos_num = int(parts[2][1:])
-                prod_str = f"P{pos_num}"
-                line_allocs.setdefault(line_num, {})[prod_str] = len(bids)
-                allocated_ball_ids.extend(bids)
-
-            lines_seq = sorted(line_allocs.keys())
-        first_line = lines_seq[0]
-
-        # Pre-check if first target branch is busy (prevent blocking jct-branch-L1 if line 1 is busy)
-        if not self.graph.reserve_zone(f"CZ_BRANCH_{first_line}", box.box_id):
-            # Rollback inventory & storage exit reservation; wait for branch clearance
-            self.ledger.rollback_reservation(f"res-{batch.batch_id}", self.sim.sim_tick_us)
-            self.graph.release_zone("CZ_STORAGE_EXIT", box.box_id)
-            self.sim.schedule(
-                tick_us=self.sim.sim_tick_us + 500_000,
-                priority=EventPriority.AGENT_DECISION,
-                event_type="ORCHESTRATOR_DISPATCH_BATCH",
-                payload={"order_id": order.order_id},
-            )
+        if chosen_idx is None or chosen_batch is None or chosen_order is None:
+            self.graph.release_zone("CZ_STORAGE_EXIT", default_box.box_id)
+            if not any_line_operational or saw_branch_busy:
+                self._schedule_dispatch_once(self.sim.sim_tick_us + 250_000)
             return
+
+        batch = chosen_batch
+        order = chosen_order
+        box = chosen_box
+        line_allocs = chosen_line_allocs
+        allocated_ball_ids = chosen_ball_ids
+        lines_seq = chosen_lines_seq
+        first_line = lines_seq[0]
 
         batch.line_allocations = line_allocs
         batch.lines_sequence = lines_seq
@@ -538,7 +613,7 @@ class ProductionOrchestrator:
             except Exception as exc:
                 logger.warning(f"Failed syncing IN_PRODUCTION status for {order.order_id}: {exc}")
 
-        self.pending_batches.pop(0)
+        self.pending_batches.pop(chosen_idx)
 
         self._record_event(
             "BOX_RELEASED",
@@ -729,9 +804,11 @@ class ProductionOrchestrator:
                     box.y_mm = arrived_node.y_mm
                     box.z_mm = arrived_node.z_mm
 
-                # Release storage exit zone once past storage edge
+                # Release storage exit zone once past storage edge and wake next waiting order
                 if completed_edge_id == "e-storage-L1":
                     self.graph.release_zone("CZ_STORAGE_EXIT", box.box_id)
+                    if self.pending_batches and self._get_storage_box() is not None:
+                        self._schedule_dispatch_once(self.sim.sim_tick_us)
 
                 # Release branch conflict zone once box has reversed back onto junction
                 if "return" in completed_edge_id and edge_obj.from_node.startswith("fill-L"):
@@ -745,6 +822,8 @@ class ProductionOrchestrator:
                         batch_id=box.assigned_batch_id,
                         box_id=box.box_id,
                     )
+                    if self.pending_batches and self._get_storage_box() is not None:
+                        self._schedule_dispatch_once(self.sim.sim_tick_us)
 
         box.current_edge = None
         box.edge_from_node = None

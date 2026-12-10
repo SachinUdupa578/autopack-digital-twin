@@ -255,3 +255,129 @@ def test_bug7_recovery_clears_unavailable_lines():
     ctrl.apply_live_scenario("recovery_machine_restored_pending_approval", orch, svc, target_asset_id="L2_PRODUCT_CONVEYOR")
     assert 2 not in orch.unavailable_lines
     assert orch.asset_states["L2_PRODUCT_CONVEYOR"].fault_state == "NORMAL"
+
+
+@pytest.mark.asyncio
+async def test_live_orders_snapshot_and_simulation_pacing(tmp_path, monkeypatch):
+    """Verify normal 1:1 live simulation pacing (1.0) and dynamic waiting/in-progress/completed counts."""
+    import aiosqlite
+    from backend.src.system.lifecycle import LIVE_SIM_PACING_SCALE
+    from backend.src.db.database import init_db
+    from backend.src.api.routes.orders import get_live_orders_snapshot
+    from backend.src.config.settings import get_settings
+
+    assert LIVE_SIM_PACING_SCALE == 1.0
+
+    db_path = str(tmp_path / "orders_live_test.db")
+    await init_db(db_path)
+    monkeypatch.setattr(get_settings(), "db_path", db_path)
+
+    # Seed one ACCEPTED order in SQLite waiting for batch freeze
+    async with aiosqlite.connect(db_path) as conn:
+        await conn.execute(
+            """
+            INSERT INTO orders (
+                id, idempotency_key, customer_id, firebase_uid, order_type, state, customer_status,
+                items_json, total_qty, base_price_paise, surcharge_paise, total_paise,
+                deadline_us, created_at, updated_at
+            ) VALUES ('ord-db-wait', 'ik-1', 'cust-1', 'cust-1', 'standard', 'ACCEPTED', 'Order Placed',
+                      '{"P1": 3}', 3, 30000, 0, 30000, 0, 1000, 1000)
+            """
+        )
+        await conn.commit()
+
+    orch = ProductionOrchestrator()
+    # Add a scenario-injected order directly in orchestrator while box is idle -> enters IN_PRODUCTION once dispatched
+    orch.submit_order("ord-scen-1", "scenario-load", {"P1": 2})
+
+    snap_before_dispatch = await get_live_orders_snapshot(orchestrator=orch)
+    assert snap_before_dispatch["orders_summary"]["waiting"] == 2
+    assert snap_before_dispatch["orders_summary"]["in_progress"] == 0
+
+    orch.advance(100_000)
+    snap_running = await get_live_orders_snapshot(orchestrator=orch)
+    assert snap_running["orders_summary"]["waiting"] == 1
+    assert snap_running["orders_summary"]["in_progress"] == 1
+
+    orch.run_until_complete(max_ticks_us=60_000_000)
+    snap_done = await get_live_orders_snapshot(orchestrator=orch)
+    assert snap_done["orders_summary"]["waiting"] == 1
+    assert snap_done["orders_summary"]["in_progress"] == 0
+    assert snap_done["orders_summary"]["completed"] == 1
+
+
+def test_simultaneous_multi_line_order_execution(tmp_path):
+    """Verify 3 concurrent orders dispatch and execute simultaneously across all 3 healthy lines."""
+    import asyncio
+    from backend.src.agents.coordinator import BatchPlanningCoordinator
+    from backend.src.db.database import init_db
+    from backend.src.orchestrator.models import BoxState
+
+    # 1. Coordinator batch planning spreads 3 orders across Lines 1, 2, 3 even with mild temp/health differences
+    db_path = str(tmp_path / "sim_parallel.db")
+    asyncio.run(init_db(db_path))
+    orch = ProductionOrchestrator(db_path=db_path)
+    for ln in (2, 3):
+        orch.asset_states[f"L{ln}_PRODUCT_CONVEYOR"].health_score = 92.0
+        orch.asset_states[f"L{ln}_PRODUCT_CONVEYOR"].temperature_c = 36.0
+        orch.thermal_states[ln].t_motor_mdeg = 36_000
+
+    coord = BatchPlanningCoordinator()
+    coord.error_log.set_db_path(db_path)
+    orders = [
+        PlanningOrderSpec(
+            order_id=f"ord-par-{i}",
+            customer_id=f"cust-{i}",
+            items={"P1": 5, "P2": 5},
+            order_type="standard",
+            created_at_us=i * 1000,
+            deadline_us=0,
+        )
+        for i in range(1, 4)
+    ]
+    res = coord.process_batch_sync(orch, "batch-parallel-3", orders=orders)
+    assert res["status"] == "WINNER_SELECTED"
+
+    max_concurrent_in_prod = 0
+    max_concurrent_filling = 0
+    for _ in range(80):
+        orch.advance(250_000)
+        in_prod = [o for o in orch.orders.values() if o.state == "IN_PRODUCTION"]
+        filling = [b for b in orch.boxes.values() if b.state == BoxState.FILLING]
+        max_concurrent_in_prod = max(max_concurrent_in_prod, len(in_prod))
+        max_concurrent_filling = max(max_concurrent_filling, len(filling))
+        if all(o.state == "COMPLETED" for o in orch.orders.values()):
+            break
+
+    assert all(o.state == "COMPLETED" for o in orch.orders.values())
+    assert max_concurrent_in_prod == 3, f"Expected 3 orders active simultaneously, got max={max_concurrent_in_prod}"
+    assert max_concurrent_filling >= 2, f"Expected overlapping multi-line filling, got max={max_concurrent_filling}"
+    used_lines = {ln for o in orch.orders.values() for b in o.batches for ln in b.lines_sequence}
+    assert used_lines == {1, 2, 3}, f"Expected all 3 healthy lines used concurrently, got {used_lines}"
+
+    # 2. Direct orchestrator submit_order & HoL-blocking prevention
+    orch_hol = ProductionOrchestrator()
+    orch_hol._planned_allocations["hol-1"] = {
+        "box_id": "BOX-01",
+        "line_sequence": [1],
+        "feed_assignments": [{"line": 1, "product": "P1", "quantity": 10}],
+    }
+    orch_hol._planned_allocations["hol-2"] = {
+        "box_id": "BOX-02",
+        "line_sequence": [1],
+        "feed_assignments": [{"line": 1, "product": "P1", "quantity": 10}],
+    }
+    orch_hol._planned_allocations["hol-3"] = {
+        "box_id": "BOX-03",
+        "line_sequence": [2],
+        "feed_assignments": [{"line": 2, "product": "P1", "quantity": 10}],
+    }
+    for i in range(1, 4):
+        orch_hol.submit_order(f"hol-{i}", "cust-hol", {"P1": 10})
+
+    orch_hol.advance(2_000_000)
+    # hol-3 (Line 2) must dispatch concurrently while hol-2 waits on busy Line 1
+    assert orch_hol.orders["hol-1"].state == "IN_PRODUCTION"
+    assert orch_hol.orders["hol-3"].state == "IN_PRODUCTION"
+    orch_hol.run_until_complete(max_ticks_us=60_000_000)
+    assert all(o.state == "COMPLETED" for o in orch_hol.orders.values())

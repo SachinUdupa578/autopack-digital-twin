@@ -150,7 +150,11 @@ class RuleBasedAgent:
         if line_obs.derating:
             temp_score *= 0.5
 
-        queue_score = max(0.0, 1.0 - line_obs.queue_length / 10.0)
+        queue_score = (
+            1.0
+            if line_obs.queue_length == 0
+            else max(0.0, 0.20 - 0.10 * (line_obs.queue_length - 1))
+        )
         hopper_score = min(1.0, line_obs.hopper_level / 294.0)
         urgency = 1.0 - min(1.0, global_obs.deadline_remaining_us / 3_600_000_000)
 
@@ -236,6 +240,10 @@ class RuleBasedAgent:
                     ln: int(baseline.active_commitments.get("line_queues", {}).get(ln, 0)) * 8
                     for ln in (1, 2, 3)
                 }
+                line_order_count: Dict[int, int] = {
+                    ln: int(baseline.active_commitments.get("line_queues", {}).get(ln, 0))
+                    for ln in (1, 2, 3)
+                }
                 order_choices: Dict[str, List[Tuple[int, str, int]]] = {}
                 rationales: List[str] = []
 
@@ -273,7 +281,8 @@ class RuleBasedAgent:
                             vib = float(c_st.get("vibration_mms", c_st.get("vibration_mm_s", 0.5)))
                             vib_score = max(0.0, 1.0 - vib / 10.0)
                             stock_score = min(1.0, rem / 294.0)
-                            load_penalty = min(0.6, line_ball_load[ln] / 120.0)
+                            order_penalty = 0.24 * max(0, line_order_count[ln] - (1 if ln in lines_in_order else 0))
+                            load_penalty = min(0.6, line_ball_load[ln] / 120.0) + order_penalty
                             consolidate_bonus = 0.14 if ln in lines_in_order else 0.0
                             tie_bias = -0.001 * ((ln - 1 + r_shift) % 3)
 
@@ -294,6 +303,8 @@ class RuleBasedAgent:
                             choices.append((chosen_ln, sku, qty))
                             stock_rem[f"hopper-L{chosen_ln}-{sku}"] -= qty
                             line_ball_load[chosen_ln] += qty
+                            if chosen_ln not in lines_in_order:
+                                line_order_count[chosen_ln] += 1
                             lines_in_order.add(chosen_ln)
                         else:
                             # Fallback if no single hopper covers qty: split across eligible lines
@@ -313,6 +324,8 @@ class RuleBasedAgent:
                                 choices.append((ln, sku, take))
                                 stock_rem[f"hopper-L{ln}-{sku}"] -= take
                                 line_ball_load[ln] += take
+                                if ln not in lines_in_order:
+                                    line_order_count[ln] += 1
                                 lines_in_order.add(ln)
                                 remaining_needed -= take
 

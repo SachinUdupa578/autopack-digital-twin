@@ -167,7 +167,12 @@ def create_app() -> FastAPI:
         from .system.lifecycle import get_lifecycle_manager
         from .alarms.service import get_alarm_service
         from .scenarios.engine import get_live_scenario_controller
+        from .api.routes.orders import get_live_orders_snapshot
         import time as _time
+
+        last_orders_snap_wall = 0.0
+        cached_orders_snap: Optional[dict] = None
+        last_orch_sig: Optional[tuple] = None
 
         try:
             while True:
@@ -175,6 +180,30 @@ def create_app() -> FastAPI:
                     state = svc.twin_state(orchestrator=orch)
                 except Exception:
                     state = svc.twin_state(orchestrator=None)
+
+                try:
+                    now_wall = _time.monotonic()
+                    orch_sig = (
+                        len(orch.orders),
+                        len(orch.pending_batches),
+                        len(orch.completed_records),
+                    ) if orch is not None else None
+                    if (
+                        cached_orders_snap is None
+                        or orch_sig != last_orch_sig
+                        or (now_wall - last_orders_snap_wall) >= 0.5
+                    ):
+                        cached_orders_snap = await get_live_orders_snapshot(
+                            orchestrator=orch,
+                            include_ops_merge=True,
+                        )
+                        last_orders_snap_wall = now_wall
+                        last_orch_sig = orch_sig
+                    if cached_orders_snap is not None:
+                        state["orders_summary"] = cached_orders_snap["orders_summary"]
+                        state["active_orders"] = cached_orders_snap["active_orders"]
+                except Exception:
+                    pass
 
                 try:
                     mgr = get_lifecycle_manager()

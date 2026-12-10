@@ -52,9 +52,11 @@ export default function DigitalTwin3DView({
   userRole = 'viewer',
   heightClass = 'h-[540px]',
 }: DigitalTwin3DViewProps) {
+  const viewportRef = useRef<HTMLDivElement>(null)
   const mountRef = useRef<HTMLDivElement>(null)
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
   const controlsRef = useRef<OrbitControls | null>(null)
+  const resizeHandlerRef = useRef<(() => void) | null>(null)
 
   const [activePreset, setActivePreset] = useState<string>('overview')
   const [lastCommandResult, setLastCommandResult] = useState<string | null>(null)
@@ -63,7 +65,11 @@ export default function DigitalTwin3DView({
   const [meshCount, setMeshCount] = useState<number>(0)
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null)
   const [showLabels, setShowLabels] = useState<boolean>(true)
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState<boolean>(false)
+  const [isOverlayFullscreen, setIsOverlayFullscreen] = useState<boolean>(false)
   const [projectedLabels, setProjectedLabels] = useState<Array<{ id: string; text: string; x: number; y: number; condition: string }>>([])
+
+  const isFullscreen = isNativeFullscreen || isOverlayFullscreen
 
   const boxesRef = useRef<Map<string, THREE.Mesh>>(new Map())
   const boxDisplayPosRef = useRef<Map<string, THREE.Vector3>>(new Map())
@@ -97,7 +103,7 @@ export default function DigitalTwin3DView({
     const height = mountRef.current.clientHeight || 520
 
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color('#050507')
+    scene.background = new THREE.Color('#09090b')
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 1, 2000)
     camera.up.set(0, 1, 0)
@@ -119,12 +125,12 @@ export default function DigitalTwin3DView({
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.25)
     dirLight.position.set(80, 240, 140)
     scene.add(dirLight)
-    const fillLight = new THREE.DirectionalLight(0xfb923c, 0.35)
+    const fillLight = new THREE.DirectionalLight(0xfdba74, 0.25)
     fillLight.position.set(-100, 120, -160)
     scene.add(fillLight)
     scene.add(new THREE.AmbientLight(0xffffff, 0.6))
 
-    const grid = new THREE.GridHelper(320, 32, '#27272a', '#121216')
+    const grid = new THREE.GridHelper(320, 32, '#27272a', '#141417')
     grid.position.y = -46
     scene.add(grid)
 
@@ -404,16 +410,19 @@ export default function DigitalTwin3DView({
       const assetsTwin = td?.assets || {}
       syncHopperBalls(td, hoppersRef.current)
 
-      // Color asset meshes strictly from observed Twin condition
+      // Color asset meshes strictly from observed Twin condition (5-color discipline)
       assetMeshesRef.current.forEach((meshes, aid) => {
         const aState = assetsTwin[aid]
         const cond = aState?.condition || 'HEALTHY'
         meshes.forEach((mesh) => {
           const mat = mesh.material as THREE.MeshStandardMaterial
           const baseHex = mesh.userData?.baseHex || '#475569'
-          if (cond === 'SENSOR_LOST' || cond === 'STALE' || cond === 'UNCERTAIN') {
-            mat.color.set('#a855f7')
+          if (cond === 'SENSOR_LOST') {
+            mat.color.set('#f97316')
             mat.opacity = 0.45
+          } else if (cond === 'STALE' || cond === 'UNCERTAIN') {
+            mat.color.set('#eab308')
+            mat.opacity = 0.55
           } else if (
             cond === 'PROTECTED_STOP' ||
             cond === 'TRIPPED' ||
@@ -423,7 +432,7 @@ export default function DigitalTwin3DView({
             mat.color.set('#ef4444')
             mat.opacity = 0.92
           } else if (cond === 'DEGRADED' || cond === 'WARNING' || cond === 'ERROR') {
-            mat.color.set('#f59e0b')
+            mat.color.set('#f97316')
             mat.opacity = 0.88
           } else {
             mat.color.set(baseHex)
@@ -448,16 +457,16 @@ export default function DigitalTwin3DView({
             mesh.position.copy(disp)
             const mat = mesh.material as THREE.MeshStandardMaterial
             if (bx.observation_quality === 'UNCERTAIN') {
-              mat.color.set('#a855f7')
+              mat.color.set('#eab308')
               mat.opacity = 0.55
             } else if (bx.state === 'FILLING') {
-              mat.color.set('#fb923c')
+              mat.color.set('#ea580c')
               mat.opacity = 0.95
             } else if (bx.state === 'STORAGE') {
-              mat.color.set('#f59e0b')
+              mat.color.set('#eab308')
               mat.opacity = 0.95
             } else {
-              mat.color.set('#38bdf8')
+              mat.color.set('#fb923c')
               mat.opacity = 0.95
             }
           }
@@ -534,12 +543,14 @@ export default function DigitalTwin3DView({
         renderer.setSize(w, h)
       }
     }
+    resizeHandlerRef.current = handleResize
     const resizeObs = new ResizeObserver(handleResize)
     resizeObs.observe(mountRef.current)
     window.addEventListener('resize', handleResize)
 
     return () => {
       cancelled = true
+      resizeHandlerRef.current = null
       resizeObs.disconnect()
       domElem.removeEventListener('click', handleClick)
       window.removeEventListener('resize', handleResize)
@@ -551,6 +562,60 @@ export default function DigitalTwin3DView({
       }
     }
   }, [])
+
+  // Sync browser Fullscreen API + Escape key for overlay fallback + clean Three.js resize
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const active = Boolean(document.fullscreenElement && document.fullscreenElement === viewportRef.current)
+      setIsNativeFullscreen(active)
+      if (!active) setIsOverlayFullscreen(false)
+      requestAnimationFrame(() => resizeHandlerRef.current?.())
+      setTimeout(() => resizeHandlerRef.current?.(), 60)
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOverlayFullscreen) {
+        setIsOverlayFullscreen(false)
+      }
+    }
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [isOverlayFullscreen])
+
+  useEffect(() => {
+    resizeHandlerRef.current?.()
+    const raf = requestAnimationFrame(() => resizeHandlerRef.current?.())
+    const t = setTimeout(() => resizeHandlerRef.current?.(), 80)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(t)
+    }
+  }, [isFullscreen])
+
+  const toggleFullscreen = async () => {
+    if (isFullscreen) {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen().catch(() => {})
+      }
+      setIsNativeFullscreen(false)
+      setIsOverlayFullscreen(false)
+      return
+    }
+    const el = viewportRef.current
+    if (el && typeof el.requestFullscreen === 'function') {
+      try {
+        await el.requestFullscreen()
+        setIsNativeFullscreen(true)
+        return
+      } catch {
+        // Fallback to clean full-viewport overlay when native fullscreen is blocked
+      }
+    }
+    setIsOverlayFullscreen(true)
+  }
 
   const applyPreset = (key: string) => {
     setActivePreset(key)
@@ -589,7 +654,14 @@ export default function DigitalTwin3DView({
 
   return (
     <div className="space-y-4">
-      <div className={`relative w-full ${heightClass} bg-[#050507] rounded-2xl overflow-hidden border border-white/10 shadow-2xl`}>
+      <div
+        ref={viewportRef}
+        className={
+          isOverlayFullscreen
+            ? 'fixed inset-0 z-50 w-screen h-screen bg-[#09090B] overflow-hidden'
+            : `relative w-full ${isNativeFullscreen ? 'h-screen w-screen rounded-none' : `${heightClass} rounded-2xl border border-[#27272A]`} bg-[#09090B] overflow-hidden shadow-2xl`
+        }
+      >
         <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
         {/* Clean Asset Labels */}
@@ -604,11 +676,11 @@ export default function DigitalTwin3DView({
               lbl.condition === 'UNAVAILABLE' ||
               lbl.condition === 'CRITICAL'
                 ? 'bg-red-950/90 border-red-500 text-red-200'
-                : lbl.condition === 'DEGRADED' || lbl.condition === 'WARNING' || lbl.condition === 'ERROR'
-                ? 'bg-amber-950/90 border-amber-500 text-amber-200'
-                : lbl.condition === 'SENSOR_LOST' || lbl.condition === 'STALE' || lbl.condition === 'UNCERTAIN'
-                ? 'bg-purple-950/90 border-purple-500 text-purple-200'
-                : 'bg-zinc-900/85 border-zinc-700 text-zinc-200 hover:border-orange-400'
+                : lbl.condition === 'DEGRADED' || lbl.condition === 'WARNING' || lbl.condition === 'ERROR' || lbl.condition === 'SENSOR_LOST'
+                ? 'bg-orange-950/90 border-orange-500 text-orange-200'
+                : lbl.condition === 'STALE' || lbl.condition === 'UNCERTAIN'
+                ? 'bg-yellow-950/90 border-yellow-500 text-yellow-200'
+                : 'bg-[#111113]/90 border-[#27272A] text-zinc-200 hover:border-orange-500'
             }`}
           >
             {lbl.text}
@@ -616,45 +688,67 @@ export default function DigitalTwin3DView({
         ))}
 
         {/* Header Overlay */}
-        <div className="absolute top-4 left-4 bg-zinc-950/90 backdrop-blur border border-zinc-800 px-3.5 py-1.5 rounded-xl text-xs font-mono flex items-center gap-2">
+        <div className="absolute top-3 left-3 bg-[#111113]/95 backdrop-blur border border-[#27272A] px-3 py-1.5 rounded-xl text-xs font-mono flex items-center gap-2">
           <span className={`w-2 h-2 rounded-full ${
             twinAssetError ? 'bg-red-500' :
-            wsStatus === 'STALE' || hasSensorIssue ? 'bg-purple-400 animate-pulse' :
-            wsStatus === 'CONNECTED' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+            wsStatus === 'STALE' || hasSensorIssue ? 'bg-yellow-400 animate-pulse' :
+            wsStatus === 'CONNECTED' ? 'bg-green-500 animate-pulse' : 'bg-orange-400'
           }`}></span>
-          <span className="text-white font-semibold">Observed Digital Twin</span>
+          <span className="text-white font-semibold">3D Digital Twin</span>
           <span className="text-zinc-600">|</span>
-          <span className="text-orange-400">{meshCount > 0 ? `${meshCount} Aligned CAD Meshes` : 'Loading CAD...'}</span>
-          <span className="text-zinc-600">|</span>
-          <span className="text-zinc-400">{wsStatus}</span>
+          <span className="text-orange-400">{meshCount > 0 ? `${meshCount} CAD Meshes` : 'Loading CAD...'}</span>
+          <span className="text-zinc-600 hidden sm:inline">|</span>
+          <span className="text-zinc-400 hidden sm:inline">{wsStatus}</span>
         </div>
 
-        {/* Camera Presets + Labels Toggle */}
-        <div className="absolute top-4 right-4 flex items-center gap-1 bg-zinc-950/90 backdrop-blur border border-zinc-800 p-1 rounded-xl text-xs">
-          {Object.entries(TWIN_PRESETS).map(([k, p]) => (
-            <button
-              key={k}
-              onClick={() => applyPreset(k)}
-              className={`px-2.5 py-1 rounded-lg font-medium transition ${
-                activePreset === k ? 'bg-orange-500 text-black font-semibold' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
+        {/* Camera Presets + Labels Toggle + Fullscreen Button */}
+        <div className="absolute top-3 right-3 flex items-center gap-1 bg-[#111113]/95 backdrop-blur border border-[#27272A] p-1 rounded-xl text-xs">
+          <div className="hidden md:flex items-center gap-1">
+            {Object.entries(TWIN_PRESETS).map(([k, p]) => (
+              <button
+                key={k}
+                onClick={() => applyPreset(k)}
+                className={`px-2.5 py-1 rounded-lg font-medium transition ${
+                  activePreset === k ? 'bg-orange-600 text-white font-semibold' : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
           <button
             onClick={() => setShowLabels(v => !v)}
-            className={`px-2.5 py-1 rounded-lg font-mono text-[11px] border-l border-zinc-800 ml-1 ${
+            className={`px-2.5 py-1 rounded-lg font-mono text-[11px] md:border-l md:border-[#27272A] md:ml-1 ${
               showLabels ? 'text-orange-400' : 'text-zinc-500'
             }`}
           >
             Labels
           </button>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Enter Fullscreen 3D Simulation'}
+            aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+            className={`px-2.5 py-1 rounded-lg font-mono text-[11px] border-l border-[#27272A] ml-1 flex items-center gap-1.5 transition ${
+              isFullscreen
+                ? 'bg-orange-600 text-white font-semibold'
+                : 'text-zinc-300 hover:text-white hover:bg-zinc-800'
+            }`}
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              {isFullscreen ? (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M15 9h4.5M15 9V4.5M15 9l5.25-5.25M9 15H4.5M9 15v4.5M9 15l-5.25 5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+              )}
+            </svg>
+            <span>{isFullscreen ? 'Exit (Esc)' : 'Fullscreen'}</span>
+          </button>
         </div>
 
         {/* Stale / Sensor Lost Honest Banner */}
         {(hasSensorIssue || wsStatus === 'STALE' || wsStatus === 'RECONNECTING') && (
-          <div className="absolute top-14 left-4 bg-purple-950/90 border border-purple-500/70 px-3.5 py-2 rounded-xl text-xs font-mono text-purple-200 max-w-lg">
+          <div className="absolute top-14 left-3 bg-yellow-950/90 border border-yellow-500/70 px-3.5 py-2 rounded-xl text-xs font-mono text-yellow-200 max-w-lg">
             <strong>SENSOR UNCERTAINTY:</strong>{' '}
             {wsStatus === 'STALE' ? 'WebSocket telemetry stale (>5s). ' : ''}
             {sensorSummary?.lost_assets?.length > 0 ? `Lost: ${sensorSummary.lost_assets.join(', ')}. ` : ''}
@@ -670,15 +764,15 @@ export default function DigitalTwin3DView({
         )}
 
         {lastCommandResult && (
-          <div className="absolute top-24 left-4 bg-zinc-900/95 border border-orange-500/60 px-3.5 py-1.5 rounded-xl text-xs font-mono text-orange-200 shadow-lg">
+          <div className="absolute top-24 left-3 bg-[#141417]/95 border border-orange-500/60 px-3.5 py-1.5 rounded-xl text-xs font-mono text-orange-200 shadow-lg">
             {lastCommandResult}
           </div>
         )}
 
         {/* Selected Asset / Box Inspector */}
         {(selectedAsset || selectedBox) && (
-          <div className="absolute top-16 right-4 w-72 bg-zinc-950/95 border border-zinc-700 rounded-xl p-3.5 text-xs font-mono space-y-2 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-zinc-800 pb-2">
+          <div className="absolute top-16 right-3 w-72 bg-[#111113]/95 border border-[#27272A] rounded-xl p-3.5 text-xs font-mono space-y-2 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-[#27272A] pb-2">
               <span className="font-bold text-orange-400">{selectedAssetId}</span>
               <button onClick={() => setSelectedAssetId(null)} className="text-zinc-500 hover:text-white">✕</button>
             </div>
@@ -686,7 +780,7 @@ export default function DigitalTwin3DView({
               <div className="space-y-1 text-[11px]">
                 <div className="text-zinc-300">{selectedAsset.name}</div>
                 <div className="flex justify-between"><span className="text-zinc-500">Observed Cond:</span><span className="text-white">{selectedAsset.condition}</span></div>
-                <div className="flex justify-between"><span className="text-zinc-500">Health:</span><span className="text-emerald-400">{selectedAsset.health_score != null ? `${Number(selectedAsset.health_score).toFixed(1)}%` : 'MISSING'}</span></div>
+                <div className="flex justify-between"><span className="text-zinc-500">Health:</span><span className="text-green-400">{selectedAsset.health_score != null ? `${Number(selectedAsset.health_score).toFixed(1)}%` : 'MISSING'}</span></div>
                 <div className="flex justify-between"><span className="text-zinc-500">Temperature:</span><span>{selectedAsset.temperature_c != null ? `${Number(selectedAsset.temperature_c).toFixed(1)} °C` : 'MISSING'} ({selectedAsset.temperature_quality})</span></div>
                 <div className="flex justify-between"><span className="text-zinc-500">Vibration:</span><span>{selectedAsset.vibration_mms != null ? `${Number(selectedAsset.vibration_mms).toFixed(2)} mm/s` : 'MISSING'}</span></div>
                 <div className="flex justify-between"><span className="text-zinc-500">Current:</span><span>{selectedAsset.current_amps != null ? `${Number(selectedAsset.current_amps).toFixed(2)} A` : 'MISSING'}</span></div>
@@ -704,35 +798,35 @@ export default function DigitalTwin3DView({
         )}
 
         {/* Bottom Control & Status Bar (No manual Emergency Stop button) */}
-        <div className="absolute bottom-4 left-4 right-4 bg-zinc-950/90 backdrop-blur border border-zinc-800 p-3 rounded-xl flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2">
+        <div className="absolute bottom-3 left-3 right-3 bg-[#111113]/95 backdrop-blur border border-[#27272A] p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-zinc-500 font-semibold uppercase text-[10px] tracking-wider">
-              {canCommand ? 'Authenticated Twin Controls:' : 'Read-Only Twin View:'}
+              {canCommand ? 'Twin Controls:' : 'Read-Only View:'}
             </span>
             {canCommand && (
               <>
                 <button
                   onClick={() => sendTwinCommand('PAUSE_LINE', 'line-1')}
                   disabled={isSubmittingCmd}
-                  className="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-700 hover:border-orange-500 text-zinc-200 font-medium transition disabled:opacity-50"
+                  className="px-2.5 py-1 rounded bg-[#09090B] border border-[#27272A] hover:border-orange-500 text-zinc-200 font-medium transition disabled:opacity-50"
                 >
                   Pause Line 1
                 </button>
                 <button
                   onClick={() => sendTwinCommand('RESUME_LINE', 'line-1')}
                   disabled={isSubmittingCmd}
-                  className="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-700 hover:border-orange-500 text-zinc-200 font-medium transition disabled:opacity-50"
+                  className="px-2.5 py-1 rounded bg-[#09090B] border border-[#27272A] hover:border-orange-500 text-zinc-200 font-medium transition disabled:opacity-50"
                 >
                   Resume Line 1
                 </button>
               </>
             )}
-            <span className="text-[11px] text-zinc-500 ml-2">Drag to orbit · Scroll to zoom · Click asset to inspect</span>
+            <span className="text-[11px] text-zinc-500 hidden sm:inline ml-1">Drag to orbit · Scroll to zoom · Click asset to inspect</span>
           </div>
 
           <div className="font-mono text-[11px] text-zinc-400">
-            Active Observed Boxes: <strong className="text-white">{twinData?.observed_box_count ?? 0}</strong> / 6
-            <span className="ml-3 text-zinc-500">
+            Active Boxes: <strong className="text-white">{twinData?.observed_box_count ?? 0}</strong> / 6
+            <span className={`ml-2.5 ${systemRunning ? 'text-green-400' : 'text-zinc-500'}`}>
               ({systemRunning ? '10 Hz STREAM' : 'IDLE'})
             </span>
           </div>

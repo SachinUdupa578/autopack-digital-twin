@@ -14,6 +14,9 @@ from typing import Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
+# Live simulation pacing multiplier (1.0 => 1:1 monotonic real-time clock).
+LIVE_SIM_PACING_SCALE = 1.0
+
 
 class SystemState(str, Enum):
     STOPPED = "STOPPED"
@@ -420,7 +423,7 @@ class SystemLifecycleManager:
             now_wall = time.monotonic()
             if self._state == SystemState.RUNNING:
                 elapsed_s = max(0.0, min(0.5, now_wall - last_wall))
-                step_us = int(elapsed_s * 1_000_000)
+                step_us = int(elapsed_s * 1_000_000 * LIVE_SIM_PACING_SCALE)
                 last_wall = now_wall
                 try:
                     orch = get_orchestrator()

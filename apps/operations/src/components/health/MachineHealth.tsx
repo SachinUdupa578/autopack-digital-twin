@@ -226,8 +226,8 @@ export default function MachineHealth({
     const hasPoints = chartSeries.some(p => p[dataKey] !== null)
 
     return (
-      <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
-        <div className="flex items-start justify-between">
+      <div className="bg-[#111113] border border-[#27272A] rounded-2xl p-4 flex flex-col justify-between h-full min-h-[268px] space-y-3">
+        <div className="flex items-start justify-between gap-2">
           <div>
             <div className="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">{title}</div>
             <div className="flex items-baseline gap-2 mt-1">
@@ -239,9 +239,9 @@ export default function MachineHealth({
           </div>
           <div className="flex flex-col items-end gap-1">
             <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
-              qual === 'FRESH' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
-              qual === 'DRIFTED' ? 'bg-amber-950 text-amber-300 border border-amber-700' :
-              'bg-purple-950 text-purple-300 border border-purple-700'
+              qual === 'FRESH' ? 'bg-green-950/60 text-green-400 border border-green-500/40' :
+              qual === 'DRIFTED' ? 'bg-yellow-950/60 text-yellow-300 border border-yellow-500/40' :
+              'bg-orange-950/60 text-orange-300 border border-orange-500/40'
             }`}>
               {qual} · SIMULATED
             </span>
@@ -253,7 +253,7 @@ export default function MachineHealth({
 
         <div className="h-44 w-full">
           {!hasPoints ? (
-            <div className="h-full flex items-center justify-center border border-dashed border-zinc-800 rounded-xl text-xs font-mono text-zinc-500 text-center px-4">
+            <div className="h-full flex items-center justify-center border border-dashed border-[#27272A] rounded-xl text-xs font-mono text-zinc-500 text-center px-4">
               {historyLoading
                 ? 'Loading persisted 1 Hz telemetry...'
                 : `No persisted samples for ${selectedAssetId} (${title}) in last ${timeRange}. Start system to record live telemetry.`}
@@ -263,11 +263,11 @@ export default function MachineHealth({
               <AreaChart data={chartSeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                 <defs>
                   <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={strokeHex} stopOpacity={0.38} />
+                    <stop offset="5%" stopColor={strokeHex} stopOpacity={0.32} />
                     <stop offset="95%" stopColor={strokeHex} stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#222226" />
                 <XAxis dataKey="timeLabel" tick={{ fill: '#71717a', fontSize: 10 }} minTickGap={24} />
                 <YAxis
                   domain={dataKey === 'conveyor_speed' || dataKey === 'dispenser_rate' ? [0, 'auto'] : ['auto', 'auto']}
@@ -277,7 +277,7 @@ export default function MachineHealth({
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#09090b',
-                    borderColor: '#3f3f46',
+                    borderColor: '#27272a',
                     borderRadius: '0.75rem',
                     fontSize: '11px',
                     fontFamily: 'monospace',
@@ -286,7 +286,7 @@ export default function MachineHealth({
                 />
                 <Legend wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace' }} />
                 {typeof warnThr === 'number' && (
-                  <ReferenceLine y={warnThr} stroke="#f59e0b" strokeDasharray="4 4" label={{ value: `Warn ${warnThr}`, fill: '#f59e0b', fontSize: 9 }} />
+                  <ReferenceLine y={warnThr} stroke="#eab308" strokeDasharray="4 4" label={{ value: `Warn ${warnThr}`, fill: '#eab308', fontSize: 9 }} />
                 )}
                 {typeof critThr === 'number' && (
                   <ReferenceLine y={critThr} stroke="#ef4444" strokeDasharray="4 4" label={{ value: `Crit ${critThr}`, fill: '#ef4444', fontSize: 9 }} />
@@ -310,44 +310,44 @@ export default function MachineHealth({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header & Controls */}
       <div className="flex flex-wrap justify-between items-start gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Machine Health & Virtual Telemetry</h1>
-          <p className="text-xs text-zinc-400 mt-1">
-            19 monitored asset groups · Coupled Vibration, Temperature & Current · 1 Hz SQLite WAL + {wsStatus} Live Stream
+          <h2 className="text-lg font-bold tracking-tight text-white">Machine Health &amp; Virtual Telemetry</h2>
+          <p className="text-xs text-zinc-400 mt-0.5">
+            19 monitored asset groups · Coupled Vibration, Temperature &amp; Current · 1 Hz SQLite WAL + {wsStatus}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="bg-[#0b0b0f] border border-white/10 rounded-xl p-1 flex text-xs">
+          <div className="bg-[#111113] border border-[#27272A] rounded-xl p-1 flex text-xs">
             <button
               onClick={() => setViewMode('drilldown')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition ${viewMode === 'drilldown' ? 'bg-orange-500 text-black' : 'text-zinc-400 hover:text-white'}`}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition ${viewMode === 'drilldown' ? 'bg-orange-600 text-white' : 'text-zinc-400 hover:text-white'}`}
             >
               Asset Drill-Down
             </button>
             <button
               onClick={() => setViewMode('compare')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition ${viewMode === 'compare' ? 'bg-orange-500 text-black' : 'text-zinc-400 hover:text-white'}`}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition ${viewMode === 'compare' ? 'bg-orange-600 text-white' : 'text-zinc-400 hover:text-white'}`}
             >
               Line Comparison
             </button>
             <button
               onClick={() => setViewMode('overview')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition ${viewMode === 'overview' ? 'bg-orange-500 text-black' : 'text-zinc-400 hover:text-white'}`}
+              className={`px-3 py-1.5 rounded-lg font-semibold transition ${viewMode === 'overview' ? 'bg-orange-600 text-white' : 'text-zinc-400 hover:text-white'}`}
             >
               19-Asset Overview
             </button>
           </div>
 
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-1 flex text-xs">
+          <div className="bg-[#111113] border border-[#27272A] rounded-xl p-1 flex text-xs">
             {(['1m', '5m', '15m', '30m'] as const).map(tr => (
               <button
                 key={tr}
                 onClick={() => setTimeRange(tr)}
-                className={`px-2.5 py-1.5 rounded-lg font-mono font-semibold uppercase transition ${timeRange === tr ? 'bg-zinc-800 text-orange-400' : 'text-zinc-400 hover:text-white'}`}
+                className={`px-2.5 py-1.5 rounded-lg font-mono font-semibold uppercase transition ${timeRange === tr ? 'bg-orange-600/20 text-orange-400 border border-orange-500/40' : 'text-zinc-400 hover:text-white'}`}
               >
                 {tr}
               </button>
@@ -357,46 +357,46 @@ export default function MachineHealth({
       </div>
 
       {/* Fleet Health Summary Bar (never masks worst local asset) */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-mono">
-        <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+        <div className="bg-[#111113] border border-[#27272A] p-3.5 rounded-xl">
           <span className="text-zinc-500 uppercase text-[10px] block">Worst Local Asset Health</span>
-          <span className={`text-2xl font-bold mt-1 block ${
+          <span className={`text-xl font-bold mt-1 block ${
             (fleetHealth?.min_health ?? 100) < 60 ? 'text-red-400' :
-            (fleetHealth?.min_health ?? 100) < 85 ? 'text-amber-400' : 'text-emerald-400'
+            (fleetHealth?.min_health ?? 100) < 85 ? 'text-yellow-400' : 'text-green-400'
           }`}>
             {fleetHealth?.min_health != null ? `${Number(fleetHealth.min_health).toFixed(1)}%` : '—'}
           </span>
-          <span className="text-zinc-400 text-[11px]">{fleetHealth?.worst_asset_id || 'Awaiting telemetry'}</span>
+          <span className="text-zinc-400 text-[11px] truncate block">{fleetHealth?.worst_asset_id || 'Awaiting telemetry'}</span>
         </div>
-        <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl">
+        <div className="bg-[#111113] border border-[#27272A] p-3.5 rounded-xl">
           <span className="text-zinc-500 uppercase text-[10px] block">Fleet Mean Health</span>
-          <span className="text-2xl font-bold text-white mt-1 block">
+          <span className="text-xl font-bold text-white mt-1 block">
             {fleetHealth?.mean_health != null ? `${Number(fleetHealth.mean_health).toFixed(1)}%` : '—'}
           </span>
-          <span className="text-zinc-400 text-[11px]">Model: {fleetHealth?.model_version || 'health-model-v1.0.0'}</span>
+          <span className="text-zinc-400 text-[11px] truncate block">Model: {fleetHealth?.model_version || 'health-model-v1.0.0'}</span>
         </div>
-        <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl">
-          <span className="text-zinc-500 uppercase text-[10px] block">Protected / Stopped Assets</span>
-          <span className={`text-2xl font-bold mt-1 block ${(fleetHealth?.protected_assets?.length || 0) > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
+        <div className="bg-[#111113] border border-[#27272A] p-3.5 rounded-xl">
+          <span className="text-zinc-500 uppercase text-[10px] block">Protected / Stopped</span>
+          <span className={`text-xl font-bold mt-1 block ${(fleetHealth?.protected_assets?.length || 0) > 0 ? 'text-red-400' : 'text-green-400'}`}>
             {fleetHealth?.protected_assets?.length ?? 0}
           </span>
-          <span className="text-zinc-400 text-[11px]">
+          <span className="text-zinc-400 text-[11px] truncate block">
             {fleetHealth?.protected_assets?.length ? fleetHealth.protected_assets.join(', ') : 'All 19 assets nominal'}
           </span>
         </div>
-        <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl">
-          <span className="text-zinc-500 uppercase text-[10px] block">Provenance & Calibration</span>
-          <span className="text-sm font-bold text-orange-400 mt-2 block">SIMULATED / MODELLED</span>
+        <div className="bg-[#111113] border border-[#27272A] p-3.5 rounded-xl">
+          <span className="text-zinc-500 uppercase text-[10px] block">Stream Provenance</span>
+          <span className="text-sm font-bold text-orange-400 mt-1.5 block">SIMULATED / MODELLED</span>
           <span className="text-zinc-500 text-[11px]">WS Stream: {wsStatus}</span>
         </div>
       </div>
 
       {/* Filters Row */}
-      <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex flex-wrap gap-3 items-center text-xs">
+      <div className="bg-[#111113] border border-[#27272A] rounded-xl p-3 flex flex-wrap gap-2.5 items-center text-xs">
         <select
           value={lineFilter}
           onChange={e => setLineFilter(e.target.value)}
-          className="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-zinc-200 font-mono"
+          className="bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-1.5 text-zinc-200 font-mono focus:outline-none focus:border-orange-500"
         >
           <option value="all">All Lines + Shared</option>
           <option value="1">Line 1</option>
@@ -408,7 +408,7 @@ export default function MachineHealth({
         <select
           value={classFilter}
           onChange={e => setClassFilter(e.target.value)}
-          className="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-zinc-200 font-mono"
+          className="bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-1.5 text-zinc-200 font-mono focus:outline-none focus:border-orange-500"
         >
           <option value="all">All Machine Groups (19)</option>
           <option value="hopper_chute_dispenser">Feed Units (12)</option>
@@ -420,7 +420,7 @@ export default function MachineHealth({
         <select
           value={selectedAssetId}
           onChange={e => setSelectedAssetId(e.target.value)}
-          className="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-orange-400 font-mono font-bold flex-1 min-w-[240px]"
+          className="bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-1.5 text-orange-400 font-mono font-bold flex-1 min-w-[220px] focus:outline-none focus:border-orange-500"
         >
           {filteredAssetIds.map(aid => (
             <option key={aid} value={aid}>
@@ -432,9 +432,9 @@ export default function MachineHealth({
         <select
           value={sensorFilter}
           onChange={e => setSensorFilter(e.target.value)}
-          className="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-zinc-200 font-mono"
+          className="bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-1.5 text-zinc-200 font-mono focus:outline-none focus:border-orange-500"
         >
-          <option value="all_primary">All Primary Graphs (Vib/Temp/Curr)</option>
+          <option value="all_primary">All Primary Graphs (2-Col Grid)</option>
           <option value="vibration_mms">Vibration Only</option>
           <option value="temperature_c">Temperature Only</option>
           <option value="current_amps">Current Only</option>
@@ -443,19 +443,19 @@ export default function MachineHealth({
       </div>
 
       {historyError && (
-        <div className="bg-red-950/60 border border-red-700 rounded-xl p-3 text-xs font-mono text-red-200">
+        <div className="bg-red-950/60 border border-red-500/50 rounded-xl p-3 text-xs font-mono text-red-200">
           History Query Error: {historyError}
         </div>
       )}
 
       {restartMsg && (
-        <div className="bg-zinc-900 border border-orange-500/60 rounded-xl p-3 text-xs font-mono text-orange-200">
+        <div className="bg-[#141417] border border-orange-500/50 rounded-xl p-3 text-xs font-mono text-orange-200">
           {restartMsg}
         </div>
       )}
 
       {viewMode === 'compare' ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[1, 2, 3].map(ln => {
             const convId = `L${ln}_PRODUCT_CONVEYOR`
             const conv = liveAssets[convId]
@@ -465,8 +465,8 @@ export default function MachineHealth({
             const feeds = [1, 2, 3, 4].map(pos => liveAssets[`L${ln}_P${pos}_FEED`]).filter(Boolean)
             const worstFeed = feeds.reduce((min: any, f: any) => (!min || (f.health_score ?? 100) < (min.health_score ?? 100) ? f : min), null)
             return (
-              <div key={ln} className="bg-[#0b0b0f] border border-white/10 rounded-2xl p-5 space-y-4">
-                <div className="flex justify-between items-center border-b border-white/10 pb-3">
+              <div key={ln} className="bg-[#111113] border border-[#27272A] rounded-2xl p-5 space-y-4">
+                <div className="flex justify-between items-center border-b border-[#27272A] pb-3">
                   <div>
                     <div className="text-[10px] font-mono uppercase tracking-widest text-orange-400">Production Line {ln}</div>
                     <div className="text-base font-bold text-white mt-0.5">{convId}</div>
@@ -479,32 +479,32 @@ export default function MachineHealth({
                   </button>
                 </div>
                 <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-                  <div className="bg-[#050507] border border-white/5 rounded-xl p-3">
+                  <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-3">
                     <div className="text-[10px] text-zinc-500">VIBRATION</div>
-                    <div className="text-lg font-bold text-amber-300 mt-0.5">
+                    <div className="text-lg font-bold text-yellow-400 mt-0.5">
                       {typeof cs.vibration_mms?.value === 'number' ? `${cs.vibration_mms.value.toFixed(2)} mm/s` : '—'}
                     </div>
                   </div>
-                  <div className="bg-[#050507] border border-white/5 rounded-xl p-3">
+                  <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-3">
                     <div className="text-[10px] text-zinc-500">TEMPERATURE</div>
                     <div className="text-lg font-bold text-orange-400 mt-0.5">
                       {typeof cs.temperature_c?.value === 'number' ? `${cs.temperature_c.value.toFixed(1)} °C` : '—'}
                     </div>
                   </div>
-                  <div className="bg-[#050507] border border-white/5 rounded-xl p-3">
+                  <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-3">
                     <div className="text-[10px] text-zinc-500">CURRENT</div>
-                    <div className="text-lg font-bold text-emerald-400 mt-0.5">
+                    <div className="text-lg font-bold text-green-400 mt-0.5">
                       {typeof cs.current_amps?.value === 'number' ? `${cs.current_amps.value.toFixed(2)} A` : '—'}
                     </div>
                   </div>
-                  <div className="bg-[#050507] border border-white/5 rounded-xl p-3">
+                  <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-3">
                     <div className="text-[10px] text-zinc-500">CONVEYOR HEALTH</div>
                     <div className="text-lg font-bold text-white mt-0.5">
                       {typeof conv?.health_score === 'number' ? `${conv.health_score.toFixed(2)}%` : '—'}
                     </div>
                   </div>
                 </div>
-                <div className="text-xs font-mono text-zinc-400 space-y-1 pt-2 border-t border-white/10">
+                <div className="text-xs font-mono text-zinc-400 space-y-1 pt-2 border-t border-[#27272A]">
                   <div className="flex justify-between">
                     <span>Transfer Branch ({branchId}):</span>
                     <span className="text-zinc-200">{br?.health_score != null ? `${Number(br.health_score).toFixed(2)}%` : '—'}</span>
@@ -519,7 +519,7 @@ export default function MachineHealth({
           })}
         </div>
       ) : viewMode === 'overview' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredAssetIds
             .slice()
             .sort((a, b) => (liveAssets[a]?.health_score ?? 100) - (liveAssets[b]?.health_score ?? 100))
@@ -531,12 +531,12 @@ export default function MachineHealth({
                 <div
                   key={aid}
                   onClick={() => { setSelectedAssetId(aid); setViewMode('drilldown') }}
-                  className={`bg-zinc-950 border rounded-2xl p-4 cursor-pointer transition hover:border-orange-500/70 ${
+                  className={`bg-[#111113] border rounded-2xl p-4 cursor-pointer transition hover:border-orange-500/70 ${
                     a?.protected_stopped || a?.fault_state === 'CRITICAL' || a?.fault_state === 'UNAVAILABLE'
-                      ? 'border-red-600'
+                      ? 'border-red-500/70'
                       : a?.fault_state === 'DEGRADED' || a?.fault_state === 'WARNING' || a?.fault_state === 'ERROR'
-                      ? 'border-amber-600'
-                      : 'border-zinc-800'
+                      ? 'border-orange-500/70'
+                      : 'border-[#27272A]'
                   }`}
                 >
                   <div className="flex justify-between items-start mb-2">
@@ -546,30 +546,30 @@ export default function MachineHealth({
                     </div>
                     <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
                       a?.protected_stopped || a?.fault_state === 'CRITICAL' || a?.fault_state === 'UNAVAILABLE'
-                        ? 'bg-red-950 text-red-300 border border-red-700'
+                        ? 'bg-red-950/60 text-red-300 border border-red-500/50'
                         : a?.fault_state === 'NORMAL'
-                        ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                        : 'bg-amber-950 text-amber-300 border border-amber-700'
+                        ? 'bg-green-950/60 text-green-400 border border-green-500/40'
+                        : 'bg-yellow-950/60 text-yellow-300 border border-yellow-500/40'
                     }`}>
                       {a?.fault_state || 'UNKNOWN'}
                     </span>
                   </div>
-                  <div className="grid grid-cols-4 gap-2 text-[11px] font-mono pt-2 border-t border-zinc-900">
+                  <div className="grid grid-cols-4 gap-2 text-[11px] font-mono pt-2 border-t border-[#27272A]">
                     <div>
                       <div className="text-zinc-500 text-[9px]">HEALTH</div>
                       <div className="text-white font-bold">{typeof health === 'number' ? `${health.toFixed(1)}%` : '—'}</div>
                     </div>
                     <div>
                       <div className="text-zinc-500 text-[9px]">VIB</div>
-                      <div className="text-amber-300">{typeof s.vibration_mms?.value === 'number' ? `${s.vibration_mms.value.toFixed(2)}` : '—'}</div>
+                      <div className="text-yellow-400">{typeof s.vibration_mms?.value === 'number' ? `${s.vibration_mms.value.toFixed(2)}` : '—'}</div>
                     </div>
                     <div>
                       <div className="text-zinc-500 text-[9px]">TEMP</div>
-                      <div className="text-orange-300">{typeof s.temperature_c?.value === 'number' ? `${s.temperature_c.value.toFixed(1)}°` : '—'}</div>
+                      <div className="text-orange-400">{typeof s.temperature_c?.value === 'number' ? `${s.temperature_c.value.toFixed(1)}°` : '—'}</div>
                     </div>
                     <div>
                       <div className="text-zinc-500 text-[9px]">CURR</div>
-                      <div className="text-emerald-300">{typeof s.current_amps?.value === 'number' ? `${s.current_amps.value.toFixed(2)}A` : '—'}</div>
+                      <div className="text-green-400">{typeof s.current_amps?.value === 'number' ? `${s.current_amps.value.toFixed(2)}A` : '—'}</div>
                     </div>
                   </div>
                 </div>
@@ -580,14 +580,14 @@ export default function MachineHealth({
         <div className="space-y-4">
           {/* Selected Asset Status & Protection Banner */}
           {selectedAsset && (
-            <div className={`bg-zinc-950 border rounded-2xl p-4 flex flex-wrap justify-between items-center gap-4 ${
-              selectedAsset.protected_stopped ? 'border-red-600' : 'border-zinc-800'
+            <div className={`bg-[#111113] border rounded-2xl p-4 flex flex-wrap justify-between items-center gap-4 ${
+              selectedAsset.protected_stopped ? 'border-red-500/70' : 'border-[#27272A]'
             }`}>
               <div className="space-y-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono font-bold text-orange-400">{selectedAssetId}</span>
                   <span className="text-sm text-white font-semibold">{selectedAsset.name}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-300">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#09090B] border border-[#27272A] text-zinc-300">
                     Drive: {selectedAsset.drive_subcomponent}
                   </span>
                 </div>
@@ -607,7 +607,7 @@ export default function MachineHealth({
               {selectedAsset.protected_stopped && canApproveRestart && (
                 <button
                   onClick={() => approveRestart(selectedAssetId)}
-                  className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-black font-bold text-xs transition"
+                  className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs transition"
                 >
                   Approve Machine Restart
                 </button>
@@ -615,41 +615,36 @@ export default function MachineHealth({
             </div>
           )}
 
-          {/* Task-Manager-style Primary Signal Graphs */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Unified 2-Column Side-by-Side Telemetry Graphs Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
             {(sensorFilter === 'all_primary' || sensorFilter === 'vibration_mms') &&
-              renderMetricGraph('VIBRATION', 'vibration_mms', vibSig, 'mm/s', '#fbbf24', 'gradVib')}
+              renderMetricGraph('VIBRATION', 'vibration_mms', vibSig, 'mm/s', '#eab308', 'gradVib')}
             {(sensorFilter === 'all_primary' || sensorFilter === 'temperature_c') &&
               renderMetricGraph('TEMPERATURE', 'temperature_c', tempSig, '°C', '#f97316', 'gradTemp')}
             {(sensorFilter === 'all_primary' || sensorFilter === 'current_amps') &&
-              renderMetricGraph('CURRENT', 'current_amps', currSig, 'A', '#34d399', 'gradCurr')}
+              renderMetricGraph('CURRENT', 'current_amps', currSig, 'A', '#22c55e', 'gradCurr')}
+            {(sensorFilter === 'conveyor_speed' ||
+              (sensorFilter === 'all_primary' && (sigs.conveyor_speed !== undefined || chartSeries.some(p => p.conveyor_speed !== null)))) &&
+              renderMetricGraph('CONVEYOR SPEED', 'conveyor_speed', sigs.conveyor_speed, 'mm/s', '#f97316', 'gradSpd')}
+            {sensorFilter === 'all_primary' &&
+              (sigs.hopper_fill_pct !== undefined || chartSeries.some(p => p.hopper_fill_pct !== null)) &&
+              renderMetricGraph('HOPPER LEVEL', 'hopper_fill_pct', sigs.hopper_fill_pct, '%', '#fb923c', 'gradHop')}
+            {sensorFilter === 'all_primary' &&
+              (sigs.dispenser_rate !== undefined || chartSeries.some(p => p.dispenser_rate !== null)) &&
+              renderMetricGraph('DISPENSER RATE', 'dispenser_rate', sigs.dispenser_rate, 'b/s', '#eab308', 'gradDisp')}
           </div>
-
-          {/* Supporting Trend Charts when backed by real telemetry */}
-          {(sensorFilter === 'conveyor_speed' ||
-            sigs.conveyor_speed !== undefined ||
-            chartSeries.some(p => p.conveyor_speed !== null || p.hopper_fill_pct !== null || p.dispenser_rate !== null)) && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {(sensorFilter === 'conveyor_speed' || sigs.conveyor_speed !== undefined || chartSeries.some(p => p.conveyor_speed !== null)) &&
-                renderMetricGraph('CONVEYOR SPEED', 'conveyor_speed', sigs.conveyor_speed, 'mm/s', '#e4e4e7', 'gradSpd')}
-              {sensorFilter === 'all_primary' && chartSeries.some(p => p.hopper_fill_pct !== null) &&
-                renderMetricGraph('HOPPER LEVEL', 'hopper_fill_pct', sigs.hopper_fill_pct, '%', '#fb923c', 'gradHop')}
-              {sensorFilter === 'all_primary' && chartSeries.some(p => p.dispenser_rate !== null) &&
-                renderMetricGraph('DISPENSER RATE', 'dispenser_rate', sigs.dispenser_rate, 'b/s', '#f59e0b', 'gradDisp')}
-            </div>
-          )}
 
           {/* Supporting Virtual Sensors Grid for Selected Asset */}
           {selectedAsset?.signals && (
-            <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4">
+            <div className="bg-[#111113] border border-[#27272A] rounded-2xl p-4">
               <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">
                 Supporting Virtual Sensors — {selectedAssetId} (SIMULATED)
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 text-xs font-mono">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
                 {Object.entries(selectedAsset.signals)
                   .filter(([k]) => !['vibration_mms', 'temperature_c', 'current_amps', 'health_score'].includes(k))
                   .map(([sigName, sobj]: [string, any]) => (
-                    <div key={sigName} className="bg-zinc-900/70 border border-zinc-800 rounded-xl p-2.5">
+                    <div key={sigName} className="bg-[#09090B] border border-[#27272A] rounded-xl p-2.5">
                       <div className="text-[10px] text-zinc-500 uppercase truncate">{sigName}</div>
                       <div className="text-sm font-bold text-white mt-1">
                         {sobj?.value !== null && sobj?.value !== undefined ? String(sobj.value) : 'MISSING'}

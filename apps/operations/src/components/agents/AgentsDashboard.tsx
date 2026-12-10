@@ -120,12 +120,12 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
       return 'bg-orange-500/15 text-orange-300 border-orange-500/40'
     }
     if (status === 'ACTIVE_WAITING' || status === 'COMMITTED') {
-      return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+      return 'bg-green-500/15 text-green-300 border-green-500/40'
     }
     if (status === 'SAFE_DEFER' || status === 'DEFERRED') {
-      return 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+      return 'bg-yellow-500/15 text-yellow-300 border-yellow-500/40'
     }
-    return 'bg-white/[0.04] text-zinc-400 border-white/10'
+    return 'bg-[#09090B] text-zinc-400 border-[#27272A]'
   }
 
   const decisions = overview?.recent_decisions || []
@@ -156,7 +156,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
             Autonomous Arbitration
           </span>
           <h1 className="text-2xl font-bold text-white mt-0.5">
-            AI Scheduling Agents &amp; Twin Sandbox Arbiter
+            Scheduler &amp; AI Agent Comparison
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
             Three AI agents activate automatically with global START SYSTEM: Rule-Based Agent, Masked PPO RL Agent, and Main Agent.
@@ -166,7 +166,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
           <div className={`px-3 py-1.5 rounded-xl border ${badgeClass(overview?.coordinator_state || 'STOPPED')}`}>
             Coordinator: <span className="font-bold">{overview?.coordinator_state || 'STOPPED'}</span>
           </div>
-          <div className="px-3 py-1.5 rounded-xl bg-[#0b0b0f] border border-white/10 text-zinc-300">
+          <div className="px-3 py-1.5 rounded-xl bg-[#111113] border border-[#27272A] text-zinc-300">
             60s Intake: <span className="text-orange-400 font-bold">{overview?.intake_window?.remaining_seconds ?? 60}s</span>
             {' · '}FIFO Queue: <span className="text-white font-bold">{overview?.fifo_queue_depth ?? 0}</span>
           </div>
@@ -183,7 +183,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
       )}
 
       {systemState !== 'RUNNING' && (
-        <div className="bg-orange-950/25 border border-orange-500/30 text-orange-200 text-xs px-4 py-3 rounded-xl">
+        <div className="bg-yellow-950/25 border border-yellow-500/30 text-yellow-200 text-xs px-4 py-3 rounded-xl">
           System state is <strong>{systemState}</strong>. All three agents start automatically when an administrator triggers <strong>START SYSTEM</strong>.
         </div>
       )}
@@ -191,7 +191,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
       {/* Three AI Agent Live Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {agents.map((ag: any) => (
-          <div key={ag.name} className="bg-[#0b0b0f] border border-white/10 rounded-2xl p-5 space-y-2.5">
+          <div key={ag.name} className="bg-[#111113] border border-[#27272A] rounded-2xl p-5 space-y-2.5">
             <div className="flex justify-between items-start gap-2">
               <h3 className="font-bold text-base text-white">{ag.name}</h3>
               <span className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full border ${badgeClass(ag.status)}`}>
@@ -199,7 +199,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
               </span>
             </div>
             <div className="text-xs text-zinc-400">{ag.role}</div>
-            <div className="pt-2.5 border-t border-white/10 text-xs font-mono space-y-1">
+            <div className="pt-2.5 border-t border-[#27272A] text-xs font-mono space-y-1">
               <div className="flex justify-between">
                 <span className="text-zinc-500">Version</span>
                 <span className="text-zinc-200">{ag.version}</span>
@@ -223,7 +223,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
       </div>
 
       {/* Latest Sequential Twin Sandbox Comparison */}
-      <div className="bg-[#0b0b0f] border border-white/10 rounded-2xl p-6 space-y-5">
+      <div className="bg-[#111113] border border-[#27272A] rounded-2xl p-6 space-y-5">
         <div className="flex flex-wrap justify-between items-center gap-3">
           <div>
             <h2 className="font-bold text-lg text-white">Latest Sequential Twin Sandbox Evaluation</h2>
@@ -232,7 +232,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
             </p>
           </div>
           {latest?.winning_agent && (
-            <div className="px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-xs font-mono text-emerald-300">
+            <div className="px-3.5 py-1.5 rounded-full bg-green-500/10 border border-green-500/30 text-xs font-mono text-green-300">
               Winner: <span className="font-bold">{latest.winning_agent}</span> · {latest.batch_id}
               {latest.tie_broken_by_time ? ' (Tie-break: Faster)' : ''}
             </div>
@@ -240,12 +240,12 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
         </div>
 
         {!latest ? (
-          <div className="text-xs text-zinc-500 py-10 text-center bg-[#050507] rounded-2xl border border-white/5 font-mono">
+          <div className="text-xs text-zinc-500 py-10 text-center bg-[#09090B] rounded-2xl border border-[#27272A] font-mono">
             No frozen 60-second batches arbitrated yet. Place customer orders while RUNNING to inspect Rule-Based vs RL side-by-side plans.
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="bg-[#050507] border border-white/10 rounded-xl p-3.5 text-xs text-zinc-300">
+            <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-3.5 text-xs text-zinc-300">
               <span className="text-orange-400 font-mono uppercase text-[10px] mr-2">Main Agent Verdict:</span>
               {latest.decision_reason}
             </div>
@@ -264,8 +264,8 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                     key={key}
                     className={`rounded-2xl p-5 border space-y-4 ${
                       isWinner
-                        ? 'border-emerald-500/40 bg-emerald-500/[0.04]'
-                        : 'border-white/10 bg-[#050507]'
+                        ? 'border-green-500/40 bg-green-500/[0.04]'
+                        : 'border-[#27272A] bg-[#09090B]'
                     }`}
                   >
                     <div className="flex flex-wrap justify-between items-center gap-2">
@@ -273,9 +273,9 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                       <span
                         className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold border ${
                           isWinner
-                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                            ? 'bg-green-500/15 text-green-300 border-green-500/30'
                             : report?.is_safe
-                            ? 'bg-zinc-800 text-zinc-300 border-white/10'
+                            ? 'bg-zinc-900 text-zinc-300 border-[#27272A]'
                             : 'bg-red-500/15 text-red-300 border-red-500/30'
                         }`}
                       >
@@ -284,14 +284,14 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                     </div>
 
                     {sb && (
-                      <div className="grid grid-cols-3 gap-2 text-center bg-[#0b0b0f] border border-white/10 p-3 rounded-xl text-xs font-mono">
+                      <div className="grid grid-cols-3 gap-2 text-center bg-[#111113] border border-[#27272A] p-3 rounded-xl text-xs font-mono">
                         <div>
                           <div className="text-zinc-500 text-[10px]">TIME PERF (0–100)</div>
                           <div className="text-zinc-100 font-bold mt-0.5">{sb.order_completion_score.toFixed(1)}</div>
                         </div>
                         <div>
                           <div className="text-zinc-500 text-[10px]">HEALTH PRES (0–100)</div>
-                          <div className="text-emerald-300 font-bold mt-0.5">{sb.health_preservation_score.toFixed(1)}</div>
+                          <div className="text-green-300 font-bold mt-0.5">{sb.health_preservation_score.toFixed(1)}</div>
                         </div>
                         <div>
                           <div className="text-zinc-500 text-[10px]">FINAL (50/50)</div>
@@ -339,7 +339,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                     </button>
 
                     {showDetails && (
-                      <div className="space-y-3 pt-2 border-t border-white/10 text-[11px] font-mono">
+                      <div className="space-y-3 pt-2 border-t border-[#27272A] text-[11px] font-mono">
                         {/* Per-Order Line Allocations & Box Routes */}
                         <div>
                           <div className="text-zinc-500 uppercase text-[10px] mb-1.5">
@@ -347,7 +347,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                           </div>
                           <div className="space-y-1.5 max-h-40 overflow-y-auto">
                             {(plan?.allocations || []).map((al: any) => (
-                              <div key={al.order_id} className="bg-[#0b0b0f] border border-white/5 rounded-lg p-2 space-y-1">
+                              <div key={al.order_id} className="bg-[#111113] border border-[#27272A] rounded-lg p-2 space-y-1">
                                 <div className="flex justify-between text-white">
                                   <span>{al.order_id} → <strong>{al.box_id}</strong></span>
                                   <span className="text-orange-300">Lines: [{(al.line_sequence || []).join(' → ')}]</span>
@@ -371,9 +371,9 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-36 overflow-y-auto">
                               {assetPreds.slice(0, 8).map((ap: any) => (
-                                <div key={ap.asset_id} className="bg-[#0b0b0f] border border-white/5 rounded-lg px-2.5 py-1.5 flex justify-between">
+                                <div key={ap.asset_id} className="bg-[#111113] border border-[#27272A] rounded-lg px-2.5 py-1.5 flex justify-between">
                                   <span className="text-zinc-300 truncate">{ap.asset_id}</span>
-                                  <span className={ap.violates_hard_limit ? 'text-red-400' : 'text-emerald-300'}>
+                                  <span className={ap.violates_hard_limit ? 'text-red-400' : 'text-green-300'}>
                                     {Number(ap.predicted_end_health).toFixed(2)}% ({Number(ap.peak_temp_c).toFixed(1)}°C)
                                   </span>
                                 </div>
@@ -393,7 +393,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
 
       {/* RL Policy Training + Permanent Canonical Blockers */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-[#0b0b0f] border border-white/10 rounded-2xl p-5 space-y-4">
+        <div className="bg-[#111113] border border-[#27272A] rounded-2xl p-5 space-y-4">
           <div className="flex flex-wrap justify-between items-center gap-3">
             <div>
               <h3 className="font-bold text-white">RL Agent Policy &amp; Validation Gate</h3>
@@ -403,14 +403,14 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
               <button
                 onClick={handleTrainCandidate}
                 disabled={busyAction === 'train' || overview?.training_in_progress}
-                className="px-3.5 py-1.5 bg-orange-500 hover:bg-orange-400 disabled:opacity-50 text-black text-xs font-semibold rounded-xl transition"
+                className="px-3.5 py-1.5 bg-orange-600 hover:bg-orange-500 disabled:opacity-50 text-white text-xs font-semibold rounded-xl transition"
               >
                 {overview?.training_in_progress ? 'Training PPO…' : 'Train Candidate & Gate Promote'}
               </button>
             )}
           </div>
 
-          <div className="grid grid-cols-3 gap-2 bg-[#050507] border border-white/10 p-3 rounded-xl text-xs font-mono">
+          <div className="grid grid-cols-3 gap-2 bg-[#09090B] border border-[#27272A] p-3 rounded-xl text-xs font-mono">
             <div>
               <div className="text-zinc-500 text-[10px]">ACTIVE VERSION</div>
               <div className="text-orange-400 font-bold truncate">{rlReg?.active_version || 'ppo-batch-v1.0.0'}</div>
@@ -421,14 +421,14 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
             </div>
             <div>
               <div className="text-zinc-500 text-[10px]">SAFETY PASS RATE</div>
-              <div className="text-emerald-300 font-bold">{((rlReg?.eval_safety_rate || 0) * 100).toFixed(1)}%</div>
+              <div className="text-green-300 font-bold">{((rlReg?.eval_safety_rate || 0) * 100).toFixed(1)}%</div>
             </div>
           </div>
 
           <div className="flex gap-6 text-xs font-mono text-zinc-300">
             <div>
               Actual Production Exp:{' '}
-              <span className="text-emerald-400 font-bold">{rlExp?.actual_production_count ?? 0}</span>
+              <span className="text-green-400 font-bold">{rlExp?.actual_production_count ?? 0}</span>
             </div>
             <div>
               Counterfactual Twin Exp:{' '}
@@ -439,10 +439,10 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
           {rlReg?.history?.length > 0 && (
             <div className="space-y-1.5 max-h-40 overflow-y-auto text-[11px] font-mono">
               {rlReg.history.slice().reverse().map((h: any, idx: number) => (
-                <div key={`${h.model_version}-${idx}`} className="flex justify-between items-center bg-[#050507] px-3 py-1.5 rounded-lg border border-white/5">
+                <div key={`${h.model_version}-${idx}`} className="flex justify-between items-center bg-[#09090B] px-3 py-1.5 rounded-lg border border-[#27272A]">
                   <div>
                     <span className="text-white font-semibold">{h.model_version}</span>{' '}
-                    <span className={h.status === 'promoted' ? 'text-emerald-400' : 'text-amber-400'}>[{h.status}]</span>{' '}
+                    <span className={h.status === 'promoted' ? 'text-green-400' : 'text-yellow-400'}>[{h.status}]</span>{' '}
                     <span className="text-zinc-400">score={h.candidate_val?.mean_score}</span>
                   </div>
                   {userRole === 'admin' && h.model_version !== rlReg.active_version && (
@@ -461,7 +461,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
         </div>
 
         {/* Permanent Blockers */}
-        <div className="bg-[#0b0b0f] border border-white/10 rounded-2xl p-5 space-y-4">
+        <div className="bg-[#111113] border border-[#27272A] rounded-2xl p-5 space-y-4">
           <div className="flex justify-between items-center gap-3">
             <div>
               <h3 className="font-bold text-white">Permanent Rejected-Plan Blockers</h3>
@@ -469,30 +469,30 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                 Blocks materially equivalent rejected signatures permanently; admin audit unblock only.
               </p>
             </div>
-            <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-[#050507] border border-white/10 text-orange-300">
+            <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-[#09090B] border border-[#27272A] text-orange-300">
               Active: {blocks.filter((b: any) => !b.unblocked_at).length}
             </span>
           </div>
 
           <div className="space-y-2 max-h-60 overflow-y-auto">
             {blocks.length === 0 ? (
-              <div className="text-xs text-zinc-500 py-6 text-center bg-[#050507] rounded-xl border border-white/5">
+              <div className="text-xs text-zinc-500 py-6 text-center bg-[#09090B] rounded-xl border border-[#27272A]">
                 No rejected signatures recorded yet.
               </div>
             ) : (
               blocks.slice(0, 15).map((b: any) => {
                 const isActive = !b.unblocked_at
                 return (
-                  <div key={b.plan_signature} className="bg-[#050507] border border-white/10 rounded-xl p-3 text-xs space-y-1.5">
+                  <div key={b.plan_signature} className="bg-[#09090B] border border-[#27272A] rounded-xl p-3 text-xs space-y-1.5">
                     <div className="flex justify-between items-center font-mono">
                       <span className="text-zinc-200">{b.plan_signature.slice(0, 18)}… ({b.batch_id})</span>
-                      <span className={isActive ? 'text-red-400 font-bold' : 'text-emerald-400'}>
+                      <span className={isActive ? 'text-red-400 font-bold' : 'text-green-400'}>
                         {isActive ? 'PERMANENT_BLOCK' : `UNBLOCKED by ${b.unblocked_by}`}
                       </span>
                     </div>
                     <div className="text-[11px] text-zinc-400">{b.reason}</div>
                     {!isActive && b.unblock_reason && (
-                      <div className="text-[11px] text-emerald-300">Audit reason: {b.unblock_reason}</div>
+                      <div className="text-[11px] text-green-300">Audit reason: {b.unblock_reason}</div>
                     )}
                     {isActive && userRole === 'admin' && (
                       <div className="flex gap-2 pt-1">
@@ -501,12 +501,12 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                           value={unblockReason[b.plan_signature] || ''}
                           onChange={(e) => setUnblockReason((prev) => ({ ...prev, [b.plan_signature]: e.target.value }))}
                           placeholder="Admin unblock audit reason..."
-                          className="flex-1 bg-[#0b0b0f] border border-white/15 rounded-lg px-2.5 py-1 text-[11px] text-white"
+                          className="flex-1 bg-[#111113] border border-[#27272A] rounded-lg px-2.5 py-1 text-[11px] text-white focus:outline-none focus:border-orange-500"
                         />
                         <button
                           onClick={() => handleUnblock(b.plan_signature)}
                           disabled={busyAction === b.plan_signature}
-                          className="px-3 py-1 bg-orange-500 hover:bg-orange-400 text-black font-semibold rounded-lg text-[11px]"
+                          className="px-3 py-1 bg-orange-600 hover:bg-orange-500 text-white font-semibold rounded-lg text-[11px]"
                         >
                           Admin Unblock
                         </button>
@@ -521,7 +521,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
       </div>
 
       {/* Expandable & Filterable Decision History */}
-      <div className="bg-[#0b0b0f] border border-white/10 rounded-2xl p-5 space-y-4">
+      <div className="bg-[#111113] border border-[#27272A] rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap justify-between items-center gap-3">
           <h3 className="font-bold text-white">Batch Arbitration History · Predicted vs Actual</h3>
           <div className="flex gap-1.5 text-xs font-mono">
@@ -536,8 +536,8 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                 onClick={() => setHistoryFilter(f.id)}
                 className={`px-3 py-1 rounded-full border transition ${
                   historyFilter === f.id
-                    ? 'bg-orange-500 text-black border-orange-500 font-semibold'
-                    : 'bg-[#050507] text-zinc-400 border-white/10 hover:text-white'
+                    ? 'bg-orange-600 text-white border-orange-500 font-semibold'
+                    : 'bg-[#09090B] text-zinc-400 border-[#27272A] hover:text-white'
                 }`}
               >
                 {f.label}
@@ -548,7 +548,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#050507] text-zinc-400 uppercase font-mono text-[10px] border-y border-white/10">
+            <thead className="bg-[#09090B] text-zinc-400 uppercase font-mono text-[10px] border-y border-[#27272A]">
               <tr>
                 <th className="p-2.5">Batch ID</th>
                 <th className="p-2.5">Winner</th>
@@ -560,7 +560,7 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                 <th className="p-2.5">Health Δ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5 font-mono">
+            <tbody className="divide-y divide-[#222226] font-mono">
               {filteredDecisions.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="p-6 text-center text-zinc-500">
@@ -580,14 +580,14 @@ export default function AgentsDashboard({ userRole, systemState }: AgentsDashboa
                         <td className="p-2.5 text-zinc-200">{d.batch_id}</td>
                         <td className="p-2.5 text-orange-400 font-bold">{d.winning_agent || 'DEFERRED'}</td>
                         <td className="p-2.5 text-zinc-200">{d.rule_plan_score !== null ? Number(d.rule_plan_score).toFixed(2) : '—'}</td>
-                        <td className="p-2.5 text-emerald-300">{d.rl_plan_score !== null ? Number(d.rl_plan_score).toFixed(2) : '—'}</td>
+                        <td className="p-2.5 text-green-300">{d.rl_plan_score !== null ? Number(d.rl_plan_score).toFixed(2) : '—'}</td>
                         <td className="p-2.5">{d.predicted_makespan_s != null ? `${Number(d.predicted_makespan_s).toFixed(2)}s` : '—'}</td>
-                        <td className="p-2.5 text-amber-300">{d.actual_makespan_s != null ? `${Number(d.actual_makespan_s).toFixed(2)}s` : 'Executing'}</td>
+                        <td className="p-2.5 text-yellow-300">{d.actual_makespan_s != null ? `${Number(d.actual_makespan_s).toFixed(2)}s` : 'Executing'}</td>
                         <td className="p-2.5">{d.actual_completion_pct != null ? `${Number(d.actual_completion_pct).toFixed(1)}%` : '—'}</td>
                         <td className="p-2.5">{d.actual_health_delta != null ? Number(d.actual_health_delta).toFixed(4) : '—'}</td>
                       </tr>
                       {isExp && (
-                        <tr key={`${d.decision_id}-detail`} className="bg-[#050507]">
+                        <tr key={`${d.decision_id}-detail`} className="bg-[#09090B]">
                           <td colSpan={8} className="p-3 text-[11px] text-zinc-400 space-y-1">
                             <div>
                               <strong className="text-zinc-200">Decision Reason:</strong> {d.decision_reason}
