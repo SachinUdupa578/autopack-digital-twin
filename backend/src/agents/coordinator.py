@@ -29,6 +29,13 @@ from pathlib import Path
 from typing import Any, Deque, Dict, List, Optional, TYPE_CHECKING
 
 from ..config.settings import get_settings
+from ..system.twin_gate import (
+    CANDIDATE_RL_AGENT,
+    CANDIDATE_RULE_BASED,
+    TwinExecutionGate,
+    capture_twin_simulation_frames,
+    get_twin_execution_gate,
+)
 from ..telemetry.ingestion import get_ingestion_service
 from .error_log import SharedErrorLogService, get_error_log_service
 from .main_agent.agent import MainAgent
@@ -51,11 +58,13 @@ logger = logging.getLogger(__name__)
 class BatchPlanningCoordinator:
     """Coordinates the 3-agent batch planning pipeline automatically."""
 
-    def __init__(self) -> None:
+    def __init__(self, twin_gate: Optional[TwinExecutionGate] = None) -> None:
         self.error_log: SharedErrorLogService = get_error_log_service()
         self.rule_agent: RuleBasedAgent = RuleBasedAgent()
         self.rl_agent: RLAgent = RLAgent()
         self.main_agent: MainAgent = MainAgent(error_log=self.error_log)
+        self.twin_gate: TwinExecutionGate = twin_gate or get_twin_execution_gate()
+        self.enable_sequential_twin_gate: bool = False
 
         self._running: bool = False
         self._task: Optional[asyncio.Task] = None
@@ -169,6 +178,7 @@ class BatchPlanningCoordinator:
         self._task = None
         self.state = "STOPPED"
         self._set_agents_status("IDLE_STOPPED")
+        self.twin_gate.reset()
 
     def enqueue_frozen_batch(
         self,
@@ -342,35 +352,16 @@ class BatchPlanningCoordinator:
         finally:
             conn.close()
 
-    def process_batch_sync(
+    def _evaluate_candidates_sync(
         self,
         orchestrator: "ProductionOrchestrator",
         batch_id: str,
-        orders: Optional[List[PlanningOrderSpec]] = None,
+        resolved_orders: List[PlanningOrderSpec],
         window_start_ms: int = 0,
         window_end_ms: int = 0,
         ingestion_service: Any = None,
     ) -> Dict[str, Any]:
-        """Synchronously arbitrate one frozen batch and commit safe winning plan."""
-        self._bind_orchestrator(orchestrator)
-
-        resolved_orders = list(orders) if orders is not None else self._load_orders_from_db(batch_id)
-        if not resolved_orders:
-            self.state = "WAITING_FOR_BATCH"
-            self._set_agents_status("ACTIVE_WAITING")
-            self._update_batch_status_db(batch_id, "FROZEN", planning_status="EMPTY_WAITING")
-            return {
-                "status": "EMPTY_WAITING",
-                "batch_id": batch_id,
-                "reason": "Empty 60-second window; waiting cleanly for real orders.",
-            }
-
-        self.current_batch_id = batch_id
-        self.state = "PLANNING"
-        self._set_agents_status("EVALUATING_SANDBOX", batch_id=batch_id)
-        self._update_batch_status_db(batch_id, "PLANNING")
-
-        # Refresh active promoted RL checkpoint before arbitration
+        """Run isolated Twin sandbox evaluation without mutating live Production."""
         try:
             self.rl_agent.reload_batch_policy()
             rl_reg = get_rl_registry_status()
@@ -391,14 +382,83 @@ class BatchPlanningCoordinator:
             ingestion_service=ingestion_service,
         )
 
-        # Sequential Twin sandbox evaluation of Rule-Based vs RL Agent
-        eval_res = self.main_agent.evaluate_batch(
+        return self.main_agent.evaluate_batch(
             live_orch=orchestrator,
             baseline=baseline,
             rule_agent=self.rule_agent,
             rl_agent=self.rl_agent,
         )
 
+    def _build_evaluation_metadata(
+        self,
+        batch_id: str,
+        eval_res: Dict[str, Any],
+        resolved_orders: List[PlanningOrderSpec],
+    ) -> Dict[str, Any]:
+        rule_report = eval_res["rule_report"]
+        rl_report = eval_res["rl_report"]
+        winning_plan: Optional[CandidatePlanSpec] = eval_res.get("winning_plan")
+        winning_report = eval_res.get("winning_report")
+
+        risk_notes: List[str] = []
+        if winning_report is not None:
+            sb = winning_report.score_breakdown
+            risk_notes.append(
+                f"Health pres {sb.health_preservation_score:.1f}/100 (worst {sb.worst_asset_id or 'nominal'}: {sb.worst_affected_preservation:.1f}%)"
+            )
+        if not rule_report.is_safe and rule_report.safety_violations:
+            risk_notes.append(f"Rule risk: {rule_report.safety_violations[0]}")
+        if not rl_report.is_safe and rl_report.safety_violations:
+            risk_notes.append(f"RL risk: {rl_report.safety_violations[0]}")
+
+        selected_agent = winning_plan.agent_type if winning_plan else None
+        sel_lower = (selected_agent or "").lower()
+        agent_label = (
+            "RL Agent"
+            if "rl" in sel_lower
+            else "Rule-Based Agent"
+            if "rule" in sel_lower
+            else "Deferred (No Safe Plan)"
+        )
+        lines_used = sorted({
+            ln
+            for al in (winning_plan.allocations if winning_plan else [])
+            for ln in al.line_sequence
+        })
+        lines_str = ",".join(f"L{ln}" for ln in lines_used) if lines_used else "None"
+        proj_makespan = float(winning_report.predicted_makespan_s) if winning_report else None
+        summary_str = (
+            f"{agent_label} · {len(resolved_orders)} order(s) on {lines_str}"
+            + (f" · {proj_makespan:.1f}s est." if proj_makespan is not None else "")
+        )
+
+        return {
+            "batch_id": batch_id,
+            "decision_id": eval_res.get("decision_id"),
+            "rule_based_score": rule_report.score_breakdown.final_score,
+            "rl_score": rl_report.score_breakdown.final_score,
+            "rule_based_completion_score": rule_report.score_breakdown.order_completion_score,
+            "rl_completion_score": rl_report.score_breakdown.order_completion_score,
+            "rule_based_health_score": rule_report.score_breakdown.health_preservation_score,
+            "rl_health_score": rl_report.score_breakdown.health_preservation_score,
+            "rule_based_makespan_s": rule_report.predicted_makespan_s,
+            "rl_makespan_s": rl_report.predicted_makespan_s,
+            "rule_based_safe": rule_report.is_safe,
+            "rl_safe": rl_report.is_safe,
+            "projected_makespan_s": proj_makespan,
+            "health_risk_notes": "; ".join(risk_notes) if risk_notes else "All monitored assets within safe bounds",
+            "selected_agent": selected_agent,
+            "selected_plan_id": winning_plan.plan_id if winning_plan else None,
+            "selected_plan_summary": summary_str,
+            "decision_reason": eval_res.get("decision_reason"),
+        }
+
+    def _commit_winning_plan_sync(
+        self,
+        orchestrator: "ProductionOrchestrator",
+        batch_id: str,
+        eval_res: Dict[str, Any],
+    ) -> Dict[str, Any]:
         rule_report = eval_res["rule_report"]
         rl_report = eval_res["rl_report"]
         self.agent_statuses["Rule-Based Agent"]["last_score"] = rule_report.score_breakdown.final_score
@@ -409,10 +469,8 @@ class BatchPlanningCoordinator:
         commit_info: Optional[Dict[str, Any]] = None
 
         if winning_plan is not None:
-            # Revalidate right before atomic live commit!
             ok_live, reval_reason = orchestrator.revalidate_plan(winning_plan)
             if ok_live:
-                # Remember RL choice metadata so actual Production outcome logs ACTUAL_PRODUCTION cleanly
                 rl_plan: CandidatePlanSpec = eval_res["rl_plan"]
                 self._active_rl_meta_by_batch[batch_id] = {
                     "winning_agent": winning_plan.agent_type,
@@ -468,6 +526,302 @@ class BatchPlanningCoordinator:
         self.latest_result = summary
         return summary
 
+    def process_batch_sync(
+        self,
+        orchestrator: "ProductionOrchestrator",
+        batch_id: str,
+        orders: Optional[List[PlanningOrderSpec]] = None,
+        window_start_ms: int = 0,
+        window_end_ms: int = 0,
+        ingestion_service: Any = None,
+    ) -> Dict[str, Any]:
+        """Synchronously arbitrate one frozen batch and commit safe winning plan."""
+        self._bind_orchestrator(orchestrator)
+
+        resolved_orders = list(orders) if orders is not None else self._load_orders_from_db(batch_id)
+        if not resolved_orders:
+            self.state = "WAITING_FOR_BATCH"
+            self._set_agents_status("ACTIVE_WAITING")
+            self._update_batch_status_db(batch_id, "FROZEN", planning_status="EMPTY_WAITING")
+            return {
+                "status": "EMPTY_WAITING",
+                "batch_id": batch_id,
+                "reason": "Empty 60-second window; waiting cleanly for real orders.",
+            }
+
+        self.current_batch_id = batch_id
+        self.state = "PLANNING"
+        self._set_agents_status("EVALUATING_SANDBOX", batch_id=batch_id)
+        self._update_batch_status_db(batch_id, "PLANNING")
+
+        eval_res = self._evaluate_candidates_sync(
+            orchestrator=orchestrator,
+            batch_id=batch_id,
+            resolved_orders=resolved_orders,
+            window_start_ms=window_start_ms,
+            window_end_ms=window_end_ms,
+            ingestion_service=ingestion_service,
+        )
+        return self._commit_winning_plan_sync(orchestrator, batch_id, eval_res)
+
+    async def process_batch_gated(
+        self,
+        orchestrator: "ProductionOrchestrator",
+        batch_id: str,
+        orders: Optional[List[PlanningOrderSpec]] = None,
+        window_start_ms: int = 0,
+        window_end_ms: int = 0,
+        ingestion_service: Any = None,
+        twin_sim_duration_s: Optional[float] = None,
+        agent_eval_duration_s: Optional[float] = None,
+        wait_for_production_completion: bool = True,
+    ) -> Dict[str, Any]:
+        """Run strict sequential 3-stage Twin-first execution gate:
+        Stage 1 (TWIN_SIMULATING) -> Stage 2 (AGENT_EVALUATING) -> Stage 3 (PRODUCTION_EXECUTING).
+        """
+        self._bind_orchestrator(orchestrator)
+        was_running = self._running
+
+        resolved_orders = list(orders) if orders is not None else self._load_orders_from_db(batch_id)
+        if not resolved_orders:
+            self.state = "WAITING_FOR_BATCH"
+            self._set_agents_status("ACTIVE_WAITING")
+            self._update_batch_status_db(batch_id, "FROZEN", planning_status="EMPTY_WAITING")
+            self.twin_gate.finish_to_idle()
+            return {
+                "status": "EMPTY_WAITING",
+                "batch_id": batch_id,
+                "reason": "Empty 60-second window; waiting cleanly for real orders.",
+            }
+
+        order_ids = [o.order_id for o in resolved_orders]
+        self.current_batch_id = batch_id
+        self.state = "PLANNING"
+        self._set_agents_status("EVALUATING_SANDBOX", batch_id=batch_id)
+        self._update_batch_status_db(batch_id, "PLANNING")
+
+        def _build_candidate_trial(
+            agent_key: str,
+            label: str,
+            plan: Optional[CandidatePlanSpec],
+            report: Any,
+        ) -> Optional[Dict[str, Any]]:
+            if plan is None:
+                return None
+            frames = capture_twin_simulation_frames(orchestrator, plan)
+            line_assignments = [
+                {
+                    "order_id": al.order_id,
+                    "box_id": al.box_id,
+                    "lines": list(al.line_sequence),
+                    "items": dict(al.items),
+                }
+                for al in getattr(plan, "allocations", [])
+            ]
+            if report is not None:
+                sb = report.score_breakdown
+                if report.is_safe:
+                    risk_summary = f"Safe · Health {sb.health_preservation_score:.1f}/100"
+                else:
+                    viol = report.safety_violations[0] if report.safety_violations else "Safety violation"
+                    risk_summary = f"Unsafe · {viol}"
+                proj_makespan = round(float(report.predicted_makespan_s), 2)
+                score = round(float(sb.final_score), 2)
+                is_safe = bool(report.is_safe)
+            else:
+                risk_summary = "No report"
+                proj_makespan = round(float(getattr(plan, "predicted_makespan_s", 0.0)), 2)
+                score = None
+                is_safe = bool(getattr(plan, "safety_valid", True))
+            return {
+                "agent": agent_key,
+                "label": label,
+                "frames": frames,
+                "projected_makespan_s": proj_makespan,
+                "score": score,
+                "is_safe": is_safe,
+                "line_assignments": line_assignments,
+                "risk_summary": risk_summary,
+            }
+
+        def _prepare():
+            eval_res = self._evaluate_candidates_sync(
+                orchestrator=orchestrator,
+                batch_id=batch_id,
+                resolved_orders=resolved_orders,
+                window_start_ms=window_start_ms,
+                window_end_ms=window_end_ms,
+                ingestion_service=ingestion_service,
+            )
+            trials: List[Dict[str, Any]] = []
+            for agent_key, label, plan_key, rep_key in (
+                (CANDIDATE_RULE_BASED, "Rule-Based Agent", "rule_plan", "rule_report"),
+                (CANDIDATE_RL_AGENT, "RL Agent", "rl_plan", "rl_report"),
+            ):
+                t = _build_candidate_trial(
+                    agent_key,
+                    label,
+                    eval_res.get(plan_key),
+                    eval_res.get(rep_key),
+                )
+                if t is not None:
+                    trials.append(t)
+            return eval_res, trials
+
+        eval_res, candidate_trials = await asyncio.to_thread(_prepare)
+        eval_meta = self._build_evaluation_metadata(batch_id, eval_res, resolved_orders)
+
+        def _aborted() -> bool:
+            return was_running and not self._running
+
+        async def _hold_stage(duration_s: float, on_tick=None) -> bool:
+            elapsed = 0.0
+            last_wall = time.monotonic()
+            while elapsed < duration_s:
+                if _aborted():
+                    return False
+                now_wall = time.monotonic()
+                dt = max(0.0, now_wall - last_wall)
+                last_wall = now_wall
+                if not orchestrator.is_paused:
+                    elapsed += dt
+                if on_tick is not None:
+                    on_tick(elapsed, duration_s)
+                await asyncio.sleep(0.05)
+            return not _aborted()
+
+        # ── Stage 1: Sequential Digital Twin Trials (Production held back!) ──
+        twin_dur = float(
+            twin_sim_duration_s
+            if twin_sim_duration_s is not None
+            else self.twin_gate.twin_sim_duration_s
+        )
+        n_trials = max(1, len(candidate_trials))
+        per_trial_dur = twin_dur / n_trials
+        self.twin_gate.begin_twin_simulation(
+            batch_id=batch_id,
+            order_ids=order_ids,
+            candidate_trials=candidate_trials,
+        )
+        for trial_idx in range(1, n_trials + 1):
+            if trial_idx > 1:
+                # Reset Digital Twin back to identical batch-start snapshot for next candidate
+                self.twin_gate.begin_twin_candidate(trial_idx)
+            ok_trial = await _hold_stage(
+                per_trial_dur,
+                on_tick=lambda el, tot, idx=trial_idx: self.twin_gate.update_twin_candidate_progress(
+                    idx,
+                    int(round(min(1.0, el / max(0.05, tot)) * 100)),
+                ),
+            )
+            if not ok_trial:
+                self.twin_gate.finish_to_idle()
+                return {"status": "ABORTED", "batch_id": batch_id}
+            self.twin_gate.update_twin_candidate_progress(trial_idx, 100)
+
+        # ── Stage 2: Main Agent Evaluation (Twin stopped, Production held!) ──
+        eval_dur = float(
+            agent_eval_duration_s
+            if agent_eval_duration_s is not None
+            else self.twin_gate.agent_eval_duration_s
+        )
+        rule_report = eval_res["rule_report"]
+        rl_report = eval_res["rl_report"]
+        self.agent_statuses["Rule-Based Agent"]["last_score"] = rule_report.score_breakdown.final_score
+        self.agent_statuses["RL Agent"]["last_score"] = rl_report.score_breakdown.final_score
+        self.agent_statuses["Main Agent"]["last_decision"] = eval_res.get("decision_reason")
+        self.latest_result = {
+            "status": eval_res["status"],
+            "batch_id": batch_id,
+            "decision_id": eval_res.get("decision_id"),
+            "winning_agent": eval_res["winning_plan"].agent_type if eval_res.get("winning_plan") else None,
+            "winning_plan_id": eval_res["winning_plan"].plan_id if eval_res.get("winning_plan") else None,
+            "decision_reason": eval_res.get("decision_reason"),
+            "tie_broken_by_time": eval_res.get("tie_broken_by_time", False),
+            "rule_report": rule_report.to_dict(),
+            "rl_report": rl_report.to_dict(),
+            "rule_plan": eval_res["rule_plan"].to_dict(),
+            "rl_plan": eval_res["rl_plan"].to_dict(),
+            "commit_info": None,
+            "completed_at_ms": int(time.time() * 1000),
+        }
+
+        self.twin_gate.begin_agent_evaluation(
+            batch_id=batch_id,
+            order_ids=order_ids,
+            evaluation=eval_meta,
+        )
+        ok_stage2 = await _hold_stage(eval_dur)
+        if not ok_stage2:
+            self.twin_gate.finish_to_idle()
+            return {"status": "ABORTED", "batch_id": batch_id}
+
+        # ── Stage 3: Production Model Execution (Twin stays IDLE / Standby) ──
+        winning_plan = eval_res.get("winning_plan")
+        if winning_plan is None:
+            summary = await asyncio.to_thread(
+                self._commit_winning_plan_sync, orchestrator, batch_id, eval_res
+            )
+            self.twin_gate.finish_to_idle()
+            return summary
+
+        ok_live, _ = orchestrator.revalidate_plan(winning_plan)
+        if not ok_live:
+            summary = await asyncio.to_thread(
+                self._commit_winning_plan_sync, orchestrator, batch_id, eval_res
+            )
+            self.twin_gate.finish_to_idle()
+            return summary
+
+        self.twin_gate.begin_production_execution(
+            batch_id=batch_id,
+            order_ids=order_ids,
+            evaluation=eval_meta,
+        )
+        summary = await asyncio.to_thread(
+            self._commit_winning_plan_sync, orchestrator, batch_id, eval_res
+        )
+        if summary.get("commit_info") is None:
+            self.twin_gate.finish_to_idle()
+            return summary
+
+        if wait_for_production_completion:
+            total_balls = max(
+                1,
+                sum(sum(o.items.values()) for o in resolved_orders),
+            )
+            while True:
+                if _aborted():
+                    self.twin_gate.finish_to_idle()
+                    return summary
+                done_count = 0
+                filled_balls = 0
+                for o_spec in resolved_orders:
+                    o_obj = orchestrator.orders.get(o_spec.order_id)
+                    if o_obj is None or o_obj.state in ("COMPLETED", "CANCELLED", "FAILED"):
+                        done_count += 1
+                        filled_balls += sum(o_spec.items.values())
+                    else:
+                        bx = (
+                            orchestrator.boxes.get(o_obj.assigned_box_id)
+                            if o_obj.assigned_box_id
+                            else None
+                        )
+                        if bx is not None:
+                            filled_balls += int(bx.fill_count)
+                self.twin_gate.update_production_progress(
+                    int(round(min(1.0, filled_balls / total_balls) * 100))
+                )
+                if done_count >= len(resolved_orders):
+                    break
+                await asyncio.sleep(0.05)
+
+            self.twin_gate.finish_to_idle()
+            if self._running:
+                self.state = "WAITING_FOR_BATCH"
+
+        return summary
+
     def _on_production_batch_completed(self, outcome: Dict[str, Any]) -> None:
         """Invoked automatically by ProductionOrchestrator when all batch orders deliver."""
         batch_id = outcome["batch_id"]
@@ -516,15 +870,25 @@ class BatchPlanningCoordinator:
                         svc = get_ingestion_service()
                     except Exception:
                         svc = None
-                    await asyncio.to_thread(
-                        self.process_batch_sync,
-                        self._orchestrator,
-                        item["batch_id"],
-                        item.get("orders"),
-                        item.get("window_start_ms", 0),
-                        item.get("window_end_ms", 0),
-                        svc,
-                    )
+                    if self.enable_sequential_twin_gate:
+                        await self.process_batch_gated(
+                            orchestrator=self._orchestrator,
+                            batch_id=item["batch_id"],
+                            orders=item.get("orders"),
+                            window_start_ms=item.get("window_start_ms", 0),
+                            window_end_ms=item.get("window_end_ms", 0),
+                            ingestion_service=svc,
+                        )
+                    else:
+                        await asyncio.to_thread(
+                            self.process_batch_sync,
+                            self._orchestrator,
+                            item["batch_id"],
+                            item.get("orders"),
+                            item.get("window_start_ms", 0),
+                            item.get("window_end_ms", 0),
+                            svc,
+                        )
                 else:
                     self.last_heartbeat_ms = int(time.time() * 1000)
                     for entry in self.agent_statuses.values():
@@ -532,7 +896,8 @@ class BatchPlanningCoordinator:
             except Exception as exc:
                 logger.warning(f"BatchPlanningCoordinator tick error: {exc}")
                 self.state = "WAITING_FOR_BATCH"
-            await asyncio.sleep(0.5)
+                self.twin_gate.finish_to_idle()
+            await asyncio.sleep(0.25)
 
     def get_live_status(self) -> Dict[str, Any]:
         """Return full live dashboard snapshot for the Operations Agents tab."""

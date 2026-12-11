@@ -92,7 +92,7 @@ class SensorChannelBuffer:
         component_id: Optional[str] = None,
         noise_sigma: float = 0.0,
         small_bias: float = 0.0,
-        lag_alpha: float = 0.85,
+        lag_alpha: float = 0.65,
         non_negative: bool = True,
     ) -> None:
         self.asset_id = asset_id
@@ -241,6 +241,22 @@ class SensorChannelBuffer:
                 status = TelemetryStatus.STALE if is_stale else TelemetryStatus.FRESH
                 conf = 0.35 if is_stale else 0.98
             elif (
+                self.signal_id == "current_amps"
+                and abs(val_f) < 1e-6
+                and not has_drift
+                and not has_high_noise
+                and not has_delay
+                and (
+                    not isinstance(self._last_output, (int, float))
+                    or isinstance(self._last_output, bool)
+                    or float(self._last_output) < 0.02
+                )
+            ):
+                # Idle / stopped motor current reports clean zero once decayed
+                observed_val = 0.0
+                status = TelemetryStatus.STALE if is_stale else TelemetryStatus.FRESH
+                conf = 0.35 if is_stale else 0.98
+            elif (
                 self.signal_id in ("hopper_level", "hopper_fill_pct", "optical_ball_count")
                 and not has_drift
                 and not has_high_noise
@@ -251,17 +267,36 @@ class SensorChannelBuffer:
                 status = TelemetryStatus.STALE if is_stale else TelemetryStatus.FRESH
                 conf = 0.35 if is_stale else 0.99
             else:
-                # First-order sensor lag
+                # First-order sensor lag: capture acute upward fault spikes immediately,
+                # smooth downward recovery transitions, and damp normal jitter.
                 if isinstance(self._last_output, (int, float)) and not isinstance(self._last_output, bool):
-                    filtered = self.lag_alpha * val_f + (1.0 - self.lag_alpha) * float(self._last_output)
+                    prev_f = float(self._last_output)
+                    jump_thr = max(0.8, 5.0 * self.noise_sigma)
+                    if (val_f - prev_f) > jump_thr:
+                        eff_alpha = 1.0
+                    elif (prev_f - val_f) > jump_thr:
+                        eff_alpha = 0.50
+                    else:
+                        eff_alpha = self.lag_alpha
+                    filtered = eff_alpha * val_f + (1.0 - eff_alpha) * prev_f
                 else:
                     filtered = val_f
 
                 noise_mult = f.noise_multiplier if f else 1.0
-                noise = rng.gauss(0.0, self.noise_sigma * noise_mult) if self.noise_sigma > 0 else 0.0
+                is_idle_vib = (
+                    self.signal_id == "vibration_mms"
+                    and val_f <= 0.055
+                    and filtered <= 0.08
+                    and not has_drift
+                    and not has_high_noise
+                    and not has_delay
+                )
+                eff_sigma = (self.noise_sigma * 0.35) if is_idle_vib else (self.noise_sigma * noise_mult)
+                eff_bias = 0.0 if (is_idle_vib or (self.signal_id == "current_amps" and abs(val_f) < 1e-6)) else self.small_bias
+                noise = rng.gauss(0.0, eff_sigma) if eff_sigma > 0 else 0.0
                 # Bound noise to +/- 3 sigma so it never spikes wildly
-                if self.noise_sigma > 0:
-                    bound = 3.0 * self.noise_sigma * noise_mult
+                if eff_sigma > 0:
+                    bound = 3.0 * eff_sigma
                     noise = max(-bound, min(bound, noise))
 
                 drift = 0.0
@@ -272,7 +307,7 @@ class SensorChannelBuffer:
                     if abs(drift) > max(0.5, self.noise_sigma * 3.0):
                         is_drifted = True
 
-                observed_val = filtered + self.small_bias + noise + drift
+                observed_val = filtered + eff_bias + noise + drift
                 if self.non_negative:
                     observed_val = max(0.0, observed_val)
                 if self.unit in ("balls",):
@@ -571,6 +606,29 @@ class TelemetryIngestionService:
             }
 
         self._latest_assets = assets_out
+
+        obs_temps = [
+            (aid, float(adata["signals"]["temperature_c"]["value"]))
+            for aid, adata in assets_out.items()
+            if isinstance(adata.get("signals", {}).get("temperature_c", {}).get("value"), (int, float))
+            and not isinstance(adata["signals"]["temperature_c"]["value"], bool)
+            and math.isfinite(adata["signals"]["temperature_c"]["value"])
+        ]
+        if obs_temps:
+            hottest_aid, max_t = max(obs_temps, key=lambda x: x[1])
+            _, min_t = min(obs_temps, key=lambda x: x[1])
+            mean_t = sum(t for _, t in obs_temps) / len(obs_temps)
+            min_t_r = round(min_t, 2)
+            max_t_r = round(max_t, 2)
+            self._latest_fleet_health["mean_temperature_c"] = min(max_t_r, max(min_t_r, round(mean_t, 2)))
+            self._latest_fleet_health["min_temperature_c"] = min_t_r
+            self._latest_fleet_health["max_temperature_c"] = max_t_r
+            self._latest_fleet_health["hottest_asset_id"] = hottest_aid
+        else:
+            self._latest_fleet_health["mean_temperature_c"] = None
+            self._latest_fleet_health["min_temperature_c"] = None
+            self._latest_fleet_health["max_temperature_c"] = None
+            self._latest_fleet_health["hottest_asset_id"] = None
 
         # Keep legacy per-line telemetry buffers updated from the asset sensors
         for line_num, lt in self._lines.items():

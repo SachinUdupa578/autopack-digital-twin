@@ -199,6 +199,55 @@ def evaluate_plan_in_sandbox(
     initially_stopped = {
         aid for aid, st in sandbox.asset_states.items() if st.protected_stopped
     }
+    initially_faulted_or_latched: Set[str] = set()
+    for aid, st in sandbox.asset_states.items():
+        ac_0 = cal.asset_classes.get(st.asset_type)
+        crit_t0 = ac_0.thresholds["temperature_c"].critical if (ac_0 and "temperature_c" in ac_0.thresholds) else 95.0
+        crit_v0 = ac_0.thresholds["vibration_mms"].critical if (ac_0 and "vibration_mms" in ac_0.thresholds) else 8.0
+        crit_c0 = ac_0.thresholds["current_amps"].critical if (ac_0 and "current_amps" in ac_0.thresholds) else 999.0
+        b_ast = baseline.asset_states.get(aid, {})
+        if (
+            st.protected_stopped
+            or bool(st.latched_critical_metrics)
+            or st.jam_active
+            or st.chute_blocked
+            or st.motor_unavailable
+            or st.fault_state in ("CRITICAL", "PROTECTED_STOP", "UNAVAILABLE", "RESTORED_PENDING_APPROVAL")
+            or st.temperature_c >= crit_t0
+            or st.vibration_mms >= crit_v0
+            or st.current_amps >= crit_c0
+            or st.health_score < 35.0
+            or bool(b_ast.get("protected_stopped"))
+            or bool(b_ast.get("latched_critical_metrics"))
+            or b_ast.get("fault_state") in ("PROTECTED_STOP", "UNAVAILABLE", "RESTORED_PENDING_APPROVAL")
+        ):
+            initially_faulted_or_latched.add(aid)
+
+    used_lines: Set[int] = set()
+    used_assets: Set[str] = set(plan.asset_predictions.keys())
+    for al in getattr(plan, "allocations", []):
+        for ln in getattr(al, "line_sequence", []):
+            used_lines.add(int(ln))
+        for fa in getattr(al, "feed_assignments", []):
+            used_assets.add(fa.feed_asset_id)
+            used_lines.add(int(fa.line))
+    for ln in used_lines:
+        used_assets.add(f"L{ln}_PRODUCT_CONVEYOR")
+        used_assets.add(f"L{ln}_BOX_BRANCH")
+    if getattr(plan, "allocations", None):
+        used_assets.add("MAIN_BOX_CONVEYOR")
+
+    # Enforce strict pre-plan routing safety: used lines/conveyors/feeds must not be faulted/latched
+    if getattr(plan, "allocations", None) and "MAIN_BOX_CONVEYOR" in initially_faulted_or_latched:
+        violations.append("MAIN_BOX_CONVEYOR is faulted/stopped at baseline")
+    for ln in sorted(used_lines):
+        if (
+            ln in baseline.unavailable_lines
+            or f"L{ln}_PRODUCT_CONVEYOR" in initially_faulted_or_latched
+            or f"L{ln}_BOX_BRANCH" in initially_faulted_or_latched
+        ):
+            violations.append(f"Plan routes orders onto faulted/unavailable Line {ln}")
+
     start_states = {
         aid: {
             "health": float(st.health_score),
@@ -263,8 +312,11 @@ def evaluate_plan_in_sandbox(
     if len(sandbox.protection_events) > start_prot_count:
         new_events = sandbox.protection_events[start_prot_count:]
         for pev in new_events:
+            pev_aid = pev.get("asset_id")
+            if pev_aid not in used_assets and pev_aid in initially_faulted_or_latched:
+                continue
             violations.append(
-                f"Protection stop triggered in sandbox for {pev.get('asset_id')}: {pev.get('reason')}"
+                f"Protection stop triggered in sandbox for {pev_aid}: {pev.get('reason')}"
             )
 
     if not sandbox.ledger.verify_conservation():
@@ -273,6 +325,13 @@ def evaluate_plan_in_sandbox(
     # Combine sandbox end states with pre-plan peak estimates for affected assets
     combined_preds: Dict[str, AssetTrajectoryPrediction] = {}
     for aid, st in sandbox.asset_states.items():
+        is_used = aid in used_assets
+        was_pre_faulted = aid in initially_faulted_or_latched
+        if not is_used and was_pre_faulted:
+            # Pre-existing scenario/latched fault on an avoided line/asset must NOT
+            # classify a healthy bypass plan as UNSAFE or penalize its health score.
+            continue
+
         s0 = start_states[aid]
         pre_pred = plan.asset_predictions.get(aid)
         actual_deg = max(0.0, round(s0["health"] - float(st.health_score), 5))
@@ -280,6 +339,7 @@ def evaluate_plan_in_sandbox(
         ac = cal.asset_classes[st.asset_type]
         crit_t = ac.thresholds["temperature_c"].critical if "temperature_c" in ac.thresholds else 95.0
         crit_v = ac.thresholds["vibration_mms"].critical if "vibration_mms" in ac.thresholds else 8.0
+        crit_c = ac.thresholds["current_amps"].critical if "current_amps" in ac.thresholds else 999.0
         peak_t = max(float(st.temperature_c), pre_pred.peak_temp_c if pre_pred else float(st.temperature_c))
         peak_v = max(float(st.vibration_mms), pre_pred.peak_vibration_mms if pre_pred else float(st.vibration_mms))
         peak_c = max(float(st.current_amps), pre_pred.peak_current_amps if pre_pred else float(st.current_amps))
@@ -287,6 +347,7 @@ def evaluate_plan_in_sandbox(
             newly_stopped
             or peak_t >= crit_t
             or peak_v >= crit_v
+            or peak_c >= crit_c
             or st.health_score < 35.0
             or (pre_pred.violates_hard_limit if pre_pred else False)
         )

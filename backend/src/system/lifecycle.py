@@ -56,6 +56,7 @@ class SystemLifecycleManager:
         self._background_task: Optional[asyncio.Task] = None
         self._checks: List[ReadinessCheck] = self._build_checks()
         self._lock = asyncio.Lock()
+        self.enable_sequential_twin_gate: bool = True
 
     def _build_checks(self) -> List[ReadinessCheck]:
         return [
@@ -290,12 +291,23 @@ class SystemLifecycleManager:
 
         orch = get_orchestrator()
         try:
+            from ..scenarios.engine import get_live_scenario_controller
+            if get_live_scenario_controller().active_scenario is None and getattr(orch, "_active_live_scenario", None) is None:
+                recovered = orch.recover_all_orphaned_faults(reset_temps=True, persist=bool(orch.db_path))
+                if recovered > 0:
+                    from ..alarms.service import get_alarm_service
+                    get_alarm_service().clear_fault_alarms(orch.db_path)
+        except Exception as exc:
+            logger.warning(f"Orphaned fault cleanup warning at start: {exc}")
+        try:
             from ..api.routes.sessions import get_current_conditions_dict
             orch.apply_operating_conditions(get_current_conditions_dict())
         except Exception:
             pass
         orch.resume()
-        get_batch_planning_coordinator().start(orch)
+        coord = get_batch_planning_coordinator()
+        coord.enable_sequential_twin_gate = self.enable_sequential_twin_gate
+        coord.start(orch)
 
         self._state = SystemState.RUNNING
         self._state_changed_at = time.time()
@@ -363,6 +375,12 @@ class SystemLifecycleManager:
             await get_batch_planning_coordinator().stop()
         except Exception as e:
             failures.append(f"agent_coordinator: {e}")
+
+        try:
+            from .twin_gate import get_twin_execution_gate
+            get_twin_execution_gate().reset()
+        except Exception:
+            pass
 
         try:
             from ..outbox.processor import get_outbox_processor

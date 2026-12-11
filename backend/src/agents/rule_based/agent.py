@@ -281,9 +281,10 @@ class RuleBasedAgent:
                             vib = float(c_st.get("vibration_mms", c_st.get("vibration_mm_s", 0.5)))
                             vib_score = max(0.0, 1.0 - vib / 10.0)
                             stock_score = min(1.0, rem / 294.0)
-                            order_penalty = 0.24 * max(0, line_order_count[ln] - (1 if ln in lines_in_order else 0))
-                            load_penalty = min(0.6, line_ball_load[ln] / 120.0) + order_penalty
-                            consolidate_bonus = 0.14 if ln in lines_in_order else 0.0
+                            order_penalty = 0.52 * max(0, line_order_count[ln] - (1 if ln in lines_in_order else 0))
+                            prior_load = max(0, line_ball_load[ln] - (sum(q for l2, _, q in choices if l2 == ln)))
+                            load_penalty = min(0.55, prior_load / 100.0) + order_penalty
+                            consolidate_bonus = 0.28 if ln in lines_in_order else 0.0
                             tie_bias = -0.001 * ((ln - 1 + r_shift) % 3)
 
                             score = (

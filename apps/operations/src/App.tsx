@@ -4,6 +4,7 @@ import { auth } from './firebase'
 import { apiFetch, connectTwinWebSocket, WsConnectionStatus } from './api/client'
 import LoginModal from './components/auth/LoginModal'
 import DigitalTwin3DView from './components/twin/DigitalTwin3DView'
+import ExecutionPipelineBanner from './components/twin/ExecutionPipelineBanner'
 import AgentsDashboard from './components/agents/AgentsDashboard'
 import LiveExecutionPlanPanel from './components/plan/LiveExecutionPlanPanel'
 import HeaderAlertsDropdown from './components/alerts/HeaderAlertsDropdown'
@@ -21,6 +22,7 @@ import {
 import {
   buildLiveExecutionSnapshot,
   createExecutionTrackerState,
+  deriveDualModelViewState,
   ExecutionFeedEvent,
   ExecutionOrderView,
   MergedOrderView,
@@ -152,6 +154,7 @@ export default function App() {
   // Mechanical Simulation Audio (independent from Critical Alarm Audio)
   const [simAudioMuted, setSimAudioMuted] = useState(false)
   const simAudioMutedRef = useRef(false)
+  const prevAudioModelRef = useRef<string>('NONE')
   const prevBallIdsRef = useRef<Set<string> | null>(null)
   const prevBoxStatesRef = useRef<Map<string, string>>(new Map())
   const boxSoundSeededRef = useRef(false)
@@ -290,9 +293,24 @@ export default function App() {
             }
           }
 
-          // Mechanical click/tick cues on ball dispense & box departure
+          // Mechanical click/tick cues on ball dispense & box departure (driven by active model)
           const isRunningFrame = (state.system_state || systemState) === 'RUNNING'
-          const obsBalls: any[] = Array.isArray(state.observed_active_balls) ? state.observed_active_balls : []
+          const frameStage = String(state.execution_pipeline?.stage || 'IDLE').toUpperCase()
+          const activeModelKey = frameStage === 'TWIN_SIMULATING' ? 'DIGITAL_TWIN' : 'PRODUCTION'
+          if (prevAudioModelRef.current !== activeModelKey) {
+            prevAudioModelRef.current = activeModelKey
+            prevBallIdsRef.current = null
+            prevBoxStatesRef.current.clear()
+            boxSoundSeededRef.current = false
+          }
+          const audioFrame =
+            frameStage === 'TWIN_SIMULATING'
+              ? state.digital_twin_state || state
+              : state.production_state || state
+
+          const obsBalls: any[] = Array.isArray(audioFrame?.observed_active_balls)
+            ? audioFrame.observed_active_balls
+            : []
           const nextBallIds = new Set<string>(obsBalls.map((b: any) => String(b.ball_id)))
           if (prevBallIdsRef.current === null) {
             prevBallIdsRef.current = nextBallIds
@@ -307,7 +325,7 @@ export default function App() {
             }
           }
 
-          const obsBoxes: any[] = Array.isArray(state.observed_boxes) ? state.observed_boxes : []
+          const obsBoxes: any[] = Array.isArray(audioFrame?.observed_boxes) ? audioFrame.observed_boxes : []
           if (!boxSoundSeededRef.current && obsBoxes.length > 0) {
             obsBoxes.forEach((bx: any) => prevBoxStatesRef.current.set(bx.id, bx.state))
             boxSoundSeededRef.current = true
@@ -342,16 +360,27 @@ export default function App() {
     }
   }, [isAuthorizedOps])
 
-  // Continuous gear/motor hum scaled by active conveyor belt speed
+  const dualModel = useMemo(() => deriveDualModelViewState(twinState), [twinState])
+
+  // Continuous gear/motor hum scaled by active model conveyor belt speed
   useEffect(() => {
     const running = systemState === 'RUNNING' && isAuthorizedOps
-    const beltSpeed = computeEffectiveBeltSpeed(twinState, simState, running, telemetrySnap)
+    const isTwinSim = dualModel.pipeline.stage === 'TWIN_SIMULATING'
+    const isEvalHold = dualModel.pipeline.stage === 'AGENT_EVALUATING'
+    const beltSpeed = isEvalHold
+      ? 0
+      : computeEffectiveBeltSpeed(
+          dualModel.activeAudioModelData,
+          isTwinSim ? null : simState,
+          running,
+          isTwinSim ? null : telemetrySnap,
+        )
     updateMotorHum({
-      systemRunning: running,
+      systemRunning: running && !isEvalHold,
       conveyorSpeedMmS: beltSpeed,
       simMuted: simAudioMuted,
     })
-  }, [systemState, isAuthorizedOps, twinState, simState, telemetrySnap, simAudioMuted, audioEnabled])
+  }, [systemState, isAuthorizedOps, dualModel, simState, telemetrySnap, simAudioMuted, audioEnabled])
 
   const fetchState = useCallback(async () => {
     if (!isAuthorizedOps) return
@@ -541,11 +570,11 @@ export default function App() {
         wsActiveOrders: twinState?.active_orders,
         deliveries,
         simState,
-        twinState,
+        twinState: dualModel.productionData,
         agentsLive,
         simEvents,
       }),
-    [orders, twinState, deliveries, simState, agentsLive, simEvents],
+    [orders, twinState?.active_orders, deliveries, simState, dualModel.productionData, agentsLive, simEvents],
   )
 
   // Derive Live Execution Plan & Mid-Order Line Switches
@@ -553,7 +582,7 @@ export default function App() {
     const { activeOrders, newFeedEvents } = buildLiveExecutionSnapshot({
       orders: liveExecutionSourceOrders,
       simState,
-      twinState,
+      twinState: dualModel.productionData,
       agentsLive,
       simEvents,
       tracker: executionTrackerRef.current,
@@ -563,7 +592,7 @@ export default function App() {
     if (newFeedEvents.length > 0) {
       setExecutionFeed((prev) => [...newFeedEvents.slice().reverse(), ...prev].slice(0, 45))
     }
-  }, [liveExecutionSourceOrders, simState, twinState, agentsLive, simEvents])
+  }, [liveExecutionSourceOrders, simState, dualModel.productionData, agentsLive, simEvents])
 
   const startSystem = async () => {
     setSystemStarting(true)
@@ -760,9 +789,18 @@ export default function App() {
 
     await playMotorEngageCue()
     const running = systemState === 'RUNNING' && isAuthorizedOps
-    const beltSpeed = computeEffectiveBeltSpeed(twinState, simState, running, telemetrySnap)
+    const isTwinSim = dualModel.pipeline.stage === 'TWIN_SIMULATING'
+    const isEvalHold = dualModel.pipeline.stage === 'AGENT_EVALUATING'
+    const beltSpeed = isEvalHold
+      ? 0
+      : computeEffectiveBeltSpeed(
+          dualModel.activeAudioModelData,
+          isTwinSim ? null : simState,
+          running,
+          isTwinSim ? null : telemetrySnap,
+        )
     updateMotorHum({
-      systemRunning: running,
+      systemRunning: running && !isEvalHold,
       conveyorSpeedMmS: beltSpeed,
       simMuted: false,
     })
@@ -834,7 +872,7 @@ export default function App() {
       <TelemetryDrawer
         isOpen={isTelemetryDrawerOpen}
         onClose={() => setIsTelemetryDrawerOpen(false)}
-        twinData={twinState}
+        twinData={dualModel.productionData}
         telemetrySnap={telemetrySnap}
         wsStatus={wsStatus}
         userRole={currentRole}
@@ -1264,15 +1302,42 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Middle Row: Full-Width Unobstructed 3D Simulation Viewport */}
-                  <div className="w-full">
+                  {/* 3-Step Closed-Loop Pipeline Banner */}
+                  <ExecutionPipelineBanner
+                    pipeline={dualModel.pipeline}
+                    systemRunning={systemState === 'RUNNING'}
+                  />
+
+                  {/* Middle Row: Side-by-Side Dual 3D Viewports (Digital Twin vs. Production) */}
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                     <DigitalTwin3DView
-                      twinData={twinState}
+                      twinData={dualModel.digitalTwinData}
                       hoppers={hoppers}
                       systemRunning={systemState === 'RUNNING'}
                       wsStatus={wsStatus}
                       userRole={currentRole}
-                      heightClass="h-[460px] lg:h-[520px]"
+                      heightClass="h-[420px] lg:h-[460px]"
+                      modelTitle="DIGITAL TWIN MODEL"
+                      modelSubtitle="Virtual Simulation & Plan Testing"
+                      modelRole="DIGITAL_TWIN"
+                      statusBadgeText={dualModel.twinBadgeText}
+                      statusTone={dualModel.twinStatusTone}
+                      showLineControls={false}
+                      pipeline={dualModel.pipeline}
+                    />
+                    <DigitalTwin3DView
+                      twinData={dualModel.productionData}
+                      hoppers={hoppers}
+                      systemRunning={systemState === 'RUNNING'}
+                      wsStatus={wsStatus}
+                      userRole={currentRole}
+                      heightClass="h-[420px] lg:h-[460px]"
+                      modelTitle="PRODUCTION MODEL"
+                      modelSubtitle="Physical Factory Execution"
+                      modelRole="PRODUCTION"
+                      statusBadgeText={dualModel.productionBadgeText}
+                      statusTone={dualModel.productionStatusTone}
+                      showLineControls={true}
                     />
                   </div>
 
@@ -1282,6 +1347,7 @@ export default function App() {
                       <LiveExecutionPlanPanel
                         activeOrders={activeExecutionOrders}
                         feedEvents={executionFeed}
+                        pipeline={dualModel.pipeline}
                         onViewAllOrders={() => setActiveTab('orders')}
                       />
                     </div>
@@ -1301,7 +1367,7 @@ export default function App() {
 
                       <div className="flex-1 flex flex-col justify-between gap-3.5 overflow-y-auto pr-0.5">
                         {[1, 2, 3].map((line) => {
-                          const lineData = twinState?.lines?.[String(line)]
+                          const lineData = dualModel.productionData?.lines?.[String(line)]
                           const lineConv = telemetrySnap?.assets?.[`L${line}_PRODUCT_CONVEYOR`]
                           return (
                             <div

@@ -13,6 +13,29 @@ import {
   YAxis,
 } from 'recharts'
 import { apiFetch, WsConnectionStatus } from '../../api/client'
+import {
+  buildCompareSignalSeries,
+  buildMetricSeries,
+  buildThresholdGradientStops,
+  ChartPoint,
+  CompareChartPoint,
+  CompareSignalKey,
+  computeSystemTemperatureSummary,
+  computeThresholdYDomain,
+  DEFAULT_BUCKET_MS,
+  DEFAULT_CRITICAL_RED,
+  DEFAULT_NORMAL_BLUE,
+  DEFAULT_WARNING_ORANGE,
+  evaluateThresholdBand,
+  formatTime,
+  getThresholdDirection,
+  mergeCompareHistoryWithLive,
+  mergeComparePoint,
+  mergeDrilldownHistoryWithLive,
+  mergeDrilldownPoint,
+  MetricSignalKey,
+  toFiniteNumber,
+} from './telemetrySeries'
 
 interface MachineHealthProps {
   twinData?: any
@@ -31,67 +54,14 @@ const RANGE_SECONDS: Record<TimeRange, number> = {
   '30m': 1800,
 }
 
-const PRIMARY_BLUE = '#3B82F6'
+const PRIMARY_BLUE = DEFAULT_NORMAL_BLUE
 const LINE_BLUE_SERIES = {
   l1: '#3B82F6',
   l2: '#60A5FA',
   l3: '#93C5FD',
 }
-const WARNING_ORANGE = '#F97316'
-const CRITICAL_RED = '#EF4444'
-
-interface ChartPoint {
-  ts: number
-  timeLabel: string
-  vibration_mms: number | null
-  temperature_c: number | null
-  current_amps: number | null
-  conveyor_speed: number | null
-  hopper_fill_pct: number | null
-  dispenser_rate: number | null
-  optical_ball_count: number | null
-}
-
-interface CompareChartPoint {
-  ts: number
-  timeLabel: string
-  l1_vibration_mms: number | null
-  l2_vibration_mms: number | null
-  l3_vibration_mms: number | null
-  l1_temperature_c: number | null
-  l2_temperature_c: number | null
-  l3_temperature_c: number | null
-  l1_current_amps: number | null
-  l2_current_amps: number | null
-  l3_current_amps: number | null
-  l1_conveyor_speed: number | null
-  l2_conveyor_speed: number | null
-  l3_conveyor_speed: number | null
-}
-
-function formatTime(tsSec: number): string {
-  const d = new Date(tsSec * 1000)
-  return d.toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })
-}
-
-function createEmptyComparePoint(ts: number): CompareChartPoint {
-  return {
-    ts,
-    timeLabel: formatTime(ts),
-    l1_vibration_mms: null,
-    l2_vibration_mms: null,
-    l3_vibration_mms: null,
-    l1_temperature_c: null,
-    l2_temperature_c: null,
-    l3_temperature_c: null,
-    l1_current_amps: null,
-    l2_current_amps: null,
-    l3_current_amps: null,
-    l1_conveyor_speed: null,
-    l2_conveyor_speed: null,
-    l3_conveyor_speed: null,
-  }
-}
+const WARNING_ORANGE = DEFAULT_WARNING_ORANGE
+const CRITICAL_RED = DEFAULT_CRITICAL_RED
 
 export default function MachineHealth({
   twinData,
@@ -152,48 +122,25 @@ export default function MachineHealth({
   useEffect(() => {
     if (!selectedAssetId) return
     let active = true
+    setChartSeries([])
     setHistoryLoading(true)
     setHistoryError(null)
 
     const agg = timeRange === '30m' ? '10s' : 'raw'
     apiFetch<any[]>(
-      `/history?asset_id=${encodeURIComponent(selectedAssetId)}&range=${timeRange}&aggregation=${agg}&limit=1500`
+      `/history?asset_id=${encodeURIComponent(selectedAssetId)}&range=${timeRange}&aggregation=${agg}&limit=10000`
     )
       .then(rows => {
         if (!active) return
+        const nowSec = Date.now() / 1000
+        const cutoff = nowSec - RANGE_SECONDS[timeRange]
         if (!Array.isArray(rows) || rows.length === 0) {
-          setChartSeries([])
+          setChartSeries(prev => prev.filter(p => p.ts >= cutoff))
           return
         }
-        const byBucket = new Map<number, ChartPoint>()
-        rows.forEach(r => {
-          const ts = Math.floor(Number(r.ts))
-          let pt = byBucket.get(ts)
-          if (!pt) {
-            pt = {
-              ts,
-              timeLabel: formatTime(ts),
-              vibration_mms: null,
-              temperature_c: null,
-              current_amps: null,
-              conveyor_speed: null,
-              hopper_fill_pct: null,
-              dispenser_rate: null,
-              optical_ball_count: null,
-            }
-            byBucket.set(ts, pt)
-          }
-          const val = typeof r.value === 'number' ? r.value : null
-          if (r.signal === 'vibration_mms') pt.vibration_mms = val
-          else if (r.signal === 'temperature_c') pt.temperature_c = val
-          else if (r.signal === 'current_amps') pt.current_amps = val
-          else if (r.signal === 'conveyor_speed') pt.conveyor_speed = val
-          else if (r.signal === 'hopper_fill_pct') pt.hopper_fill_pct = val
-          else if (r.signal === 'dispenser_rate') pt.dispenser_rate = val
-          else if (r.signal === 'optical_ball_count') pt.optical_ball_count = val
-        })
-        const sorted = Array.from(byBucket.values()).sort((a, b) => a.ts - b.ts)
-        setChartSeries(sorted)
+        setChartSeries(prev =>
+          mergeDrilldownHistoryWithLive(rows, prev, cutoff, DEFAULT_BUCKET_MS),
+        )
       })
       .catch(err => {
         if (active) setHistoryError(err?.message || 'Failed to load telemetry history')
@@ -214,34 +161,27 @@ export default function MachineHealth({
     setCompareLoading(true)
 
     const agg = timeRange === '30m' ? '10s' : 'raw'
-    const lineAssets = ['L1_PRODUCT_CONVEYOR', 'L2_PRODUCT_CONVEYOR', 'L3_PRODUCT_CONVEYOR']
+    const lineAssets: Array<{ lineKey: 'l1' | 'l2' | 'l3'; aid: string }> = [
+      { lineKey: 'l1', aid: 'L1_PRODUCT_CONVEYOR' },
+      { lineKey: 'l2', aid: 'L2_PRODUCT_CONVEYOR' },
+      { lineKey: 'l3', aid: 'L3_PRODUCT_CONVEYOR' },
+    ]
     Promise.allSettled(
-      lineAssets.map(aid =>
-        apiFetch<any[]>(`/history?asset_id=${encodeURIComponent(aid)}&range=${timeRange}&aggregation=${agg}&limit=1500`)
+      lineAssets.map(({ aid }) =>
+        apiFetch<any[]>(`/history?asset_id=${encodeURIComponent(aid)}&range=${timeRange}&aggregation=${agg}&limit=10000`)
       )
     )
       .then(results => {
         if (!active) return
-        const byBucket = new Map<number, CompareChartPoint>()
-        results.forEach((res, idx) => {
-          if (res.status !== 'fulfilled' || !Array.isArray(res.value)) return
-          const linePrefix = `l${idx + 1}` as 'l1' | 'l2' | 'l3'
-          res.value.forEach(r => {
-            const ts = Math.floor(Number(r.ts))
-            let pt = byBucket.get(ts)
-            if (!pt) {
-              pt = createEmptyComparePoint(ts)
-              byBucket.set(ts, pt)
-            }
-            const val = typeof r.value === 'number' ? r.value : null
-            if (r.signal === 'vibration_mms') pt[`${linePrefix}_vibration_mms`] = val
-            else if (r.signal === 'temperature_c') pt[`${linePrefix}_temperature_c`] = val
-            else if (r.signal === 'current_amps') pt[`${linePrefix}_current_amps`] = val
-            else if (r.signal === 'conveyor_speed') pt[`${linePrefix}_conveyor_speed`] = val
-          })
-        })
-        const sorted = Array.from(byBucket.values()).sort((a, b) => a.ts - b.ts)
-        setCompareSeries(sorted)
+        const lineHistories = results.map((res, idx) => ({
+          lineKey: lineAssets[idx].lineKey,
+          rows: res.status === 'fulfilled' && Array.isArray(res.value) ? res.value : [],
+        }))
+        const nowSec = Date.now() / 1000
+        const cutoff = nowSec - RANGE_SECONDS[timeRange]
+        setCompareSeries(prev =>
+          mergeCompareHistoryWithLive(lineHistories, prev, cutoff, DEFAULT_BUCKET_MS),
+        )
       })
       .finally(() => {
         if (active) setCompareLoading(false)
@@ -252,70 +192,134 @@ export default function MachineHealth({
     }
   }, [viewMode, timeRange])
 
-  // Append live WebSocket / snapshot points in real time without discarding history
+  // Append live snapshot / WebSocket points in real time without discarding history or introducing null gaps
   useEffect(() => {
     const srcAssets = telemetrySnap?.assets || {}
-    const tsSec = Math.floor((telemetrySnap?.timestamp || Date.now() / 1000))
+    const tsSec = toFiniteNumber(telemetrySnap?.timestamp) ?? (Date.now() / 1000)
     const cutoff = tsSec - RANGE_SECONDS[timeRange]
 
     const a = srcAssets[selectedAssetId]
     if (a?.signals) {
       const sigs = a.signals
-      const nextPt: ChartPoint = {
-        ts: tsSec,
-        timeLabel: formatTime(tsSec),
-        vibration_mms: typeof sigs.vibration_mms?.value === 'number' ? sigs.vibration_mms.value : null,
-        temperature_c: typeof sigs.temperature_c?.value === 'number' ? sigs.temperature_c.value : null,
-        current_amps: typeof sigs.current_amps?.value === 'number' ? sigs.current_amps.value : null,
-        conveyor_speed: typeof sigs.conveyor_speed?.value === 'number' ? sigs.conveyor_speed.value : null,
-        hopper_fill_pct: typeof sigs.hopper_fill_pct?.value === 'number' ? sigs.hopper_fill_pct.value : null,
-        dispenser_rate: typeof sigs.dispenser_rate?.value === 'number' ? sigs.dispenser_rate.value : null,
-        optical_ball_count: typeof sigs.optical_ball_count?.value === 'number' ? sigs.optical_ball_count.value : null,
-      }
-      setChartSeries(prev => {
-        const filtered = prev.filter(p => p.ts >= cutoff)
-        const last = filtered[filtered.length - 1]
-        if (last && last.ts === tsSec) {
-          return [...filtered.slice(0, -1), nextPt]
-        }
-        return [...filtered, nextPt]
-      })
+      setChartSeries(prev =>
+        mergeDrilldownPoint(
+          prev,
+          {
+            ts: tsSec,
+            vibration_mms: toFiniteNumber(sigs.vibration_mms?.value),
+            temperature_c: toFiniteNumber(sigs.temperature_c?.value),
+            current_amps: toFiniteNumber(sigs.current_amps?.value),
+            conveyor_speed: toFiniteNumber(sigs.conveyor_speed?.value),
+            hopper_fill_pct: toFiniteNumber(sigs.hopper_fill_pct?.value),
+            dispenser_rate: toFiniteNumber(sigs.dispenser_rate?.value),
+            optical_ball_count: toFiniteNumber(sigs.optical_ball_count?.value),
+          },
+          cutoff,
+          DEFAULT_BUCKET_MS,
+        ),
+      )
     }
 
     const l1 = srcAssets.L1_PRODUCT_CONVEYOR?.signals
     const l2 = srcAssets.L2_PRODUCT_CONVEYOR?.signals
     const l3 = srcAssets.L3_PRODUCT_CONVEYOR?.signals
     if (l1 || l2 || l3) {
-      const nextCmp: CompareChartPoint = {
-        ts: tsSec,
-        timeLabel: formatTime(tsSec),
-        l1_vibration_mms: typeof l1?.vibration_mms?.value === 'number' ? l1.vibration_mms.value : null,
-        l2_vibration_mms: typeof l2?.vibration_mms?.value === 'number' ? l2.vibration_mms.value : null,
-        l3_vibration_mms: typeof l3?.vibration_mms?.value === 'number' ? l3.vibration_mms.value : null,
-        l1_temperature_c: typeof l1?.temperature_c?.value === 'number' ? l1.temperature_c.value : null,
-        l2_temperature_c: typeof l2?.temperature_c?.value === 'number' ? l2.temperature_c.value : null,
-        l3_temperature_c: typeof l3?.temperature_c?.value === 'number' ? l3.temperature_c.value : null,
-        l1_current_amps: typeof l1?.current_amps?.value === 'number' ? l1.current_amps.value : null,
-        l2_current_amps: typeof l2?.current_amps?.value === 'number' ? l2.current_amps.value : null,
-        l3_current_amps: typeof l3?.current_amps?.value === 'number' ? l3.current_amps.value : null,
-        l1_conveyor_speed: typeof l1?.conveyor_speed?.value === 'number' ? l1.conveyor_speed.value : null,
-        l2_conveyor_speed: typeof l2?.conveyor_speed?.value === 'number' ? l2.conveyor_speed.value : null,
-        l3_conveyor_speed: typeof l3?.conveyor_speed?.value === 'number' ? l3.conveyor_speed.value : null,
-      }
-      setCompareSeries(prev => {
-        const filtered = prev.filter(p => p.ts >= cutoff)
-        const last = filtered[filtered.length - 1]
-        if (last && last.ts === tsSec) {
-          return [...filtered.slice(0, -1), nextCmp]
-        }
-        return [...filtered, nextCmp]
-      })
+      setCompareSeries(prev =>
+        mergeComparePoint(
+          prev,
+          {
+            ts: tsSec,
+            l1_vibration_mms: toFiniteNumber(l1?.vibration_mms?.value),
+            l2_vibration_mms: toFiniteNumber(l2?.vibration_mms?.value),
+            l3_vibration_mms: toFiniteNumber(l3?.vibration_mms?.value),
+            l1_temperature_c: toFiniteNumber(l1?.temperature_c?.value),
+            l2_temperature_c: toFiniteNumber(l2?.temperature_c?.value),
+            l3_temperature_c: toFiniteNumber(l3?.temperature_c?.value),
+            l1_current_amps: toFiniteNumber(l1?.current_amps?.value),
+            l2_current_amps: toFiniteNumber(l2?.current_amps?.value),
+            l3_current_amps: toFiniteNumber(l3?.current_amps?.value),
+            l1_conveyor_speed: toFiniteNumber(l1?.conveyor_speed?.value),
+            l2_conveyor_speed: toFiniteNumber(l2?.conveyor_speed?.value),
+            l3_conveyor_speed: toFiniteNumber(l3?.conveyor_speed?.value),
+          },
+          cutoff,
+          DEFAULT_BUCKET_MS,
+        ),
+      )
     }
   }, [telemetrySnap, selectedAssetId, timeRange])
+
+  // Also merge higher-frequency WebSocket twinData updates into 500ms buckets cleanly
+  useEffect(() => {
+    const twinAssets = twinData?.assets || {}
+    const tsSec = toFiniteNumber(twinData?.timestamp)
+    if (tsSec === null) return
+    const cutoff = tsSec - RANGE_SECONDS[timeRange]
+
+    const a = twinAssets[selectedAssetId]
+    if (a) {
+      const lineMatch = /^L([123])_PRODUCT_CONVEYOR$/.exec(selectedAssetId)
+      const lineSpeed = lineMatch
+        ? toFiniteNumber(twinData?.lines?.[lineMatch[1]]?.conveyor_speed_mm_s)
+        : null
+      const hopperFillPct =
+        toFiniteNumber(a.hopper_fill_pct) ??
+        (typeof a.hopper_level === 'number' && typeof a.hopper_capacity === 'number' && a.hopper_capacity > 0
+          ? Number(((a.hopper_level / a.hopper_capacity) * 100).toFixed(3))
+          : null)
+      setChartSeries(prev =>
+        mergeDrilldownPoint(
+          prev,
+          {
+            ts: tsSec,
+            vibration_mms: toFiniteNumber(a.vibration_mms),
+            temperature_c: toFiniteNumber(a.temperature_c),
+            current_amps: toFiniteNumber(a.current_amps),
+            conveyor_speed: lineSpeed,
+            hopper_fill_pct: hopperFillPct,
+          },
+          cutoff,
+          DEFAULT_BUCKET_MS,
+        ),
+      )
+    }
+
+    const l1 = twinAssets.L1_PRODUCT_CONVEYOR
+    const l2 = twinAssets.L2_PRODUCT_CONVEYOR
+    const l3 = twinAssets.L3_PRODUCT_CONVEYOR
+    if (l1 || l2 || l3) {
+      setCompareSeries(prev =>
+        mergeComparePoint(
+          prev,
+          {
+            ts: tsSec,
+            l1_vibration_mms: toFiniteNumber(l1?.vibration_mms),
+            l2_vibration_mms: toFiniteNumber(l2?.vibration_mms),
+            l3_vibration_mms: toFiniteNumber(l3?.vibration_mms),
+            l1_temperature_c: toFiniteNumber(l1?.temperature_c),
+            l2_temperature_c: toFiniteNumber(l2?.temperature_c),
+            l3_temperature_c: toFiniteNumber(l3?.temperature_c),
+            l1_current_amps: toFiniteNumber(l1?.current_amps),
+            l2_current_amps: toFiniteNumber(l2?.current_amps),
+            l3_current_amps: toFiniteNumber(l3?.current_amps),
+            l1_conveyor_speed: toFiniteNumber(twinData?.lines?.['1']?.conveyor_speed_mm_s),
+            l2_conveyor_speed: toFiniteNumber(twinData?.lines?.['2']?.conveyor_speed_mm_s),
+            l3_conveyor_speed: toFiniteNumber(twinData?.lines?.['3']?.conveyor_speed_mm_s),
+          },
+          cutoff,
+          DEFAULT_BUCKET_MS,
+        ),
+      )
+    }
+  }, [twinData, selectedAssetId, timeRange])
 
   const selectedAsset = liveAssets[selectedAssetId]
   const selectedDef = assetDefs[selectedAssetId]
   const fleetHealth = telemetrySnap?.fleet_health || twinData?.fleet_health || assetsCatalog?.fleet_health
+  const systemTempSummary = useMemo(
+    () => computeSystemTemperatureSummary(liveAssets, fleetHealth),
+    [liveAssets, fleetHealth],
+  )
 
   const sigs = selectedAsset?.signals || {}
   const vibSig = sigs.vibration_mms
@@ -337,57 +341,56 @@ export default function MachineHealth({
     }
   }
 
-  const renderThresholdDot = (warnThr?: number, critThr?: number) => {
-    return (dotProps: any) => {
-      const { cx, cy, value, index } = dotProps
-      if (typeof cx !== 'number' || typeof cy !== 'number' || typeof value !== 'number') {
-        return <g key={`empty-${index}`} />
-      }
-      if (typeof critThr === 'number' && value >= critThr) {
-        return (
-          <circle
-            key={`crit-${index}`}
-            cx={cx}
-            cy={cy}
-            r={3.5}
-            fill={CRITICAL_RED}
-            stroke="#09090B"
-            strokeWidth={1.5}
-          />
-        )
-      }
-      if (typeof warnThr === 'number' && value >= warnThr) {
-        return (
-          <circle
-            key={`warn-${index}`}
-            cx={cx}
-            cy={cy}
-            r={3}
-            fill={WARNING_ORANGE}
-            stroke="#09090B"
-            strokeWidth={1.25}
-          />
-        )
-      }
-      return <g key={`ok-${index}`} />
-    }
-  }
-
   const renderMetricGraph = (
     title: string,
-    dataKey: keyof ChartPoint,
+    dataKey: MetricSignalKey,
     sigObj: any,
     unit: string,
     gradId: string,
   ) => {
-    const val = sigObj?.value
+    const direction = getThresholdDirection(dataKey)
+    const val = toFiniteNumber(sigObj?.value)
     const qual = sigObj?.quality || 'MISSING'
-    const warnThr = sigObj?.thresholds?.warning
-    const critThr = sigObj?.thresholds?.critical
-    const hasPoints = chartSeries.some(p => p[dataKey] !== null)
+    const warnThr =
+      toFiniteNumber(sigObj?.thresholds?.warning) ??
+      (dataKey === 'hopper_fill_pct' ? 20.0 : undefined)
+    const critThr =
+      toFiniteNumber(sigObj?.thresholds?.critical) ??
+      (dataKey === 'hopper_fill_pct' ? 10.0 : undefined)
+    const metricSeries = buildMetricSeries(chartSeries, dataKey)
+    const numericVals = metricSeries.map(p => p.value)
+    const hasPoints = numericVals.length > 0
+    const isRateOrSpeed = dataKey === 'conveyor_speed' || dataKey === 'dispenser_rate'
+    const yDomain = computeThresholdYDomain(numericVals, warnThr, critThr, {
+      forceZeroMin: isRateOrSpeed,
+      minPad: dataKey === 'temperature_c' ? 1.5 : dataKey === 'hopper_fill_pct' ? 2.0 : 0.4,
+      direction,
+      maxCap: dataKey === 'hopper_fill_pct' ? 100 : undefined,
+    })
 
-    const isCrit = typeof val === 'number' && typeof critThr === 'number' && val >= critThr
-    const isWarn = !isCrit && typeof val === 'number' && typeof warnThr === 'number' && val >= warnThr
+    const dataMin = hasPoints ? Math.min(...numericVals) : 0
+    const dataMax = hasPoints ? Math.max(...numericVals) : 0
+    const strokeGrad = buildThresholdGradientStops(
+      dataMin,
+      dataMax,
+      warnThr,
+      critThr,
+      direction,
+      PRIMARY_BLUE,
+    )
+    const areaBottom = typeof yDomain[0] === 'number' ? Math.min(yDomain[0], dataMin) : dataMin
+    const fillGrad = buildThresholdGradientStops(
+      areaBottom,
+      dataMax,
+      warnThr,
+      critThr,
+      direction,
+      PRIMARY_BLUE,
+    )
+    const strokeGradId = `${gradId}-stroke`
+    const fillGradId = `${gradId}-fill`
+
+    const { isWarn, isCrit } = evaluateThresholdBand(val, warnThr, critThr, direction)
 
     return (
       <div
@@ -404,7 +407,7 @@ export default function MachineHealth({
                   isCrit ? 'text-red-400' : isWarn ? 'text-orange-400' : 'text-[#FAFAFA]'
                 }`}
               >
-                {typeof val === 'number' ? val.toFixed(2) : '—'}
+                {val !== null ? val.toFixed(2) : '—'}
               </span>
               <span className="text-xs font-mono text-zinc-400">{unit}</span>
             </div>
@@ -436,17 +439,36 @@ export default function MachineHealth({
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartSeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+              <AreaChart data={metricSeries} margin={{ top: 10, right: 14, left: -10, bottom: 2 }}>
                 <defs>
-                  <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={PRIMARY_BLUE} stopOpacity={0.32} />
-                    <stop offset="95%" stopColor={PRIMARY_BLUE} stopOpacity={0.02} />
+                  <linearGradient id={strokeGradId} x1="0" y1="0" x2="0" y2="1">
+                    {strokeGrad.stops.map((st, i) => (
+                      <stop key={`s-${i}`} offset={st.offset} stopColor={st.color} stopOpacity={1} />
+                    ))}
+                  </linearGradient>
+                  <linearGradient id={fillGradId} x1="0" y1="0" x2="0" y2="1">
+                    {fillGrad.stops.map((st, i) => {
+                      const pct = parseFloat(st.offset)
+                      const op = Number.isFinite(pct)
+                        ? Number((0.28 - (pct / 100) * 0.25).toFixed(3))
+                        : 0.14
+                      return (
+                        <stop key={`f-${i}`} offset={st.offset} stopColor={st.color} stopOpacity={op} />
+                      )
+                    })}
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#222226" />
-                <XAxis dataKey="timeLabel" tick={{ fill: '#71717a', fontSize: 10 }} minTickGap={24} />
+                <XAxis
+                  dataKey="ts"
+                  type="number"
+                  domain={metricSeries.length > 1 ? ['dataMin', 'dataMax'] : ['auto', 'auto']}
+                  tickFormatter={(v) => formatTime(Number(v))}
+                  tick={{ fill: '#71717a', fontSize: 10 }}
+                  minTickGap={24}
+                />
                 <YAxis
-                  domain={dataKey === 'conveyor_speed' || dataKey === 'dispenser_rate' ? [0, 'auto'] : ['auto', 'auto']}
+                  domain={yDomain}
                   tick={{ fill: '#71717a', fontSize: 10 }}
                   width={42}
                 />
@@ -458,6 +480,7 @@ export default function MachineHealth({
                     fontSize: '11px',
                     fontFamily: 'monospace',
                   }}
+                  labelFormatter={(v) => formatTime(Number(v))}
                   formatter={(v: any) => [`${v ?? 'MISSING'} ${unit}`, title]}
                 />
                 <Legend wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace' }} />
@@ -479,14 +502,14 @@ export default function MachineHealth({
                 )}
                 <Area
                   type="monotone"
-                  dataKey={dataKey}
+                  dataKey="value"
                   name={`${title} (${unit})`}
-                  stroke={PRIMARY_BLUE}
+                  stroke={strokeGrad.isUniform ? strokeGrad.solidColor : `url(#${strokeGradId})`}
                   strokeWidth={2}
-                  fill={`url(#${gradId})`}
-                  dot={renderThresholdDot(warnThr, critThr)}
+                  fill={`url(#${fillGradId})`}
+                  dot={false}
                   activeDot={{ r: 4, fill: PRIMARY_BLUE, stroke: '#FAFAFA', strokeWidth: 1.5 }}
-                  connectNulls={false}
+                  connectNulls={true}
                   isAnimationActive={false}
                 />
               </AreaChart>
@@ -499,19 +522,52 @@ export default function MachineHealth({
 
   const renderCompareGraph = (
     title: string,
-    signalKey: 'vibration_mms' | 'temperature_c' | 'current_amps' | 'conveyor_speed',
+    signalKey: CompareSignalKey,
     unit: string,
   ) => {
     const l1Sig = liveAssets.L1_PRODUCT_CONVEYOR?.signals?.[signalKey]
     const l2Sig = liveAssets.L2_PRODUCT_CONVEYOR?.signals?.[signalKey]
     const l3Sig = liveAssets.L3_PRODUCT_CONVEYOR?.signals?.[signalKey]
-    const warnThr = l1Sig?.thresholds?.warning ?? l2Sig?.thresholds?.warning ?? l3Sig?.thresholds?.warning
-    const critThr = l1Sig?.thresholds?.critical ?? l2Sig?.thresholds?.critical ?? l3Sig?.thresholds?.critical
+    const warnThr =
+      toFiniteNumber(l1Sig?.thresholds?.warning) ??
+      toFiniteNumber(l2Sig?.thresholds?.warning) ??
+      toFiniteNumber(l3Sig?.thresholds?.warning) ??
+      undefined
+    const critThr =
+      toFiniteNumber(l1Sig?.thresholds?.critical) ??
+      toFiniteNumber(l2Sig?.thresholds?.critical) ??
+      toFiniteNumber(l3Sig?.thresholds?.critical) ??
+      undefined
 
-    const k1 = `l1_${signalKey}` as keyof CompareChartPoint
-    const k2 = `l2_${signalKey}` as keyof CompareChartPoint
-    const k3 = `l3_${signalKey}` as keyof CompareChartPoint
-    const hasPoints = compareSeries.some(p => p[k1] !== null || p[k2] !== null || p[k3] !== null)
+    const signalSeries = buildCompareSignalSeries(compareSeries, signalKey)
+    const l1Vals = signalSeries.map(p => p.l1).filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+    const l2Vals = signalSeries.map(p => p.l2).filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+    const l3Vals = signalSeries.map(p => p.l3).filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+    const cmpNumericVals = [...l1Vals, ...l2Vals, ...l3Vals]
+    const hasPoints = cmpNumericVals.length > 0
+    const cmpYDomain = computeThresholdYDomain(cmpNumericVals, warnThr, critThr, {
+      forceZeroMin: signalKey === 'conveyor_speed',
+      minPad: signalKey === 'temperature_c' ? 1.5 : 0.4,
+      direction: 'upper',
+    })
+
+    const l1Grad = l1Vals.length > 0
+      ? buildThresholdGradientStops(Math.min(...l1Vals), Math.max(...l1Vals), warnThr, critThr, 'upper', LINE_BLUE_SERIES.l1)
+      : { isUniform: true, solidColor: LINE_BLUE_SERIES.l1, stops: [] }
+    const l2Grad = l2Vals.length > 0
+      ? buildThresholdGradientStops(Math.min(...l2Vals), Math.max(...l2Vals), warnThr, critThr, 'upper', LINE_BLUE_SERIES.l2)
+      : { isUniform: true, solidColor: LINE_BLUE_SERIES.l2, stops: [] }
+    const l3Grad = l3Vals.length > 0
+      ? buildThresholdGradientStops(Math.min(...l3Vals), Math.max(...l3Vals), warnThr, critThr, 'upper', LINE_BLUE_SERIES.l3)
+      : { isUniform: true, solidColor: LINE_BLUE_SERIES.l3, stops: [] }
+
+    const l1GradId = `cmpStroke-${signalKey}-l1`
+    const l2GradId = `cmpStroke-${signalKey}-l2`
+    const l3GradId = `cmpStroke-${signalKey}-l3`
+
+    const l1Val = toFiniteNumber(l1Sig?.value)
+    const l2Val = toFiniteNumber(l2Sig?.value)
+    const l3Val = toFiniteNumber(l3Sig?.value)
 
     return (
       <div className="bg-[#111113] border border-[#27272A] rounded-2xl p-4 flex flex-col justify-between min-h-[268px] space-y-3">
@@ -522,15 +578,25 @@ export default function MachineHealth({
             </div>
             <div className="flex flex-wrap items-center gap-3 mt-1 text-xs font-mono">
               <span className="text-zinc-300">
-                L1: <strong className="text-[#FAFAFA]">{typeof l1Sig?.value === 'number' ? l1Sig.value.toFixed(2) : '—'}</strong>
+                L1: <strong className="text-[#FAFAFA]">{l1Val !== null ? l1Val.toFixed(2) : '—'}</strong>
               </span>
               <span className="text-zinc-300">
-                L2: <strong className="text-[#FAFAFA]">{typeof l2Sig?.value === 'number' ? l2Sig.value.toFixed(2) : '—'}</strong>
+                L2: <strong className="text-[#FAFAFA]">{l2Val !== null ? l2Val.toFixed(2) : '—'}</strong>
               </span>
               <span className="text-zinc-300">
-                L3: <strong className="text-[#FAFAFA]">{typeof l3Sig?.value === 'number' ? l3Sig.value.toFixed(2) : '—'}</strong>
+                L3: <strong className="text-[#FAFAFA]">{l3Val !== null ? l3Val.toFixed(2) : '—'}</strong>
               </span>
               <span className="text-zinc-500">{unit}</span>
+              {signalKey === 'temperature_c' && systemTempSummary.meanTempC !== null && (
+                <span className="text-zinc-400 border-l border-[#27272A] pl-2.5">
+                  Sys Mean: <strong className="text-[#FAFAFA]">{systemTempSummary.meanTempC.toFixed(1)} °C</strong>
+                  {systemTempSummary.maxTempC !== null && (
+                    <>
+                      {' · '}Peak: <strong className="text-zinc-200">{systemTempSummary.maxTempC.toFixed(1)} °C</strong>
+                    </>
+                  )}
+                </span>
+              )}
             </div>
           </div>
           <span className="text-[10px] font-mono text-zinc-500 uppercase">Blue Tonal Series</span>
@@ -545,11 +611,41 @@ export default function MachineHealth({
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={compareSeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+              <LineChart data={signalSeries} margin={{ top: 10, right: 14, left: -10, bottom: 2 }}>
+                <defs>
+                  {!l1Grad.isUniform && (
+                    <linearGradient id={l1GradId} x1="0" y1="0" x2="0" y2="1">
+                      {l1Grad.stops.map((st, i) => (
+                        <stop key={`l1-${i}`} offset={st.offset} stopColor={st.color} stopOpacity={1} />
+                      ))}
+                    </linearGradient>
+                  )}
+                  {!l2Grad.isUniform && (
+                    <linearGradient id={l2GradId} x1="0" y1="0" x2="0" y2="1">
+                      {l2Grad.stops.map((st, i) => (
+                        <stop key={`l2-${i}`} offset={st.offset} stopColor={st.color} stopOpacity={1} />
+                      ))}
+                    </linearGradient>
+                  )}
+                  {!l3Grad.isUniform && (
+                    <linearGradient id={l3GradId} x1="0" y1="0" x2="0" y2="1">
+                      {l3Grad.stops.map((st, i) => (
+                        <stop key={`l3-${i}`} offset={st.offset} stopColor={st.color} stopOpacity={1} />
+                      ))}
+                    </linearGradient>
+                  )}
+                </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#222226" />
-                <XAxis dataKey="timeLabel" tick={{ fill: '#71717a', fontSize: 10 }} minTickGap={24} />
+                <XAxis
+                  dataKey="ts"
+                  type="number"
+                  domain={signalSeries.length > 1 ? ['dataMin', 'dataMax'] : ['auto', 'auto']}
+                  tickFormatter={(v) => formatTime(Number(v))}
+                  tick={{ fill: '#71717a', fontSize: 10 }}
+                  minTickGap={24}
+                />
                 <YAxis
-                  domain={signalKey === 'conveyor_speed' ? [0, 'auto'] : ['auto', 'auto']}
+                  domain={cmpYDomain}
                   tick={{ fill: '#71717a', fontSize: 10 }}
                   width={42}
                 />
@@ -561,6 +657,7 @@ export default function MachineHealth({
                     fontSize: '11px',
                     fontFamily: 'monospace',
                   }}
+                  labelFormatter={(v) => formatTime(Number(v))}
                   formatter={(v: any, name: string) => [`${v ?? 'MISSING'} ${unit}`, name]}
                 />
                 <Legend wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace' }} />
@@ -582,34 +679,37 @@ export default function MachineHealth({
                 )}
                 <Line
                   type="monotone"
-                  dataKey={k1}
+                  dataKey="l1"
                   name="Line 1"
-                  stroke={LINE_BLUE_SERIES.l1}
+                  stroke={l1Grad.isUniform ? l1Grad.solidColor : `url(#${l1GradId})`}
                   strokeWidth={2}
-                  dot={renderThresholdDot(warnThr, critThr)}
-                  connectNulls={false}
+                  dot={false}
+                  activeDot={{ r: 4, fill: LINE_BLUE_SERIES.l1, stroke: '#FAFAFA', strokeWidth: 1.5 }}
+                  connectNulls={true}
                   isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
-                  dataKey={k2}
+                  dataKey="l2"
                   name="Line 2"
-                  stroke={LINE_BLUE_SERIES.l2}
+                  stroke={l2Grad.isUniform ? l2Grad.solidColor : `url(#${l2GradId})`}
                   strokeWidth={2}
                   strokeDasharray="6 3"
-                  dot={renderThresholdDot(warnThr, critThr)}
-                  connectNulls={false}
+                  dot={false}
+                  activeDot={{ r: 4, fill: LINE_BLUE_SERIES.l2, stroke: '#FAFAFA', strokeWidth: 1.5 }}
+                  connectNulls={true}
                   isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
-                  dataKey={k3}
+                  dataKey="l3"
                   name="Line 3"
-                  stroke={LINE_BLUE_SERIES.l3}
+                  stroke={l3Grad.isUniform ? l3Grad.solidColor : `url(#${l3GradId})`}
                   strokeWidth={2}
                   strokeDasharray="2 2"
-                  dot={renderThresholdDot(warnThr, critThr)}
-                  connectNulls={false}
+                  dot={false}
+                  activeDot={{ r: 4, fill: LINE_BLUE_SERIES.l3, stroke: '#FAFAFA', strokeWidth: 1.5 }}
+                  connectNulls={true}
                   isAnimationActive={false}
                 />
               </LineChart>
@@ -677,8 +777,8 @@ export default function MachineHealth({
         </div>
       </div>
 
-      {/* Fleet Health Summary Bar (never masks worst local asset) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+      {/* Fleet Health & Combined System Temperature Summary Bar */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 text-xs font-mono">
         <div className="bg-[#111113] border border-[#27272A] p-3.5 rounded-xl">
           <span className="text-zinc-500 uppercase text-[10px] block">Worst Local Asset Health</span>
           <span className={`text-xl font-bold mt-1 block ${
@@ -695,6 +795,20 @@ export default function MachineHealth({
             {fleetHealth?.mean_health != null ? `${Number(fleetHealth.mean_health).toFixed(1)}%` : '—'}
           </span>
           <span className="text-zinc-400 text-[11px] truncate block">Model: {fleetHealth?.model_version || 'health-model-v1.0.0'}</span>
+        </div>
+        <div className="bg-[#111113] border border-[#27272A] p-3.5 rounded-xl">
+          <span className="text-zinc-500 uppercase text-[10px] block">System Mean Temp</span>
+          <span className={`text-xl font-bold mt-1 block ${
+            (systemTempSummary.maxTempC ?? 0) >= 95 ? 'text-red-400' :
+            (systemTempSummary.maxTempC ?? 0) >= 65 ? 'text-orange-400' : 'text-[#FAFAFA]'
+          }`}>
+            {systemTempSummary.meanTempC !== null ? `${systemTempSummary.meanTempC.toFixed(1)} °C` : '—'}
+          </span>
+          <span className="text-zinc-400 text-[11px] truncate block">
+            {systemTempSummary.maxTempC !== null
+              ? `Peak: ${systemTempSummary.maxTempC.toFixed(1)} °C (${systemTempSummary.hottestAssetId || '—'})`
+              : 'Awaiting telemetry'}
+          </span>
         </div>
         <div className="bg-[#111113] border border-[#27272A] p-3.5 rounded-xl">
           <span className="text-zinc-500 uppercase text-[10px] block">Protected / Stopped</span>
@@ -760,6 +874,7 @@ export default function MachineHealth({
           <option value="temperature_c">Temperature Only</option>
           <option value="current_amps">Current Only</option>
           <option value="conveyor_speed">Conveyor Speed Only</option>
+          <option value="hopper_fill_pct">Hopper Level Only</option>
         </select>
       </div>
 
@@ -973,8 +1088,8 @@ export default function MachineHealth({
             {(sensorFilter === 'conveyor_speed' ||
               (sensorFilter === 'all_primary' && (sigs.conveyor_speed !== undefined || chartSeries.some(p => p.conveyor_speed !== null)))) &&
               renderMetricGraph('CONVEYOR SPEED', 'conveyor_speed', sigs.conveyor_speed, 'mm/s', 'gradSpd')}
-            {sensorFilter === 'all_primary' &&
-              (sigs.hopper_fill_pct !== undefined || chartSeries.some(p => p.hopper_fill_pct !== null)) &&
+            {(sensorFilter === 'hopper_fill_pct' ||
+              (sensorFilter === 'all_primary' && (sigs.hopper_fill_pct !== undefined || chartSeries.some(p => p.hopper_fill_pct !== null)))) &&
               renderMetricGraph('HOPPER LEVEL', 'hopper_fill_pct', sigs.hopper_fill_pct, '%', 'gradHop')}
             {sensorFilter === 'all_primary' &&
               (sigs.dispenser_rate !== undefined || chartSeries.some(p => p.dispenser_rate !== null)) &&

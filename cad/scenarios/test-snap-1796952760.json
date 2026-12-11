@@ -1,0 +1,98 @@
+{
+  "version": "1.0",
+  "sim_tick_us": 0,
+  "boxes": {
+    "BOX-01": {
+      "box_id": "BOX-01",
+      "capacity": 80,
+      "current_node": "node-storage",
+      "state": "STORAGE",
+      "balls": [],
+      "assigned_line": null
+    },
+    "BOX-02": {
+      "box_id": "BOX-02",
+      "capacity": 80,
+      "current_node": "node-storage",
+      "state": "STORAGE",
+      "balls": [],
+      "assigned_line": null
+    },
+    "BOX-03": {
+      "box_id": "BOX-03",
+      "capacity": 80,
+      "current_node": "node-storage",
+      "state": "STORAGE",
+      "balls": [],
+      "assigned_line": null
+    },
+    "BOX-04": {
+      "box_id": "BOX-04",
+      "capacity": 80,
+      "current_node": "node-storage",
+      "state": "STORAGE",
+      "balls": [],
+      "assigned_line": null
+    },
+    "BOX-05": {
+      "box_id": "BOX-05",
+      "capacity": 80,
+      "current_node": "node-storage",
+      "state": "STORAGE",
+      "balls": [],
+      "assigned_line": null
+    },
+    "BOX-06": {
+      "box_id": "BOX-06",
+      "capacity": 80,
+      "current_node": "node-storage",
+      "state": "STORAGE",
+      "balls": [],
+      "assigned_line": null
+    }
+  },
+  "thermal_states": {
+    "1": {
+      "motor_id": "PC1",
+      "t_motor_mdeg": 25000,
+      "t_ambient_mdeg": 25000,
+      "duty_ppm": 0,
+      "tripped": false,
+      "derated": false
+    },
+    "2": {
+      "motor_id": "PC2",
+      "t_motor_mdeg": 25000,
+      "t_ambient_mdeg": 25000,
+      "duty_ppm": 0,
+      "tripped": false,
+      "derated": false
+    },
+    "3": {
+      "motor_id": "PC3",
+      "t_motor_mdeg": 25000,
+      "t_ambient_mdeg": 25000,
+      "duty_ppm": 0,
+      "tripped": false,
+      "derated": false
+    }
+  },
+  "hoppers": {
+    "hopper-L1-P1": 294,
+    "hopper-L1-P2": 294,
+    "hopper-L1-P3": 294,
+    "hopper-L1-P4": 294,
+    "hopper-L2-P1": 294,
+    "hopper-L2-P2": 294,
+    "hopper-L2-P3": 294,
+    "hopper-L2-P4": 294,
+    "hopper-L3-P1": 294,
+    "hopper-L3-P2": 294,
+    "hopper-L3-P3": 294,
+    "hopper-L3-P4": 294
+  },
+  "active_agent": "rule_based",
+  "pending_batches_count": 0,
+  "orders_count": 0,
+  "created_at": 1796952760.2647831
+}

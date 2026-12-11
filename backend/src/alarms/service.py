@@ -576,6 +576,60 @@ class AlarmService:
         except Exception:
             pass
 
+    def clear_fault_alarms(self, db_path: Optional[str] = None) -> int:
+        """Clear in-memory & persisted fault alarms and pending protective approvals when healthy."""
+        target_db = db_path or self._db_path
+        fault_types = {
+            AlarmType.MOTOR_OVERHEAT.value,
+            AlarmType.MOTOR_HIGH_TEMP.value,
+            AlarmType.CRITICAL_VIBRATION.value,
+            AlarmType.HIGH_VIBRATION.value,
+            AlarmType.CRITICAL_OVERCURRENT.value,
+            AlarmType.MOTOR_OVERCURRENT.value,
+            AlarmType.CONVEYOR_FAULT.value,
+            AlarmType.DISPENSER_FAULT.value,
+            AlarmType.ASSET_PROTECTED_STOP.value,
+            AlarmType.SENSOR_TIMEOUT.value,
+        }
+        cleared = 0
+        now_s = time.time()
+        for aid, alarm in list(self._alarms.items()):
+            if alarm.alarm_type.value in fault_types and alarm.state in ("ACTIVE", "ACKNOWLEDGED"):
+                alarm.state = "CLEARED"
+                alarm.cleared_at = now_s
+                for k in [k for k, v in self._dedup.items() if v == aid]:
+                    del self._dedup[k]
+                cleared += 1
+
+        if target_db and Path(target_db).exists():
+            now_ms = int(now_s * 1000)
+            try:
+                conn = sqlite3.connect(target_db, timeout=10.0)
+                conn.execute("PRAGMA journal_mode=WAL")
+                placeholders = ",".join("?" for _ in fault_types)
+                cur = conn.execute(
+                    f"""UPDATE alarms
+                        SET state = 'CLEARED', is_active = 0, resolved_at = COALESCE(resolved_at, ?)
+                        WHERE (state IN ('ACTIVE', 'ACKNOWLEDGED') OR is_active = 1 OR resolved_at IS NULL)
+                          AND alarm_type IN ({placeholders})""",
+                    (now_ms, *sorted(fault_types)),
+                )
+                cleared = max(cleared, cur.rowcount or 0)
+                conn.execute(
+                    """UPDATE protective_actions
+                       SET status = 'APPROVED_RESTART',
+                           actor_id = COALESCE(actor_id, 'system-recovery'),
+                           actor_role = COALESCE(actor_role, 'system'),
+                           resolved_at = COALESCE(resolved_at, ?)
+                       WHERE status = 'PENDING_APPROVAL'""",
+                    (now_ms,),
+                )
+                conn.commit()
+                conn.close()
+            except Exception:
+                pass
+        return cleared
+
     def mark_protection_approved(self, asset_id: str, actor_id: str, actor_role: str) -> None:
         if not self._db_path or not Path(self._db_path).exists():
             return

@@ -30,6 +30,7 @@ from gymnasium import spaces
 from backend.src.agents.plan_builder import (
     assemble_candidate_plan,
     get_feed_availability_matrix,
+    is_line_unavailable_in_baseline,
 )
 from backend.src.agents.plan_contracts import (
     BatchBaselineSnapshot,
@@ -92,19 +93,7 @@ def extract_batch_state_vector(baseline: BatchBaselineSnapshot) -> np.ndarray:
             for aid in line_assets
         ]
         line_q = float(baseline.active_commitments.get("line_queues", {}).get(ln, 0))
-        conv_st = baseline.asset_states.get(f"L{ln}_PRODUCT_CONVEYOR", {})
-        branch_st = baseline.asset_states.get(f"L{ln}_BOX_BRANCH", {})
-        is_avail = (
-            0.0
-            if (
-                ln in baseline.unavailable_lines
-                or conv_st.get("protected_stopped")
-                or branch_st.get("protected_stopped")
-                or conv_st.get("fault_code")
-                or branch_st.get("fault_code")
-            )
-            else 1.0
-        )
+        is_avail = 0.0 if is_line_unavailable_in_baseline(baseline, ln) else 1.0
 
         vec[idx] = float(np.clip(min_stock_ratio, 0.0, 1.0))
         vec[3 + idx] = float(np.clip(sum(healths) / len(healths), 0.0, 1.0))
@@ -143,15 +132,7 @@ def compute_baseline_action_mask(
     mask = np.zeros(ACTION_DIM, dtype=bool)
     for action_idx in range(ACTION_DIM):
         pref_line = (action_idx // 4) + 1
-        conv_st = baseline.asset_states.get(f"L{pref_line}_PRODUCT_CONVEYOR", {})
-        br_st = baseline.asset_states.get(f"L{pref_line}_BOX_BRANCH", {})
-        if (
-            pref_line in baseline.unavailable_lines
-            or conv_st.get("protected_stopped")
-            or br_st.get("protected_stopped")
-            or conv_st.get("fault_code")
-            or br_st.get("fault_code")
-        ):
+        if is_line_unavailable_in_baseline(baseline, pref_line, avoid_assets=avoid_assets):
             continue
 
         # Check at least one needed SKU (or any SKU if checking idle batch) is eligible
@@ -168,7 +149,7 @@ def compute_baseline_action_mask(
     if not mask.any():
         # Safe fallback: unmask nominal/eco strategies on lines that aren't globally down
         for ln in (1, 2, 3):
-            if ln not in baseline.unavailable_lines:
+            if not is_line_unavailable_in_baseline(baseline, ln, avoid_assets=avoid_assets):
                 base = (ln - 1) * 4
                 mask[base: base + 4] = True
     if not mask.any():
@@ -240,12 +221,14 @@ def decode_action_to_plan(
                     float(baseline.asset_states.get(cid, {}).get("temperature_c", 26.0)),
                 )
                 temp_score = max(0.0, min(1.0, (80.0 - t_c) / 55.0))
-                # Apply preferred-line bias primarily for initial tie-breaking so healthy lines are never starved
+                # Consolidate SKUs within an order onto one healthy line when possible,
+                # while strongly distributing distinct orders across all healthy lines.
                 pref_bonus = (0.14 if line_order_count[ln] == 0 else 0.02) if ln == pref_line else 0.0
-                consolidate_bonus = (0.16 if ln in lines_in_order else 0.0) if balance_mode == 0 else 0.0
+                consolidate_bonus = (0.30 if balance_mode == 0 else 0.22) if ln in lines_in_order else 0.0
                 load_weight = 0.65 if balance_mode == 0 else 0.95
-                order_pen = 0.22 * max(0, line_order_count[ln] - (1 if ln in lines_in_order else 0))
-                load_pen = min(0.85, line_ball_load[ln] / 70.0) * load_weight + order_pen
+                order_pen = 0.52 * max(0, line_order_count[ln] - (1 if ln in lines_in_order else 0))
+                prior_load = max(0, line_ball_load[ln] - (sum(q for l2, _, q in choices if l2 == ln)))
+                load_pen = min(0.65, prior_load / 70.0) * load_weight + order_pen
 
                 score = 0.38 * min(f_h, c_h) + 0.25 * temp_score + pref_bonus + consolidate_bonus - load_pen
                 if score > best_score:

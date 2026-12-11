@@ -1,0 +1,239 @@
+{
+  "metadata": {
+    "format": "autopack",
+    "format_version": "1.0.0",
+    "project_name": "restart_safety_test_1796967219",
+    "exported_at": 1796967219.0908086,
+    "exported_iso": "2026-12-11T05:33:39Z",
+    "platform_version": "10.1.0"
+  },
+  "conditions": {
+    "ambient_temp_mdeg": 25000,
+    "nominal_dispense_rate": 10,
+    "nominal_conveyor_speed": 50.0,
+    "active_agent": "rule_based",
+    "clock_multiplier": 1.0,
+    "provisional_hold_timeout_s": 120.0
+  },
+  "path_graph": {
+    "nodes": [
+      {
+        "node_id": "node-storage",
+        "node_type": "NodeType.STORAGE",
+        "line": null
+      },
+      {
+        "node_id": "jct-branch-L1",
+        "node_type": "NodeType.JUNCTION",
+        "line": 1
+      },
+      {
+        "node_id": "jct-branch-L2",
+        "node_type": "NodeType.JUNCTION",
+        "line": 2
+      },
+      {
+        "node_id": "jct-branch-L3",
+        "node_type": "NodeType.JUNCTION",
+        "line": 3
+      },
+      {
+        "node_id": "terminal-sink",
+        "node_type": "NodeType.SINK",
+        "line": null
+      },
+      {
+        "node_id": "fill-L1",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 1
+      },
+      {
+        "node_id": "fill-L2",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 2
+      },
+      {
+        "node_id": "fill-L3",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 3
+      }
+    ],
+    "edges": [
+      {
+        "edge_id": "e-storage-L1",
+        "from_node": "node-storage",
+        "to_node": "jct-branch-L1",
+        "speed_mm_s": 75.0,
+        "capacity": 2,
+        "length_mm": 55.0
+      },
+      {
+        "edge_id": "e-main-L1-L2",
+        "from_node": "jct-branch-L1",
+        "to_node": "jct-branch-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 57.0
+      },
+      {
+        "edge_id": "e-main-L2-L3",
+        "from_node": "jct-branch-L2",
+        "to_node": "jct-branch-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 57.0
+      },
+      {
+        "edge_id": "e-main-L3-sink",
+        "from_node": "jct-branch-L3",
+        "to_node": "terminal-sink",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 18.0
+      },
+      {
+        "edge_id": "e-br1-enter",
+        "from_node": "jct-branch-L1",
+        "to_node": "fill-L1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br1-return",
+        "from_node": "fill-L1",
+        "to_node": "jct-branch-L1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br2-enter",
+        "from_node": "jct-branch-L2",
+        "to_node": "fill-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br3-enter",
+        "from_node": "jct-branch-L3",
+        "to_node": "fill-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br3-return",
+        "from_node": "fill-L3",
+        "to_node": "jct-branch-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br2-return",
+        "from_node": "fill-L2",
+        "to_node": "jct-branch-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      }
+    ]
+  },
+  "inventory": {
+    "hoppers": {
+      "hopper-L1-P1": 213,
+      "hopper-L1-P2": 216,
+      "hopper-L1-P3": 169,
+      "hopper-L1-P4": 244,
+      "hopper-L2-P1": 157,
+      "hopper-L2-P2": 182,
+      "hopper-L2-P3": 207,
+      "hopper-L2-P4": 205,
+      "hopper-L3-P1": 209,
+      "hopper-L3-P2": 174,
+      "hopper-L3-P3": 221,
+      "hopper-L3-P4": 160
+    },
+    "total_balls": 2357,
+    "conservation_verified": true
+  },
+  "orders": [
+    {
+      "order_id": "acceptance-80ball-order",
+      "state": "COMPLETED",
+      "completed_at": 1796967144.244886
+    },
+    {
+      "invoice_ref": "INV-ord-c6721cbad74c",
+      "order_id": "ord-c6721cbad74c",
+      "order_type": "rush",
+      "base_price_paise": 550000,
+      "guest_display_id": null,
+      "batch_id": "batch_271757bc17",
+      "total_paise": 660000,
+      "idempotency_key": "tx-demo-1796967138829790200",
+      "total_qty": 20,
+      "can_cancel": true,
+      "customer_id": "yjWSXaH0BH31bEPnQ2qxvj5hGDfQ",
+      "total_inr": 6600.0,
+      "unloaded_cycle_time_us": 17000000,
+      "estimated_completion_at_ms": 1796967170845,
+      "created_at": 1796967138845,
+      "customer_status": "Order Placed",
+      "surcharge_paise": 110000,
+      "items": {
+        "P3": 5,
+        "P2": 5,
+        "P4": 5,
+        "P1": 5
+      },
+      "firebase_uid": "yjWSXaH0BH31bEPnQ2qxvj5hGDfQ",
+      "state": "ACCEPTED",
+      "deadline_us": 19550000
+    }
+  ],
+  "wallets": [
+    {
+      "balance_paise": 980000,
+      "customer_id": "7uICQVf4jbaFcqbwGA4mUxhgmlxk",
+      "updated_at": 1796967191.4258845,
+      "version": 2,
+      "created_at": 1796967191.3882017,
+      "balance_inr": 9800.0
+    },
+    {
+      "balance_paise": 1000000,
+      "customer_id": "83noX1cAAuih4ZWXLAiQaQ7UxkRp",
+      "updated_at": 1796967162.4006617,
+      "version": 3,
+      "created_at": 1796967162.2908359,
+      "balance_inr": 10000.0
+    },
+    {
+      "balance_paise": 1300000,
+      "customer_id": "Joa6IeUQ4KxjdTcbJZXAoLkBj9l9",
+      "updated_at": 1796967164.5505533,
+      "version": 2,
+      "created_at": 1796967164.5218682,
+      "balance_inr": 13000.0
+    },
+    {
+      "balance_paise": 910000,
+      "customer_id": "forIMv2n7JeuNgIXB20oGfvCMYwI",
+      "updated_at": 1796967147.7422786,
+      "version": 2,
+      "created_at": 1796967147.6997166,
+      "balance_inr": 9100.0
+    },
+    {
+      "balance_paise": 1000000,
+      "customer_id": "yjWSXaH0BH31bEPnQ2qxvj5hGDfQ",
+      "updated_at": 1796967145.4536428,
+      "version": 3,
+      "created_at": 1796967138.7811184,
+      "balance_inr": 10000.0
+    }
+  ]
+}

@@ -43,11 +43,11 @@
       "wear_rate_curr_coeff": 0.55,
       "wear_per_cycle": 0.002,
       "noise_sigma": {
-        "temperature_c": 0.18,
-        "vibration_mms": 0.06,
-        "current_amps": 0.04,
-        "hopper_level": 0.25,
-        "dispenser_rate": 0.15
+        "temperature_c": 0.08,
+        "vibration_mms": 0.015,
+        "current_amps": 0.015,
+        "hopper_level": 0.0,
+        "dispenser_rate": 0.05
       },
       "thresholds": {
         "temperature_c": { "warning": 65.0, "error": 80.0, "critical": 95.0, "reset": 70.0 },
@@ -84,10 +84,10 @@
       "wear_rate_curr_coeff": 0.45,
       "wear_per_cycle": 0.001,
       "noise_sigma": {
-        "temperature_c": 0.20,
-        "vibration_mms": 0.08,
-        "current_amps": 0.05,
-        "conveyor_speed": 0.35
+        "temperature_c": 0.08,
+        "vibration_mms": 0.02,
+        "current_amps": 0.02,
+        "conveyor_speed": 0.15
       },
       "thresholds": {
         "temperature_c": { "warning": 65.0, "error": 80.0, "critical": 95.0, "reset": 70.0 },
@@ -123,10 +123,10 @@
       "wear_rate_curr_coeff": 0.40,
       "wear_per_cycle": 0.001,
       "noise_sigma": {
-        "temperature_c": 0.20,
-        "vibration_mms": 0.08,
-        "current_amps": 0.06,
-        "conveyor_speed": 0.35
+        "temperature_c": 0.08,
+        "vibration_mms": 0.02,
+        "current_amps": 0.025,
+        "conveyor_speed": 0.15
       },
       "thresholds": {
         "temperature_c": { "warning": 65.0, "error": 80.0, "critical": 95.0, "reset": 70.0 },
@@ -163,11 +163,11 @@
       "wear_rate_curr_coeff": 0.48,
       "wear_per_cycle": 0.0025,
       "noise_sigma": {
-        "temperature_c": 0.18,
-        "vibration_mms": 0.07,
-        "current_amps": 0.04,
-        "conveyor_speed": 0.35,
-        "box_position_mm": 0.20
+        "temperature_c": 0.08,
+        "vibration_mms": 0.018,
+        "current_amps": 0.015,
+        "conveyor_speed": 0.15,
+        "box_position_mm": 0.10
       },
       "thresholds": {
         "temperature_c": { "warning": 65.0, "error": 80.0, "critical": 95.0, "reset": 70.0 },

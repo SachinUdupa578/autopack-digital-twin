@@ -1,10 +1,12 @@
 """What-If & Live Scenario Library API routes."""
 from __future__ import annotations
 
+import time
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 
+from ...agents.coordinator import get_batch_planning_coordinator
 from ...alarms.service import get_alarm_service
 from ...orchestrator.instance import get_orchestrator
 from ...scenarios.engine import (
@@ -13,6 +15,7 @@ from ...scenarios.engine import (
     get_whatif_engine,
 )
 from ...security import require_roles
+from ...system.lifecycle import get_lifecycle_manager
 from ...telemetry.ingestion import get_ingestion_service
 
 router = APIRouter(prefix="/scenarios", tags=["scenarios"])
@@ -52,6 +55,9 @@ async def apply_live_scenario(
     orch = get_orchestrator()
     ing = get_ingestion_service()
     alarm_svc = get_alarm_service()
+    lifecycle = get_lifecycle_manager()
+    coord = get_batch_planning_coordinator()
+    use_gate = bool(lifecycle.is_running and lifecycle.enable_sequential_twin_gate and coord._running)
 
     try:
         res = ctrl.apply_live_scenario(
@@ -61,11 +67,24 @@ async def apply_live_scenario(
             target_asset_id=req.target_asset_id,
             actor_id=user.get("uid", "operator"),
             actor_role=user.get("role", "operator"),
+            defer_demand_to_coordinator=use_gate,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     except RuntimeError as exc:
         raise HTTPException(status_code=409, detail=str(exc))
+
+    deferred = res.pop("deferred_orders", None)
+    if deferred:
+        now_ms = int(time.time() * 1000)
+        batch_id = f"scen_batch_{now_ms % 1000000}"
+        coord.enqueue_frozen_batch(
+            batch_id=batch_id,
+            window_start_ms=now_ms,
+            window_end_ms=now_ms,
+            orders=deferred,
+        )
+        res["gated_batch_id"] = batch_id
 
     alarm_svc.check_conditions(orch, ingestion_service=ing)
     return res

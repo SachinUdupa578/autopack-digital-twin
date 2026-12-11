@@ -214,6 +214,7 @@ class AssetGroundTruth:
     current_amps: float = 0.0
     health_score: float = 100.0
     cumulative_operating_s: float = 0.0
+    continuous_run_s: float = 0.0
     start_stop_cycles: int = 0
     fault_state: str = "NORMAL"  # NORMAL | WARNING | DEGRADED | PROTECTED_STOP | RESTORED_PENDING_APPROVAL | UNAVAILABLE
     protected_stopped: bool = False
@@ -229,6 +230,8 @@ class AssetGroundTruth:
     speed_deviation_factor: float = 1.0
     scenario_warning: bool = False
     scenario_warning_reason: Optional[str] = None
+    latched_critical_metrics: Dict[str, float] = field(default_factory=dict)
+    _latch_phase: float = 0.0
     dispensed_count: int = 0
     optical_count: int = 0
     hopper_level: Optional[int] = None
@@ -258,6 +261,7 @@ class AssetGroundTruth:
             "current_amps": round(self.current_amps, 3),
             "health_score": round(self.health_score, 4),
             "cumulative_operating_s": round(self.cumulative_operating_s, 2),
+            "continuous_run_s": round(self.continuous_run_s, 2),
             "start_stop_cycles": self.start_stop_cycles,
             "fault_state": self.fault_state,
             "protected_stopped": self.protected_stopped,
@@ -270,6 +274,7 @@ class AssetGroundTruth:
             "chute_blocked": self.chute_blocked,
             "misfeed_active": self.misfeed_active,
             "motor_unavailable": self.motor_unavailable,
+            "latched_critical_metrics": dict(self.latched_critical_metrics),
             "dispensed_count": self.dispensed_count,
             "optical_count": self.optical_count,
             "hopper_level": self.hopper_level,
@@ -373,21 +378,29 @@ def step_asset_physics(
 
     if running_now:
         state.cumulative_operating_s += dt_s
+        if dt_s > 0:
+            state.continuous_run_s += dt_s
         if state.asset_type in ("production_conveyor", "main_conveyor", "transfer_branch"):
             state.conveyor_position_mm = (state.conveyor_position_mm + state.actual_speed * dt_s) % 1000.0
+    elif dt_s > 0:
+        state.continuous_run_s *= math.exp(-dt_s / 60.0)
+        if state.continuous_run_s < 0.01:
+            state.continuous_run_s = 0.0
 
-    # 1. Coupled Motor Current (A)
+    sustained_factor = min(1.0, max(0.0, (state.continuous_run_s - 180.0) / 1800.0))
+
+    # 1. Coupled Motor Current (A) with smooth electromechanical inertia
     severe_overload = (not is_blocked_state) and (state.mechanical_resistance >= 2.5)
     if is_blocked_state or (not running_now and not state.jam_active and not state.chute_blocked and not severe_overload):
-        state.current_amps = 0.0
+        target_current = 0.0
     else:
         speed_ratio = state.actual_speed / max(1e-6, cal.nominal_speed_or_rate)
         wear_ratio = max(0.0, (100.0 - state.health_score) / 100.0)
-        wear_drag = 1.0 + 0.35 * wear_ratio
+        wear_drag = 1.0 + 0.35 * wear_ratio + 0.22 * sustained_factor * max(0.5, state.load_ratio)
         eff_load = max(0.05, state.load_ratio) * max(0.5, state.mechanical_resistance)
         if state.jam_active or state.chute_blocked or severe_overload:
             # Rotor stalled / locked-rotor / acute overload current surge
-            state.current_amps = min(
+            target_current = min(
                 cal.stall_current_a * 1.15,
                 max(
                     cal.thresholds["current_amps"].critical * 1.08,
@@ -399,43 +412,106 @@ def step_asset_physics(
             dynamic_load_a = (cal.rated_current_a - cal.no_load_current_a) * min(
                 2.0, eff_load * max(0.25, speed_ratio) * wear_drag
             )
-            state.current_amps = min(
+            target_current = min(
                 cal.stall_current_a * 1.2,
                 cal.no_load_current_a * (0.4 + 0.6 * active_drive) + dynamic_load_a,
             )
 
+    if state.motor_unavailable or (is_blocked_state and "current_amps" not in state.latched_critical_metrics):
+        state.current_amps = 0.0
+    elif state.jam_active or state.chute_blocked or severe_overload:
+        state.current_amps = target_current
+    elif dt_s > 0:
+        curr_tau = 1.5 if target_current >= state.current_amps else 1.2
+        state.current_amps = target_current + (state.current_amps - target_current) * math.exp(-dt_s / curr_tau)
+        if target_current == 0.0 and state.current_amps < 0.01:
+            state.current_amps = 0.0
+    else:
+        state.current_amps = target_current
+
     # 2. Coupled Thermal Rise / Cooling (°C)
-    # P_loss ~ I^2 => T_eq = T_ambient + delta_T_rated * (I / I_rated)^2 / cooling_factor
+    # P_loss ~ I^2 => T_eq = T_ambient + delta_T_rated * (I / I_rated)^2 / cooling_factor + thermal soak
     i_ratio = state.current_amps / max(1e-6, cal.rated_current_a)
     cooling = max(0.2, state.cooling_factor)
-    t_eq = state.ambient_temp_c + (cal.rated_delta_t_c * (i_ratio ** 2)) / cooling
+    thermal_soak_c = (
+        10.0 * sustained_factor * min(1.2, max(0.3, state.load_ratio))
+        if running_now
+        else 0.0
+    )
+    t_eq = state.ambient_temp_c + (cal.rated_delta_t_c * (i_ratio ** 2)) / cooling + thermal_soak_c
     if (not is_blocked_state) and state.cooling_factor < 0.5 and state.ambient_temp_c >= 38.0:
         # Gradual overheating fault sustains motor temperature inside warning thermal band
         t_eq = max(t_eq, 72.0)
     if dt_s > 0:
         tau = max(1.0, cal.thermal_tau_s)
+        # Idle / unloaded passive + fan cooling recovers smoothly without stalling for 20+ minutes
+        if t_eq < state.temperature_c and (not running_now) and state.cooling_factor >= 0.8:
+            tau = min(tau, 60.0)
         exp_factor = math.exp(-dt_s / tau)
         state.temperature_c = t_eq + (state.temperature_c - t_eq) * exp_factor
 
-    # 3. Coupled Vibration (mm/s RMS)
+    # 3. Coupled Vibration (mm/s RMS) with smooth mechanical inertia
     wear_ratio = max(0.0, (100.0 - state.health_score) / 100.0)
     severe_imbalance = (not is_blocked_state) and (state.imbalance_factor >= 1.5)
     if is_blocked_state or (not running_now and not state.jam_active and not severe_imbalance):
-        state.vibration_mms = 0.05
+        target_vib = 0.05
     elif state.jam_active:
-        state.vibration_mms = (
+        target_vib = max(
+            cal.thresholds["vibration_mms"].critical * 1.08,
             cal.base_vibration_mms * 2.2
             + cal.wear_vibration_gain * (wear_ratio + state.imbalance_factor)
-            + 3.6
+            + 3.6,
         )
     else:
         speed_ratio = 1.0 if (severe_imbalance and not running_now) else max(0.1, state.actual_speed / max(1e-6, cal.nominal_speed_or_rate))
-        state.vibration_mms = (
+        sustained_vib = 0.9 * sustained_factor * max(0.4, state.load_ratio)
+        target_vib = (
             cal.base_vibration_mms * (speed_ratio ** 1.3)
             + cal.load_vibration_gain * state.load_ratio * speed_ratio
             + cal.wear_vibration_gain * (wear_ratio + state.imbalance_factor) * (speed_ratio ** 1.4)
             + 2.8 * max(0.0, state.mechanical_resistance - 1.0)
+            + sustained_vib
         )
+
+    if state.motor_unavailable:
+        state.vibration_mms = 0.05
+    elif state.jam_active or severe_imbalance:
+        state.vibration_mms = target_vib
+    elif dt_s > 0:
+        vib_tau = 1.5 if target_vib >= state.vibration_mms else 2.5
+        state.vibration_mms = target_vib + (state.vibration_mms - target_vib) * math.exp(-dt_s / vib_tau)
+        if target_vib <= 0.051 and abs(state.vibration_mms - 0.05) < 0.005:
+            state.vibration_mms = 0.05
+    else:
+        state.vibration_mms = target_vib
+
+    # 3b. Enforce latched critical metrics while a critical what-if scenario remains active
+    if state.latched_critical_metrics:
+        state._latch_phase = (state._latch_phase + max(0.1, dt_s)) % (2.0 * math.pi * 100.0)
+        wave = math.sin(state._latch_phase * 0.8)
+        for sig_name, target_val in state.latched_critical_metrics.items():
+            thr = cal.thresholds.get(sig_name)
+            if not thr:
+                continue
+            if sig_name == "temperature_c":
+                floor = thr.critical + 1.5
+                center = max(thr.critical + 2.5, float(target_val))
+                amp = 0.45
+            elif sig_name == "vibration_mms":
+                floor = thr.critical * 1.04
+                center = max(thr.critical * 1.10, float(target_val))
+                amp = thr.critical * 0.025
+            elif sig_name == "current_amps":
+                floor = thr.critical * 1.04
+                center = max(thr.critical * 1.08, float(target_val))
+                amp = thr.critical * 0.02
+            else:
+                floor = thr.critical * 1.04
+                center = max(thr.critical * 1.08, float(target_val))
+                amp = thr.critical * 0.02
+            latched_val = max(floor, center + amp * wave)
+            current_val = float(getattr(state, sig_name, 0.0))
+            setattr(state, sig_name, max(current_val, latched_val))
 
     # 4. Monotonic Health Degradation (bounded, non-increasing; 0 wear when safely idle)
     warn_temp = cal.thresholds["temperature_c"].warning
@@ -498,7 +574,8 @@ def step_asset_physics(
             state.escalated_zone = None
         state.actual_speed = 0.0
         state.duty_cycle = 0.0
-        state.current_amps = 0.0
+        if "current_amps" not in state.latched_critical_metrics:
+            state.current_amps = 0.0
         return {
             "asset_id": state.asset_id,
             "reason": trip_reason,
@@ -625,7 +702,7 @@ def summarize_fleet_health(
     asset_states: Dict[str, AssetGroundTruth],
     cal_bundle: Optional[HealthCalibration] = None,
 ) -> dict:
-    """Aggregate health across all 19 assets WITHOUT masking severe local degradation."""
+    """Aggregate health and temperature across all 19 assets WITHOUT masking severe local degradation."""
     cal_all = cal_bundle or get_health_calibration()
     if not asset_states:
         return {
@@ -634,6 +711,10 @@ def summarize_fleet_health(
             "mean_health": 100.0,
             "min_health": 100.0,
             "worst_asset_id": None,
+            "mean_temperature_c": None,
+            "min_temperature_c": None,
+            "max_temperature_c": None,
+            "hottest_asset_id": None,
             "critical_assets": [],
             "degraded_assets": [],
             "protected_assets": [],
@@ -642,6 +723,24 @@ def summarize_fleet_health(
     health_vals = [(aid, st.health_score) for aid, st in asset_states.items()]
     worst_aid, min_h = min(health_vals, key=lambda x: x[1])
     mean_h = sum(h for _, h in health_vals) / len(health_vals)
+
+    temp_vals = [
+        (aid, float(st.temperature_c))
+        for aid, st in asset_states.items()
+        if isinstance(st.temperature_c, (int, float)) and not isinstance(st.temperature_c, bool) and math.isfinite(st.temperature_c)
+    ]
+    if temp_vals:
+        hottest_aid, max_t = max(temp_vals, key=lambda x: x[1])
+        _, min_t = min(temp_vals, key=lambda x: x[1])
+        mean_t = sum(t for _, t in temp_vals) / len(temp_vals)
+        min_t_r = round(min_t, 2)
+        max_t_r = round(max_t, 2)
+        mean_t_r = min(max_t_r, max(min_t_r, round(mean_t, 2)))
+    else:
+        hottest_aid = None
+        min_t_r = None
+        max_t_r = None
+        mean_t_r = None
 
     critical_assets = [
         aid for aid, st in asset_states.items()
@@ -659,6 +758,10 @@ def summarize_fleet_health(
         "mean_health": round(mean_h, 3),
         "min_health": round(min_h, 3),
         "worst_asset_id": worst_aid,
+        "mean_temperature_c": mean_t_r,
+        "min_temperature_c": min_t_r,
+        "max_temperature_c": max_t_r,
+        "hottest_asset_id": hottest_aid,
         "critical_assets": critical_assets,
         "degraded_assets": degraded_assets,
         "protected_assets": protected_assets,

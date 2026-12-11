@@ -46,9 +46,29 @@ def is_asset_available_in_baseline(
         return False, "chute_blocked"
     if ast.get("jam_active"):
         return False, "jam_active"
+    if ast.get("latched_critical_metrics"):
+        return False, "latched_critical"
+    fstate = ast.get("fault_state")
+    if fstate in ("PROTECTED_STOP", "UNAVAILABLE", "RESTORED_PENDING_APPROVAL"):
+        return False, f"fault_state_{fstate}"
+    if fstate == "CRITICAL" and ast.get("asset_type") in ("production_conveyor", "transfer_branch", "main_conveyor"):
+        return False, "fault_state_CRITICAL"
     if ast.get("sensor_condition") in ("TRIPPED", "PROTECTED_STOP"):
         return False, f"sensor_{ast.get('sensor_condition')}"
     return True, None
+
+
+def is_line_unavailable_in_baseline(
+    baseline: BatchBaselineSnapshot,
+    line: int,
+    avoid_assets: Optional[Set[str]] = None,
+) -> bool:
+    """Return True if a line is unavailable due to baseline mask or line-level conveyor/branch faults."""
+    if line in baseline.unavailable_lines:
+        return True
+    pc_ok, _ = is_asset_available_in_baseline(baseline, f"L{line}_PRODUCT_CONVEYOR", avoid_assets)
+    br_ok, _ = is_asset_available_in_baseline(baseline, f"L{line}_BOX_BRANCH", avoid_assets)
+    return not (pc_ok and br_ok)
 
 
 def get_feed_availability_matrix(

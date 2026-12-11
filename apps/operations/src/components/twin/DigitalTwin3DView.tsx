@@ -12,6 +12,8 @@ import {
   matchHopperSlotFromBounds,
 } from '../shared/hopperBallLayout'
 
+import { CandidateRunSummary, ExecutionPipelineState, ViewportStatusTone, shortOrderLabel } from '../../utils/executionPlan'
+
 interface DigitalTwin3DViewProps {
   twinData?: any
   hoppers?: Array<{ hopper_id: string; line: number; position: number; product: string; available_balls: number; capacity: number }>
@@ -19,6 +21,13 @@ interface DigitalTwin3DViewProps {
   wsStatus?: WsConnectionStatus
   userRole?: string | null
   heightClass?: string
+  modelTitle?: string
+  modelSubtitle?: string
+  modelRole?: 'DIGITAL_TWIN' | 'PRODUCTION'
+  statusBadgeText?: string
+  statusTone?: ViewportStatusTone
+  showLineControls?: boolean
+  pipeline?: ExecutionPipelineState | null
 }
 
 const DEFAULT_STORAGE_COORD: [number, number, number] = [121, -29, 28]
@@ -51,6 +60,13 @@ export default function DigitalTwin3DView({
   wsStatus = 'DISCONNECTED',
   userRole = 'viewer',
   heightClass = 'h-[540px]',
+  modelTitle = '3D Digital Twin',
+  modelSubtitle,
+  modelRole,
+  statusBadgeText,
+  statusTone = 'idle',
+  showLineControls = true,
+  pipeline = null,
 }: DigitalTwin3DViewProps) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const mountRef = useRef<HTMLDivElement>(null)
@@ -650,7 +666,59 @@ export default function DigitalTwin3DView({
   const selectedBox = selectedAssetId?.startsWith('BOX-')
     ? (twinData?.observed_boxes || []).find((b: any) => b.id === selectedAssetId)
     : null
-  const canCommand = userRole === 'operator' || userRole === 'admin'
+  const canCommand = (userRole === 'operator' || userRole === 'admin') && showLineControls
+
+  const borderAccentClass =
+    modelRole === 'DIGITAL_TWIN'
+      ? statusTone === 'twin_active'
+        ? 'border-cyan-500/75 ring-1 ring-cyan-500/25'
+        : 'border-cyan-500/30'
+      : modelRole === 'PRODUCTION'
+      ? statusTone === 'prod_active'
+        ? 'border-green-500/60 ring-1 ring-green-500/20'
+        : statusTone === 'holding'
+        ? 'border-amber-500/45'
+        : 'border-[#27272A]'
+      : 'border-[#27272A]'
+
+  const badgeStyleClass =
+    statusTone === 'twin_active'
+      ? 'bg-cyan-950/85 border-cyan-500/60 text-cyan-200'
+      : statusTone === 'prod_active'
+      ? 'bg-green-950/85 border-green-500/60 text-green-300'
+      : statusTone === 'holding'
+      ? 'bg-amber-950/85 border-amber-500/50 text-amber-200'
+      : statusTone === 'standby'
+      ? 'bg-zinc-900/90 border-cyan-500/35 text-cyan-300'
+      : 'bg-[#09090B]/90 border-[#27272A] text-zinc-400'
+
+  const streamLabel =
+    modelRole === 'DIGITAL_TWIN'
+      ? statusTone === 'twin_active'
+        ? 'SIMULATING'
+        : statusTone === 'standby'
+        ? 'STANDBY'
+        : 'IDLE'
+      : modelRole === 'PRODUCTION'
+      ? statusTone === 'prod_active'
+        ? '10 Hz EXECUTING'
+        : statusTone === 'holding'
+        ? 'HOLDING'
+        : systemRunning
+        ? 'READY'
+        : 'IDLE'
+      : systemRunning
+      ? '10 Hz STREAM'
+      : 'IDLE'
+
+  const activeTrialRun: CandidateRunSummary | null =
+    modelRole === 'DIGITAL_TWIN' && pipeline?.stage === 'TWIN_SIMULATING'
+      ? (pipeline.candidate_runs || []).find(
+          (r) =>
+            (pipeline.active_candidate && r.agent === pipeline.active_candidate) ||
+            r.status === 'SIMULATING',
+        ) || null
+      : null
 
   return (
     <div className="space-y-4">
@@ -659,7 +727,7 @@ export default function DigitalTwin3DView({
         className={
           isOverlayFullscreen
             ? 'fixed inset-0 z-50 w-screen h-screen bg-[#09090B] overflow-hidden'
-            : `relative w-full ${isNativeFullscreen ? 'h-screen w-screen rounded-none' : `${heightClass} rounded-2xl border border-[#27272A]`} bg-[#09090B] overflow-hidden shadow-2xl`
+            : `relative w-full ${isNativeFullscreen ? 'h-screen w-screen rounded-none' : `${heightClass} rounded-2xl border ${borderAccentClass}`} bg-[#09090B] overflow-hidden shadow-2xl`
         }
       >
         <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
@@ -687,64 +755,108 @@ export default function DigitalTwin3DView({
           </button>
         ))}
 
-        {/* Header Overlay */}
-        <div className="absolute top-3 left-3 bg-[#111113]/95 backdrop-blur border border-[#27272A] px-3 py-1.5 rounded-xl text-xs font-mono flex items-center gap-2">
-          <span className={`w-2 h-2 rounded-full ${
-            twinAssetError ? 'bg-red-500' :
-            wsStatus === 'STALE' || hasSensorIssue ? 'bg-yellow-400 animate-pulse' :
-            wsStatus === 'CONNECTED' ? 'bg-green-500 animate-pulse' : 'bg-zinc-400'
-          }`}></span>
-          <span className="text-[#FAFAFA] font-semibold">3D Digital Twin</span>
-          <span className="text-zinc-600">|</span>
-          <span className="text-zinc-300">{meshCount > 0 ? `${meshCount} CAD Meshes` : 'Loading CAD...'}</span>
-          <span className="text-zinc-600 hidden sm:inline">|</span>
-          <span className="text-zinc-400 hidden sm:inline">{wsStatus}</span>
+        {/* Top Overlay Row (Non-overlapping flex wrap for side-by-side & fullscreen) */}
+        <div className="absolute top-3 inset-x-3 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+          {/* Header Overlay */}
+          <div className="pointer-events-auto bg-[#111113]/95 backdrop-blur border border-[#27272A] px-3 py-1.5 rounded-xl text-xs font-mono flex flex-wrap items-center gap-2 max-w-full">
+            <span className={`w-2 h-2 rounded-full shrink-0 ${
+              twinAssetError ? 'bg-red-500' :
+              statusTone === 'twin_active' ? 'bg-cyan-400 animate-pulse' :
+              statusTone === 'prod_active' ? 'bg-green-500 animate-pulse' :
+              statusTone === 'holding' ? 'bg-amber-400' :
+              wsStatus === 'STALE' || hasSensorIssue ? 'bg-yellow-400 animate-pulse' :
+              wsStatus === 'CONNECTED' ? 'bg-green-500' : 'bg-zinc-400'
+            }`}></span>
+            <div className="flex flex-col leading-tight">
+              <span className="text-[#FAFAFA] font-bold tracking-wide">{modelTitle}</span>
+              {modelSubtitle && (
+                <span className="text-[10px] text-zinc-400">{modelSubtitle}</span>
+              )}
+            </div>
+            {statusBadgeText && (
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeStyleClass}`}>
+                {statusBadgeText}
+              </span>
+            )}
+            <span className="text-zinc-600 hidden sm:inline">|</span>
+            <span className="text-zinc-400 hidden sm:inline text-[11px]">
+              {meshCount > 0 ? `${meshCount} Meshes` : 'Loading…'}
+            </span>
+          </div>
+
+          {/* Camera Presets + Labels Toggle + Fullscreen Button */}
+          <div className="pointer-events-auto flex items-center gap-1 bg-[#111113]/95 backdrop-blur border border-[#27272A] p-1 rounded-xl text-xs">
+            <div className="hidden 2xl:flex items-center gap-1">
+              {Object.entries(TWIN_PRESETS).map(([k, p]) => (
+                <button
+                  key={k}
+                  onClick={() => applyPreset(k)}
+                  className={`px-2 py-1 rounded-lg font-medium transition ${
+                    activePreset === k ? 'bg-[#FAFAFA] text-[#09090B] font-semibold' : 'text-zinc-400 hover:text-white hover:bg-[#1C1C20]'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={() => setShowLabels(v => !v)}
+              className={`px-2.5 py-1 rounded-lg font-mono text-[11px] 2xl:border-l 2xl:border-[#27272A] 2xl:ml-1 transition ${
+                showLabels ? 'bg-[#1C1C20] text-[#FAFAFA]' : 'text-zinc-500 hover:text-zinc-300'
+              }`}
+            >
+              Labels
+            </button>
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              title={isFullscreen ? 'Exit Fullscreen (Esc)' : `Enter Fullscreen (${modelTitle})`}
+              aria-label={isFullscreen ? 'Exit Fullscreen' : `Enter Fullscreen ${modelTitle}`}
+              className={`px-2.5 py-1 rounded-lg font-mono text-[11px] border-l border-[#27272A] ml-1 flex items-center gap-1.5 transition ${
+                isFullscreen
+                  ? 'bg-[#FAFAFA] text-[#09090B] font-semibold'
+                  : 'text-zinc-300 hover:text-white hover:bg-[#1C1C20]'
+              }`}
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                {isFullscreen ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M15 9h4.5M15 9V4.5M15 9l5.25-5.25M9 15H4.5M9 15v4.5M9 15l-5.25 5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
+                ) : (
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+                )}
+              </svg>
+              <span>{isFullscreen ? 'Exit (Esc)' : 'Fullscreen'}</span>
+            </button>
+          </div>
         </div>
 
-        {/* Camera Presets + Labels Toggle + Fullscreen Button */}
-        <div className="absolute top-3 right-3 flex items-center gap-1 bg-[#111113]/95 backdrop-blur border border-[#27272A] p-1 rounded-xl text-xs">
-          <div className="hidden md:flex items-center gap-1">
-            {Object.entries(TWIN_PRESETS).map(([k, p]) => (
-              <button
-                key={k}
-                onClick={() => applyPreset(k)}
-                className={`px-2.5 py-1 rounded-lg font-medium transition ${
-                  activePreset === k ? 'bg-[#FAFAFA] text-[#09090B] font-semibold' : 'text-zinc-400 hover:text-white hover:bg-[#1C1C20]'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <button
-            onClick={() => setShowLabels(v => !v)}
-            className={`px-2.5 py-1 rounded-lg font-mono text-[11px] md:border-l md:border-[#27272A] md:ml-1 transition ${
-              showLabels ? 'bg-[#1C1C20] text-[#FAFAFA]' : 'text-zinc-500 hover:text-zinc-300'
-            }`}
-          >
-            Labels
-          </button>
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Enter Fullscreen 3D Simulation'}
-            aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-            className={`px-2.5 py-1 rounded-lg font-mono text-[11px] border-l border-[#27272A] ml-1 flex items-center gap-1.5 transition ${
-              isFullscreen
-                ? 'bg-[#FAFAFA] text-[#09090B] font-semibold'
-                : 'text-zinc-300 hover:text-white hover:bg-[#1C1C20]'
-            }`}
-          >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              {isFullscreen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M15 9h4.5M15 9V4.5M15 9l5.25-5.25M9 15H4.5M9 15v4.5M9 15l-5.25 5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+        {/* Active Twin Trial Order-to-Line Routing Readout */}
+        {activeTrialRun && Array.isArray(activeTrialRun.line_assignments) && activeTrialRun.line_assignments.length > 0 && (
+          <div className="pointer-events-none absolute top-14 left-3 bg-[#111113]/92 backdrop-blur border border-cyan-500/40 px-3 py-2 rounded-xl text-[10px] font-mono text-zinc-200 max-w-md space-y-1 shadow-lg">
+            <div className="flex items-center justify-between gap-3 text-cyan-300 font-bold uppercase tracking-wider">
+              <span>
+                Trial {pipeline?.candidate_index ?? 1}/{pipeline?.candidate_total ?? 2}:{' '}
+                {activeTrialRun.label || activeTrialRun.agent}
+              </span>
+              {activeTrialRun.projected_makespan_s != null && (
+                <span className="text-zinc-300">{Number(activeTrialRun.projected_makespan_s).toFixed(1)}s</span>
               )}
-            </svg>
-            <span>{isFullscreen ? 'Exit (Esc)' : 'Fullscreen'}</span>
-          </button>
-        </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {activeTrialRun.line_assignments.map((la) => (
+                <span
+                  key={la.order_id}
+                  className="px-2 py-0.5 rounded bg-[#09090B] border border-[#27272A] text-zinc-200"
+                >
+                  {shortOrderLabel(la.order_id)} →{' '}
+                  <strong className="text-cyan-300">
+                    {la.lines && la.lines.length > 0 ? la.lines.map((ln) => `L${ln}`).join('→') : '—'}
+                  </strong>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Stale / Sensor Lost Honest Banner */}
         {(hasSensorIssue || wsStatus === 'STALE' || wsStatus === 'RECONNECTING') && (
@@ -801,7 +913,11 @@ export default function DigitalTwin3DView({
         <div className="absolute bottom-3 left-3 right-3 bg-[#111113]/95 backdrop-blur border border-[#27272A] p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-zinc-500 font-semibold uppercase text-[10px] tracking-wider">
-              {canCommand ? 'Twin Controls:' : 'Read-Only View:'}
+              {modelRole === 'DIGITAL_TWIN'
+                ? 'Virtual Sandbox:'
+                : canCommand
+                ? 'Floor Controls:'
+                : 'Read-Only View:'}
             </span>
             {canCommand && (
               <>
@@ -821,13 +937,23 @@ export default function DigitalTwin3DView({
                 </button>
               </>
             )}
-            <span className="text-[11px] text-zinc-500 hidden sm:inline ml-1">Drag to orbit · Scroll to zoom · Click asset to inspect</span>
+            <span className="text-[11px] text-zinc-500 hidden sm:inline ml-1">Drag to orbit · Scroll to zoom · Click asset</span>
           </div>
 
           <div className="font-mono text-[11px] text-zinc-400">
             Active Boxes: <strong className="text-white">{twinData?.observed_box_count ?? 0}</strong> / 6
-            <span className={`ml-2.5 ${systemRunning ? 'text-green-400' : 'text-zinc-500'}`}>
-              ({systemRunning ? '10 Hz STREAM' : 'IDLE'})
+            <span
+              className={`ml-2.5 ${
+                statusTone === 'twin_active'
+                  ? 'text-cyan-300'
+                  : statusTone === 'prod_active'
+                  ? 'text-green-400'
+                  : statusTone === 'holding'
+                  ? 'text-amber-300'
+                  : 'text-zinc-500'
+              }`}
+            >
+              ({streamLabel})
             </span>
           </div>
         </div>

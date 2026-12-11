@@ -43,6 +43,12 @@ async def lifespan(app: FastAPI):
     # Initialize local factory persistence first.
     await init_db()
 
+    # Hydrate orchestrator checkpoint & clear any orphaned scenario fault latches on startup
+    try:
+        get_orchestrator()
+    except Exception:
+        pass
+
     # Connect to the configured Firebase project and verify Firestore.
     # Startup fails explicitly if Firestore is unavailable.
     firestore = initialize_firestore_client(settings)
@@ -165,6 +171,8 @@ def create_app() -> FastAPI:
             orch = None
 
         from .system.lifecycle import get_lifecycle_manager
+        from .system.twin_gate import get_twin_execution_gate
+        from .agents.coordinator import get_batch_planning_coordinator
         from .alarms.service import get_alarm_service
         from .scenarios.engine import get_live_scenario_controller
         from .api.routes.orders import get_live_orders_snapshot
@@ -180,6 +188,19 @@ def create_app() -> FastAPI:
                     state = svc.twin_state(orchestrator=orch)
                 except Exception:
                     state = svc.twin_state(orchestrator=None)
+
+                try:
+                    gate = get_twin_execution_gate()
+                    coord = get_batch_planning_coordinator()
+                    dual = gate.build_dual_payload(
+                        base_production_state=state,
+                        queued_batches_count=len(coord._queue),
+                    )
+                    state["digital_twin_state"] = dual["digital_twin_state"]
+                    state["production_state"] = dual["production_state"]
+                    state["execution_pipeline"] = dual["execution_pipeline"]
+                except Exception:
+                    pass
 
                 try:
                     now_wall = _time.monotonic()

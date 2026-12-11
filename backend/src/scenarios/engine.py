@@ -25,6 +25,7 @@ from ..assets.registry import CANONICAL_ASSET_IDS, resolve_asset_id
 from ..inventory.models import BallState
 from ..orchestrator.engine import ProductionOrchestrator
 from ..simulation.engine.events import SimulationEngine
+from ..simulation.health.degradation import get_health_calibration
 
 
 @dataclass(frozen=True)
@@ -689,6 +690,7 @@ class LiveScenarioController:
         target_asset_id: Optional[str] = None,
         actor_id: str = "operator",
         actor_role: str = "operator",
+        defer_demand_to_coordinator: bool = False,
     ) -> dict:
         defn = SCENARIO_CATALOG.get(scenario_id)
         if not defn:
@@ -708,6 +710,10 @@ class LiveScenarioController:
                 f"Scenario stacking prevented: '{self.active_scenario['scenario_id']}' is already active. "
                 f"End/restore it before applying '{scenario_id}'."
             )
+
+        # Ensure orphaned faults from a previous crashed/restarted session are never baked into _baseline_backup
+        if getattr(orchestrator, "_active_live_scenario", None) is None and hasattr(orchestrator, "recover_all_orphaned_faults"):
+            orchestrator.recover_all_orphaned_faults(reset_temps=True, persist=False)
 
         # Capture pre-scenario baseline operating parameters (NEVER order history or real stock postings)
         self._baseline_backup = {
@@ -733,6 +739,8 @@ class LiveScenarioController:
                     "vibration_mms": gt.vibration_mms,
                     "current_amps": gt.current_amps,
                     "health_score": gt.health_score,
+                    "continuous_run_s": gt.continuous_run_s,
+                    "latched_critical_metrics": dict(gt.latched_critical_metrics),
                     "protected_stopped": gt.protected_stopped,
                     "protection_reason": gt.protection_reason,
                     "diagnosis": gt.diagnosis,
@@ -804,6 +812,31 @@ class LiveScenarioController:
                 gt.motor_unavailable = True
                 if gt.asset_type in ("production_conveyor", "transfer_branch") and gt.line_number:
                     orchestrator.unavailable_lines.add(gt.line_number)
+
+            # Latch faulted telemetry metrics strictly in the Critical zone while critical scenario is active
+            if defn.severity == "CRITICAL":
+                if gt.asset_type in ("production_conveyor", "transfer_branch") and gt.line_number:
+                    orchestrator.unavailable_lines.add(gt.line_number)
+                ac = get_health_calibration().asset_classes.get(gt.asset_type)
+                if ac:
+                    t_thr = ac.thresholds.get("temperature_c")
+                    v_thr = ac.thresholds.get("vibration_mms")
+                    c_thr = ac.thresholds.get("current_amps")
+                    if t_thr and ("temperature_c" in params and float(params["temperature_c"]) >= t_thr.critical):
+                        gt.latched_critical_metrics["temperature_c"] = max(t_thr.critical + 3.0, float(params["temperature_c"]))
+                    if v_thr and (
+                        scenario_id == "machine_high_vibration"
+                        or ("imbalance_factor" in params and float(params["imbalance_factor"]) >= 1.5)
+                        or params.get("jam_active")
+                    ):
+                        gt.latched_critical_metrics["vibration_mms"] = v_thr.critical * (1.12 if scenario_id == "machine_high_vibration" else 1.08)
+                    if c_thr and (
+                        scenario_id == "machine_overcurrent"
+                        or ("mechanical_resistance" in params and float(params["mechanical_resistance"]) >= 2.5)
+                        or params.get("jam_active")
+                        or params.get("chute_blocked")
+                    ):
+                        gt.latched_critical_metrics["current_amps"] = c_thr.critical * 1.10
             if "dispense_rate_balls_per_s" in params:
                 drate = float(params["dispense_rate_balls_per_s"])
                 orchestrator.apply_operating_conditions({
@@ -823,25 +856,44 @@ class LiveScenarioController:
                 for fid, pct in params["multi_feed_deplete"].items():
                     self._apply_hopper_scenario_hold(orchestrator, scenario_id, fid, float(pct))
 
-            # Demand / synthetic orders injected into simulation queue
+            # Demand / synthetic orders injected into simulation queue (or deferred to Twin-first gate)
+            deferred_orders = []
             order_cnt = int(params.get("order_count") or params.get("inject_orders") or 0)
             if order_cnt > 0:
                 otype = str(params.get("order_type", "standard"))
                 items = dict(params.get("items", {"P1": 5, "P2": 5}))
                 base_tick = orchestrator.sim.sim_tick_us
                 deadline_delta = 12_000_000 if otype == "rush" else 30_000_000
-                for idx in range(order_cnt):
-                    oid = f"scen-{scenario_id[:8]}-{int(time.time()*1000)%100000}-{idx+1}"
-                    orchestrator.submit_order(
-                        order_id=oid,
-                        customer_id="scenario-load",
-                        items=items,
-                        order_type=otype,
-                        deadline_us=base_tick + deadline_delta,
-                    )
+                if defer_demand_to_coordinator:
+                    from ..agents.plan_contracts import PlanningOrderSpec
+                    for idx in range(order_cnt):
+                        oid = f"scen-{scenario_id[:8]}-{int(time.time()*1000)%100000}-{idx+1}"
+                        deferred_orders.append(
+                            PlanningOrderSpec(
+                                order_id=oid,
+                                customer_id="scenario-load",
+                                items=dict(items),
+                                order_type=otype,
+                                created_at_us=base_tick + idx * 1000,
+                                deadline_us=base_tick + deadline_delta,
+                            )
+                        )
+                else:
+                    for idx in range(order_cnt):
+                        oid = f"scen-{scenario_id[:8]}-{int(time.time()*1000)%100000}-{idx+1}"
+                        orchestrator.submit_order(
+                            order_id=oid,
+                            customer_id="scenario-load",
+                            items=items,
+                            order_type=otype,
+                            deadline_us=base_tick + deadline_delta,
+                        )
 
             # Immediately step physics by a small 0.1s boundary step so causal sensor/protection effects register
-            orchestrator.advance(100_000)
+            if orchestrator.sim.is_paused:
+                orchestrator._sync_and_step_asset_physics()
+            else:
+                orchestrator.advance(100_000)
 
         # Refresh sensor observations & Twin immediately
         ingestion_service.refresh(orchestrator=orchestrator, force=True)
@@ -858,13 +910,17 @@ class LiveScenarioController:
             "expected_sensor_effects": defn.expected_sensor_effects,
             "expected_production_effects": defn.expected_production_effects,
         }
+        orchestrator._active_live_scenario = dict(self.active_scenario)
 
         audit = self._record_audit(
             defn.scenario_id, target, "ACTIVATED", defn.severity,
             {"parameters": params, "safe_boundary": defn.safe_boundary},
             actor_id, actor_role, db_path=orchestrator.db_path,
         )
-        return {"ok": True, "active_scenario": self.active_scenario, "audit": audit}
+        res_out = {"ok": True, "active_scenario": self.active_scenario, "audit": audit}
+        if defn.category != "sensor" and deferred_orders:
+            res_out["deferred_orders"] = deferred_orders
+        return res_out
 
     def _apply_hopper_scenario_hold(
         self,
@@ -911,6 +967,7 @@ class LiveScenarioController:
             gt.speed_deviation_factor = 1.0
             gt.scenario_warning = False
             gt.scenario_warning_reason = None
+            gt.latched_critical_metrics.clear()
             gt.temperature_c = min(gt.temperature_c, 45.0)
             if gt.protected_stopped:
                 gt.fault_state = "RESTORED_PENDING_APPROVAL"
@@ -922,6 +979,7 @@ class LiveScenarioController:
                     br = orchestrator.asset_states.get(f"L{ln}_BOX_BRANCH")
                     if (pc and not pc.protected_stopped and not pc.motor_unavailable) and (br and not br.protected_stopped and not br.motor_unavailable):
                         orchestrator.unavailable_lines.discard(ln)
+            orchestrator._active_live_scenario = None
         elif action == "reassign_unfinished":
             if orchestrator.pending_batches:
                 from ..simulation.engine.events import EventPriority
@@ -949,17 +1007,16 @@ class LiveScenarioController:
         actor_role: str = "operator",
     ) -> dict:
         """Safely end active scenario and restore saved pre-scenario parameters without rolling back orders/stock."""
-        if self.active_scenario is None:
-            return {"ok": True, "detail": "No active live scenario to restore."}
-
         scen = self.active_scenario
-        scen_id = scen["scenario_id"]
-        target = scen["target_asset_id"]
+        scen_id = scen["scenario_id"] if scen else "orphaned_recovery"
+        target = scen["target_asset_id"] if scen else "ALL"
         hold_key = f"SCEN_HOLD:{scen_id}"
 
         # Release ONLY synthetic scenario inventory holds (never touch real orders or delivered stock)
         for ball in orchestrator.ledger._balls.values():
-            if ball.state == BallState.RESERVED and ball.reservation_id == hold_key:
+            if ball.state == BallState.RESERVED and ball.reservation_id and (
+                ball.reservation_id == hold_key or (scen is None and str(ball.reservation_id).startswith("SCEN_HOLD:"))
+            ):
                 ball.state = BallState.AVAILABLE
                 ball.reservation_id = None
                 ball.updated_at_us = orchestrator.sim.sim_tick_us
@@ -967,8 +1024,8 @@ class LiveScenarioController:
         # Clear sensor faults
         ingestion_service.clear_sensor_fault()
 
-        # Restore saved baseline parameters
-        if self._baseline_backup:
+        # Restore saved baseline parameters, or force-reset all assets to healthy nominal baselines
+        if scen is not None and self._baseline_backup:
             bkp = self._baseline_backup
             orchestrator.apply_operating_conditions({
                 "ambient_temperature_c": bkp["ambient_temp_c"],
@@ -983,6 +1040,7 @@ class LiveScenarioController:
                 if eid in orchestrator.graph.edges:
                     orchestrator.graph.edges[eid].speed_mm_per_s = spd
             orchestrator.unavailable_lines = set(bkp["unavailable_lines"])
+            cal_all = get_health_calibration()
             for aid, abkp in bkp.get("assets", {}).items():
                 gt = orchestrator.asset_states.get(aid)
                 if not gt:
@@ -996,9 +1054,35 @@ class LiveScenarioController:
                 gt.chute_blocked = abkp["chute_blocked"]
                 gt.misfeed_active = abkp["misfeed_active"]
                 gt.motor_unavailable = abkp["motor_unavailable"]
-                gt.temperature_c = abkp.get("temperature_c", abkp["ambient_temp_c"])
-                gt.vibration_mms = abkp.get("vibration_mms", 0.05)
-                gt.current_amps = abkp.get("current_amps", 0.0)
+                gt.latched_critical_metrics = dict(abkp.get("latched_critical_metrics", {}))
+                gt.continuous_run_s = float(abkp.get("continuous_run_s", gt.continuous_run_s))
+
+                ac = cal_all.asset_classes.get(gt.asset_type)
+                t_thr = ac.thresholds.get("temperature_c") if ac else None
+                v_thr = ac.thresholds.get("vibration_mms") if ac else None
+                c_thr = ac.thresholds.get("current_amps") if ac else None
+
+                abkp_temp = float(abkp.get("temperature_c", abkp["ambient_temp_c"]))
+                abkp_vib = float(abkp.get("vibration_mms", 0.05))
+                abkp_curr = float(abkp.get("current_amps", 0.0))
+
+                # Release latched faults safely below warning/reset thresholds so alarms clear
+                # while elevated readings smoothly decay back toward nominal baseline.
+                if t_thr and gt.temperature_c >= t_thr.warning:
+                    gt.temperature_c = min(gt.temperature_c, max(abkp_temp, t_thr.warning - 4.0))
+                else:
+                    gt.temperature_c = abkp_temp
+
+                if v_thr and gt.vibration_mms >= v_thr.warning:
+                    gt.vibration_mms = min(gt.vibration_mms, max(abkp_vib, v_thr.reset * 0.80))
+                else:
+                    gt.vibration_mms = abkp_vib
+
+                if c_thr and gt.current_amps >= c_thr.warning:
+                    gt.current_amps = min(gt.current_amps, max(abkp_curr, c_thr.reset * 0.75))
+                else:
+                    gt.current_amps = abkp_curr
+
                 gt.health_score = abkp.get("health_score", gt.health_score)
                 gt.protected_stopped = bool(abkp.get("protected_stopped", False))
                 gt.protection_reason = abkp.get("protection_reason")
@@ -1011,13 +1095,73 @@ class LiveScenarioController:
             for ln in (1, 2, 3):
                 if ln not in orchestrator.unavailable_lines:
                     orchestrator.thermal_states[ln].tripped = False
-                    orchestrator.thermal_states[ln].derated = False
+        else:
+            for gt in orchestrator.asset_states.values():
+                gt.cooling_factor = 1.0
+                gt.mechanical_resistance = 1.0
+                gt.imbalance_factor = 0.0
+                gt.speed_deviation_factor = 1.0
+                gt.jam_active = False
+                gt.chute_blocked = False
+                gt.misfeed_active = False
+                gt.motor_unavailable = False
+                gt.latched_critical_metrics.clear()
+                gt.scenario_warning = False
+                gt.scenario_warning_reason = None
+                gt.protected_stopped = False
+                gt.restart_approved = False
+                gt.protection_reason = None
+                gt.diagnosis = None
+                gt.recommended_recovery = None
+                gt.escalated_zone = None
+                gt.fault_state = "NORMAL"
+                gt.continuous_run_s = 0.0
+                gt.temperature_c = float(gt.ambient_temp_c)
+                gt.vibration_mms = 0.05
+                gt.current_amps = 0.0
+                if gt.health_score < 85.0:
+                    gt.health_score = 100.0
+            orchestrator.unavailable_lines.clear()
+            for ln in (1, 2, 3):
+                ts = orchestrator.thermal_states[ln]
+                ts.tripped = False
+                ts.derated = False
+                ts.t_motor_mdeg = ts.t_ambient_mdeg
+            orchestrator.apply_operating_conditions({
+                "dispense_rate_balls_per_s": 10.0,
+                "conveyor_speed_mm_per_s": 50.0,
+            })
+            orchestrator.main_conveyor_speed_mm_s = 60.0
+            for edge in orchestrator.graph.edges.values():
+                if edge.edge_type.value == "main_conveyor":
+                    edge.speed_mm_per_s = 60.0
 
-        orchestrator.advance(100_000)
+        orchestrator._active_live_scenario = None
+        if orchestrator.sim.is_paused:
+            orchestrator._sync_and_step_asset_physics()
+        else:
+            orchestrator.advance(100_000)
         ingestion_service.refresh(orchestrator=orchestrator, force=True)
+
+        try:
+            from ..alarms.service import get_alarm_service
+            alarm_svc = get_alarm_service()
+            alarm_svc.clear_fault_alarms(orchestrator.db_path)
+            alarm_svc.check_conditions(orchestrator, ingestion_service=ingestion_service)
+        except Exception:
+            pass
+
+        if orchestrator.db_path:
+            try:
+                orchestrator.save_checkpoint_to_db()
+            except Exception:
+                pass
 
         self.active_scenario = None
         self._baseline_backup = None
+
+        if scen is None:
+            return {"ok": True, "restored_scenario": "none", "detail": "Cleared orphaned faults and restored healthy baseline."}
 
         audit = self._record_audit(
             scen_id, target, "RESTORED", "INFO",

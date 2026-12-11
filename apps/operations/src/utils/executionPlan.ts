@@ -466,3 +466,181 @@ export function mergeOrdersWithLiveState(params: {
 
   return merged
 }
+
+export type ExecutionPipelineStage =
+  | 'IDLE'
+  | 'TWIN_SIMULATING'
+  | 'AGENT_EVALUATING'
+  | 'PRODUCTION_EXECUTING'
+
+export type ActiveExecutionModel = 'NONE' | 'DIGITAL_TWIN' | 'PRODUCTION'
+
+export interface ExecutionPipelineEvaluation {
+  batch_id?: string | null
+  decision_id?: string | null
+  rule_based_score?: number | null
+  rl_score?: number | null
+  rule_based_completion_score?: number | null
+  rl_completion_score?: number | null
+  rule_based_health_score?: number | null
+  rl_health_score?: number | null
+  rule_based_makespan_s?: number | null
+  rl_makespan_s?: number | null
+  rule_based_safe?: boolean | null
+  rl_safe?: boolean | null
+  projected_makespan_s?: number | null
+  health_risk_notes?: string | null
+  selected_agent?: string | null
+  selected_plan_id?: string | null
+  selected_plan_summary?: string | null
+  decision_reason?: string | null
+}
+
+export type ActiveCandidateAgent = 'RULE_BASED' | 'RL_AGENT'
+
+export interface CandidateLineAssignment {
+  order_id: string
+  box_id?: string | null
+  lines: number[]
+  items?: Record<string, number>
+}
+
+export interface CandidateRunSummary {
+  agent: ActiveCandidateAgent | string
+  label: string
+  status: 'PENDING' | 'SIMULATING' | 'COMPLETED'
+  projected_makespan_s?: number | null
+  score?: number | null
+  is_safe?: boolean | null
+  line_assignments?: CandidateLineAssignment[]
+  risk_summary?: string | null
+}
+
+export interface ExecutionPipelineState {
+  stage: ExecutionPipelineStage
+  active_model: ActiveExecutionModel
+  batch_id?: string | null
+  order_ids: string[]
+  active_candidate?: ActiveCandidateAgent | null
+  candidate_index?: number | null
+  candidate_total?: number
+  candidate_progress_pct?: number
+  twin_progress_pct: number
+  candidate_runs?: CandidateRunSummary[]
+  production_progress_pct?: number
+  evaluation: ExecutionPipelineEvaluation | null
+  queued_batches_count?: number
+}
+
+export type ViewportStatusTone =
+  | 'twin_active'
+  | 'prod_active'
+  | 'holding'
+  | 'standby'
+  | 'idle'
+
+export interface DualModelViewState {
+  pipeline: ExecutionPipelineState
+  digitalTwinData: any
+  productionData: any
+  twinBadgeText: string
+  twinStatusTone: ViewportStatusTone
+  productionBadgeText: string
+  productionStatusTone: ViewportStatusTone
+  activeAudioModelData: any
+}
+
+export function deriveDualModelViewState(twinState: any): DualModelViewState {
+  const rawPipe = twinState?.execution_pipeline
+  const rawStage = String(rawPipe?.stage || 'IDLE').toUpperCase()
+  const stage: ExecutionPipelineStage =
+    rawStage === 'TWIN_SIMULATING' ||
+    rawStage === 'AGENT_EVALUATING' ||
+    rawStage === 'PRODUCTION_EXECUTING'
+      ? rawStage
+      : 'IDLE'
+
+  const rawModel = String(rawPipe?.active_model || 'NONE').toUpperCase()
+  const active_model: ActiveExecutionModel =
+    rawModel === 'DIGITAL_TWIN' || rawModel === 'PRODUCTION' ? rawModel : 'NONE'
+
+  const rawCandidate = String(rawPipe?.active_candidate || '').toUpperCase()
+  const active_candidate: ActiveCandidateAgent | null =
+    rawCandidate === 'RULE_BASED' || rawCandidate === 'RL_AGENT' ? rawCandidate : null
+  const candidate_index =
+    rawPipe?.candidate_index != null ? Number(rawPipe.candidate_index) : null
+  const candidate_total =
+    rawPipe?.candidate_total != null ? Number(rawPipe.candidate_total) : 2
+  const candidate_progress_pct = Number(rawPipe?.candidate_progress_pct ?? 0)
+  const candidate_runs: CandidateRunSummary[] = Array.isArray(rawPipe?.candidate_runs)
+    ? rawPipe.candidate_runs
+    : []
+
+  const pipeline: ExecutionPipelineState = {
+    stage,
+    active_model,
+    batch_id: rawPipe?.batch_id ?? null,
+    order_ids: Array.isArray(rawPipe?.order_ids) ? rawPipe.order_ids : [],
+    active_candidate,
+    candidate_index,
+    candidate_total,
+    candidate_progress_pct,
+    twin_progress_pct: Number(rawPipe?.twin_progress_pct ?? 0),
+    candidate_runs,
+    production_progress_pct: Number(rawPipe?.production_progress_pct ?? 0),
+    evaluation: rawPipe?.evaluation ?? null,
+    queued_batches_count: Number(rawPipe?.queued_batches_count ?? 0),
+  }
+
+  const digitalTwinData = twinState?.digital_twin_state ?? null
+  const productionData = twinState?.production_state ?? twinState ?? null
+
+  let twinBadgeText = 'IDLE'
+  let twinStatusTone: ViewportStatusTone = 'idle'
+  if (stage === 'TWIN_SIMULATING') {
+    const idx = candidate_index ?? (active_candidate === 'RL_AGENT' ? 2 : active_candidate === 'RULE_BASED' ? 1 : null)
+    const total = Math.max(1, candidate_total || candidate_runs.length || 2)
+    if (active_candidate === 'RULE_BASED' || idx === 1) {
+      twinBadgeText = `SIMULATING ${idx ?? 1}/${total} — RULE-BASED PLAN`
+    } else if (active_candidate === 'RL_AGENT' || idx === 2) {
+      twinBadgeText = `SIMULATING ${idx ?? 2}/${total} — RL AGENT PLAN`
+    } else {
+      twinBadgeText = 'ACTIVE — SIMULATING PLAN'
+    }
+    twinStatusTone = 'twin_active'
+  } else if (stage === 'AGENT_EVALUATING' || stage === 'PRODUCTION_EXECUTING') {
+    twinBadgeText = 'VERIFIED — STANDBY'
+    twinStatusTone = 'standby'
+  }
+
+  const selAgentLower = String(pipeline.evaluation?.selected_agent || '').toLowerCase()
+  const winningAgentUpper = selAgentLower.includes('rl')
+    ? 'RL AGENT'
+    : selAgentLower.includes('rule')
+    ? 'RULE-BASED'
+    : 'APPROVED'
+
+  let productionBadgeText = 'IDLE'
+  let productionStatusTone: ViewportStatusTone = 'idle'
+  if (stage === 'TWIN_SIMULATING' || stage === 'AGENT_EVALUATING') {
+    productionBadgeText = 'HOLDING — AWAITING TWIN & AGENT APPROVAL'
+    productionStatusTone = 'holding'
+  } else if (stage === 'PRODUCTION_EXECUTING' || Number(productionData?.observed_box_count ?? 0) > 0) {
+    productionBadgeText = `ACTIVE — EXECUTING ${winningAgentUpper} PLAN`
+    productionStatusTone = 'prod_active'
+  }
+
+  const activeAudioModelData =
+    stage === 'TWIN_SIMULATING' ? digitalTwinData : productionData
+
+  return {
+    pipeline,
+    digitalTwinData,
+    productionData,
+    twinBadgeText,
+    twinStatusTone,
+    productionBadgeText,
+    productionStatusTone,
+    activeAudioModelData,
+  }
+}

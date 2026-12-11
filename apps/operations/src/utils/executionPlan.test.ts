@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildLiveExecutionSnapshot,
   createExecutionTrackerState,
+  deriveDualModelViewState,
   extractLineFromNodeOrEdge,
   mergeOrdersWithLiveState,
 } from './executionPlan'
@@ -221,5 +222,175 @@ describe('soundEngine', () => {
   it('enforces >= 300ms cooldown on hopper dispense and box transfer cues to avoid rapid-fire pops', () => {
     expect(DISPENSE_CUE_COOLDOWN_MS).toBeGreaterThanOrEqual(300)
     expect(BOX_TRANSFER_CUE_COOLDOWN_MS).toBeGreaterThanOrEqual(300)
+  })
+})
+
+describe('dual-model sequential gate view state', () => {
+  it('separates Digital Twin and Production payloads cleanly across 1/2 Rule-Based -> 2/2 RL Agent -> Evaluation -> Production Winner -> IDLE', () => {
+    const twinPayload = { observed_box_count: 1, observed_boxes: [{ id: 'BOX-01', state: 'FILLING' }] }
+    const prodIdlePayload = { observed_box_count: 0, observed_boxes: [{ id: 'BOX-01', state: 'STORAGE' }] }
+    const prodActivePayload = { observed_box_count: 2, observed_boxes: [{ id: 'BOX-01', state: 'FILLING' }, { id: 'BOX-02', state: 'FILLING' }] }
+
+    // Stage 1 (Trial 1/2): Rule-Based Plan simulating on Digital Twin, Production holding
+    const s1a = deriveDualModelViewState({
+      digital_twin_state: twinPayload,
+      production_state: prodIdlePayload,
+      execution_pipeline: {
+        stage: 'TWIN_SIMULATING',
+        active_model: 'DIGITAL_TWIN',
+        order_ids: ['ord-1'],
+        active_candidate: 'RULE_BASED',
+        candidate_index: 1,
+        candidate_total: 2,
+        candidate_progress_pct: 64,
+        twin_progress_pct: 32,
+        candidate_runs: [
+          {
+            agent: 'RULE_BASED',
+            label: 'Rule-Based Agent',
+            status: 'SIMULATING',
+            projected_makespan_s: 12.4,
+            score: 91.5,
+            line_assignments: [{ order_id: 'ord-1', lines: [1, 2] }],
+          },
+          {
+            agent: 'RL_AGENT',
+            label: 'RL Agent',
+            status: 'PENDING',
+            projected_makespan_s: 10.8,
+            score: 96.2,
+            line_assignments: [{ order_id: 'ord-1', lines: [2, 3] }],
+          },
+        ],
+        evaluation: null,
+      },
+    })
+    expect(s1a.pipeline.stage).toBe('TWIN_SIMULATING')
+    expect(s1a.pipeline.active_candidate).toBe('RULE_BASED')
+    expect(s1a.pipeline.candidate_index).toBe(1)
+    expect(s1a.twinBadgeText).toBe('SIMULATING 1/2 — RULE-BASED PLAN')
+    expect(s1a.twinStatusTone).toBe('twin_active')
+    expect(s1a.productionBadgeText).toBe('HOLDING — AWAITING TWIN & AGENT APPROVAL')
+    expect(s1a.productionStatusTone).toBe('holding')
+    expect(s1a.digitalTwinData).toBe(twinPayload)
+    expect(s1a.productionData).toBe(prodIdlePayload)
+    expect(s1a.activeAudioModelData).toBe(twinPayload)
+
+    // Stage 1 (Trial 2/2): RL Agent Plan simulating on Digital Twin, Production still holding
+    const s1b = deriveDualModelViewState({
+      digital_twin_state: twinPayload,
+      production_state: prodIdlePayload,
+      execution_pipeline: {
+        stage: 'TWIN_SIMULATING',
+        active_model: 'DIGITAL_TWIN',
+        order_ids: ['ord-1'],
+        active_candidate: 'RL_AGENT',
+        candidate_index: 2,
+        candidate_total: 2,
+        candidate_progress_pct: 50,
+        twin_progress_pct: 75,
+        candidate_runs: [
+          {
+            agent: 'RULE_BASED',
+            label: 'Rule-Based Agent',
+            status: 'COMPLETED',
+            projected_makespan_s: 12.4,
+            score: 91.5,
+          },
+          {
+            agent: 'RL_AGENT',
+            label: 'RL Agent',
+            status: 'SIMULATING',
+            projected_makespan_s: 10.8,
+            score: 96.2,
+          },
+        ],
+        evaluation: null,
+      },
+    })
+    expect(s1b.pipeline.active_candidate).toBe('RL_AGENT')
+    expect(s1b.pipeline.candidate_index).toBe(2)
+    expect(s1b.twinBadgeText).toBe('SIMULATING 2/2 — RL AGENT PLAN')
+    expect(s1b.productionBadgeText).toBe('HOLDING — AWAITING TWIN & AGENT APPROVAL')
+
+    // Stage 2: Main Agent evaluating both trials, Twin standby, Production holding
+    const s2 = deriveDualModelViewState({
+      digital_twin_state: prodIdlePayload,
+      production_state: prodIdlePayload,
+      execution_pipeline: {
+        stage: 'AGENT_EVALUATING',
+        active_model: 'NONE',
+        order_ids: ['ord-1'],
+        active_candidate: null,
+        candidate_index: null,
+        candidate_total: 2,
+        candidate_progress_pct: 100,
+        twin_progress_pct: 100,
+        candidate_runs: [
+          { agent: 'RULE_BASED', label: 'Rule-Based Agent', status: 'COMPLETED', score: 91.5 },
+          { agent: 'RL_AGENT', label: 'RL Agent', status: 'COMPLETED', score: 96.2 },
+        ],
+        evaluation: {
+          rl_score: 96.2,
+          rule_based_score: 91.5,
+          selected_agent: 'RL Agent',
+          selected_plan_summary: 'RL Agent · 1 order(s) on L1',
+        },
+      },
+    })
+    expect(s2.twinBadgeText).toBe('VERIFIED — STANDBY')
+    expect(s2.productionBadgeText).toBe('HOLDING — AWAITING TWIN & AGENT APPROVAL')
+    expect(s2.pipeline.evaluation?.selected_agent).toBe('RL Agent')
+
+    // Stage 3: Production executing winning RL plan, Twin strictly standby
+    const s3 = deriveDualModelViewState({
+      digital_twin_state: prodIdlePayload,
+      production_state: prodActivePayload,
+      execution_pipeline: {
+        stage: 'PRODUCTION_EXECUTING',
+        active_model: 'PRODUCTION',
+        order_ids: ['ord-1', 'ord-2'],
+        twin_progress_pct: 100,
+        production_progress_pct: 55,
+        evaluation: { selected_agent: 'RL Agent', rl_score: 96.2, rule_based_score: 91.5 },
+      },
+    })
+    expect(s3.twinBadgeText).toBe('VERIFIED — STANDBY')
+    expect(s3.twinStatusTone).toBe('standby')
+    expect(s3.productionBadgeText).toBe('ACTIVE — EXECUTING RL AGENT PLAN')
+    expect(s3.productionStatusTone).toBe('prod_active')
+    expect(s3.digitalTwinData).toBe(prodIdlePayload)
+    expect(s3.productionData).toBe(prodActivePayload)
+    expect(s3.activeAudioModelData).toBe(prodActivePayload)
+
+    // Stage 3 when Rule-Based wins
+    const s3Rule = deriveDualModelViewState({
+      digital_twin_state: prodIdlePayload,
+      production_state: prodActivePayload,
+      execution_pipeline: {
+        stage: 'PRODUCTION_EXECUTING',
+        active_model: 'PRODUCTION',
+        order_ids: ['ord-1'],
+        twin_progress_pct: 100,
+        production_progress_pct: 30,
+        evaluation: { selected_agent: 'Rule-Based Agent', rl_score: 88.0, rule_based_score: 94.0 },
+      },
+    })
+    expect(s3Rule.productionBadgeText).toBe('ACTIVE — EXECUTING RULE-BASED PLAN')
+
+    // IDLE
+    const idle = deriveDualModelViewState({
+      digital_twin_state: prodIdlePayload,
+      production_state: prodIdlePayload,
+      execution_pipeline: {
+        stage: 'IDLE',
+        active_model: 'NONE',
+        order_ids: [],
+        twin_progress_pct: 0,
+        evaluation: null,
+      },
+    })
+    expect(idle.twinBadgeText).toBe('IDLE')
+    expect(idle.productionBadgeText).toBe('IDLE')
   })
 })

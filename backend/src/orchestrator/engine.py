@@ -136,6 +136,7 @@ class ProductionOrchestrator:
         self.protection_events: List[Dict[str, Any]] = []
         self._active_dispensers: Dict[str, int] = {}  # feed_asset_id -> last active tick_us
         self._last_physics_tick_us: int = 0
+        self._active_live_scenario: Optional[Dict[str, Any]] = None
 
         # Register event handlers with the integer event engine
         self._register_event_handlers()
@@ -246,14 +247,27 @@ class ProductionOrchestrator:
 
     def _get_unavailable_lines(self) -> Set[int]:
         unavail = set(self.unavailable_lines)
+        bad_states = ("CRITICAL", "PROTECTED_STOP", "UNAVAILABLE", "RESTORED_PENDING_APPROVAL")
         for line in (1, 2, 3):
             if self.thermal_states[line].tripped:
                 unavail.add(line)
             pc = self.asset_states.get(f"L{line}_PRODUCT_CONVEYOR")
             br = self.asset_states.get(f"L{line}_BOX_BRANCH")
-            if pc and (pc.protected_stopped or pc.motor_unavailable or pc.jam_active):
+            if pc and (
+                pc.protected_stopped
+                or pc.motor_unavailable
+                or pc.jam_active
+                or bool(pc.latched_critical_metrics)
+                or pc.fault_state in bad_states
+            ):
                 unavail.add(line)
-            if br and (br.protected_stopped or br.motor_unavailable or br.jam_active):
+            if br and (
+                br.protected_stopped
+                or br.motor_unavailable
+                or br.jam_active
+                or bool(br.latched_critical_metrics)
+                or br.fault_state in bad_states
+            ):
                 unavail.add(line)
         return unavail
 
@@ -713,18 +727,45 @@ class ProductionOrchestrator:
 
         # Reserve target node and edge before moving onto it (collision prevention)
         to_node_id = edge.to_node
+        acquired_branch_cz: Optional[str] = None
         if to_node_id.startswith("fill-L"):
             line_k = int(to_node_id.replace("fill-L", ""))
-            if not self.graph.reserve_zone(f"CZ_BRANCH_{line_k}", box.box_id):
+            cz_id = f"CZ_BRANCH_{line_k}"
+            cz = self.graph.conflict_zones.get(cz_id)
+            was_mine = cz is not None and cz.reserved_by == box.box_id
+            if not self.graph.reserve_zone(cz_id, box.box_id):
                 self._schedule_retry_move(box, edge_ids, target_node)
                 return
+            if not was_mine:
+                acquired_branch_cz = cz_id
+        elif (
+            to_node_id.startswith("jct-branch-L")
+            and len(edge_ids) >= 2
+            and edge_ids[1].startswith("e-br")
+            and edge_ids[1].endswith("-enter")
+        ):
+            # Pre-reserve target branch before occupying its junction so a box inside fill-Lk
+            # can never deadlock trying to return onto jct-branch-Lk.
+            line_k = int(to_node_id.replace("jct-branch-L", ""))
+            cz_id = f"CZ_BRANCH_{line_k}"
+            cz = self.graph.conflict_zones.get(cz_id)
+            was_mine = cz is not None and cz.reserved_by == box.box_id
+            if not self.graph.reserve_zone(cz_id, box.box_id):
+                self._schedule_retry_move(box, edge_ids, target_node)
+                return
+            if not was_mine:
+                acquired_branch_cz = cz_id
 
         if not self.graph.reserve_node(to_node_id, box.box_id):
+            if acquired_branch_cz:
+                self.graph.release_zone(acquired_branch_cz, box.box_id)
             self._schedule_retry_move(box, edge_ids, target_node)
             return
 
         if not self.graph.reserve_edge(edge_id, box.box_id):
             self.graph.release_node(to_node_id, box.box_id)
+            if acquired_branch_cz:
+                self.graph.release_zone(acquired_branch_cz, box.box_id)
             self._schedule_retry_move(box, edge_ids, target_node)
             return
 
@@ -1333,7 +1374,7 @@ class ProductionOrchestrator:
                 if is_disp and not gt.protected_stopped and not gt.chute_blocked and not gt.motor_unavailable:
                     gt.target_speed = self.dispense_rate_balls_per_s
                     gt.duty_cycle = 1.0
-                    gt.load_ratio = 0.75 + 0.1 * in_chute
+                    gt.load_ratio = min(0.85, 0.45 + 0.04 * in_chute)
                 else:
                     gt.target_speed = 0.0
                     gt.duty_cycle = 0.0
@@ -1357,7 +1398,7 @@ class ProductionOrchestrator:
             if line_busy and not pc.protected_stopped and not pc.motor_unavailable and not pc.jam_active:
                 pc.target_speed = self.line_conveyor_speeds_mm_s.get(line, self.nominal_conveyor_speed_mm_s)
                 pc.duty_cycle = 1.0
-                pc.load_ratio = min(1.8, 0.25 + 0.15 * balls_on_belt)
+                pc.load_ratio = min(0.95, 0.28 + 0.03 * balls_on_belt)
             else:
                 pc.target_speed = 0.0
                 pc.duty_cycle = 0.0
@@ -1386,7 +1427,7 @@ class ProductionOrchestrator:
             if moving_on_br and not br.protected_stopped and not br.jam_active and not br.motor_unavailable:
                 br.target_speed = self.nominal_conveyor_speed_mm_s
                 br.duty_cycle = 1.0
-                br.load_ratio = 0.65 + (branch_boxes[0].fill_count / max(1, branch_boxes[0].capacity)) * 0.45
+                br.load_ratio = 0.35 + (branch_boxes[0].fill_count / max(1, branch_boxes[0].capacity)) * 0.30
             else:
                 br.target_speed = 0.0
                 br.duty_cycle = 0.0
@@ -1410,7 +1451,7 @@ class ProductionOrchestrator:
             mc.target_speed = self.main_conveyor_speed_mm_s
             mc.duty_cycle = 1.0
             total_fill = sum(b.fill_count for b in main_boxes)
-            mc.load_ratio = min(1.8, 0.25 + 0.15 * len(main_boxes) + total_fill / 240.0)
+            mc.load_ratio = min(0.95, 0.25 + 0.06 * len(main_boxes) + total_fill / 800.0)
         else:
             mc.target_speed = 0.0
             mc.duty_cycle = 0.0
@@ -1469,6 +1510,108 @@ class ProductionOrchestrator:
             dt_max = max(10.0, min(150.0, float(conditions["motor_delta_t_max_c"])))
             self.thermal_params.delta_t_max_mdeg = int(dt_max * 1000)
 
+    def _is_live_critical_scenario_active_for(self, asset_id: str) -> bool:
+        """Return True only if a live CRITICAL scenario is currently active for `asset_id`."""
+        from ..scenarios.engine import get_live_scenario_controller
+
+        active_scen = getattr(self, "_active_live_scenario", None) or get_live_scenario_controller().active_scenario
+        if not active_scen or active_scen.get("severity") != "CRITICAL":
+            return False
+        target = active_scen.get("target_asset_id")
+        return target == asset_id or active_scen.get("scenario_id") == "queue_congestion"
+
+    def recover_all_orphaned_faults(self, reset_temps: bool = True, persist: bool = False) -> int:
+        """Clear orphaned fault latches/overrides on all assets when no live scenario is active."""
+        from ..scenarios.engine import get_live_scenario_controller
+
+        if getattr(self, "_active_live_scenario", None) is not None:
+            return 0
+        if get_live_scenario_controller().active_scenario is not None:
+            return 0
+
+        recovered = 0
+        for gt in self.asset_states.values():
+            has_orphan = bool(
+                gt.latched_critical_metrics
+                or gt.scenario_warning
+                or gt.protected_stopped
+                or gt.fault_state != "NORMAL"
+                or gt.jam_active
+                or gt.chute_blocked
+                or gt.misfeed_active
+                or gt.motor_unavailable
+                or gt.cooling_factor < 0.999
+                or abs(gt.mechanical_resistance - 1.0) > 1e-3
+                or abs(gt.imbalance_factor) > 1e-3
+                or abs(gt.speed_deviation_factor - 1.0) > 1e-3
+                or (gt.line_number is not None and gt.line_number in self.unavailable_lines)
+            )
+            if not has_orphan:
+                continue
+            recovered += 1
+            gt.cooling_factor = 1.0
+            gt.mechanical_resistance = 1.0
+            gt.imbalance_factor = 0.0
+            gt.speed_deviation_factor = 1.0
+            gt.jam_active = False
+            gt.chute_blocked = False
+            gt.misfeed_active = False
+            gt.motor_unavailable = False
+            gt.latched_critical_metrics.clear()
+            gt.scenario_warning = False
+            gt.scenario_warning_reason = None
+            gt.protected_stopped = False
+            gt.restart_approved = False
+            gt.protection_reason = None
+            gt.diagnosis = None
+            gt.recommended_recovery = None
+            gt.escalated_zone = None
+            gt.fault_state = "NORMAL"
+            gt.continuous_run_s = 0.0
+            if reset_temps:
+                gt.temperature_c = float(gt.ambient_temp_c)
+                gt.vibration_mms = 0.05
+                gt.current_amps = 0.0
+            if gt.health_score < 85.0:
+                gt.health_score = 100.0
+
+        # Release any orphaned SCEN_HOLD:* inventory reservations
+        for ball in self.ledger._balls.values():
+            if (
+                ball.state == BallState.RESERVED
+                and ball.reservation_id
+                and str(ball.reservation_id).startswith("SCEN_HOLD:")
+            ):
+                ball.state = BallState.AVAILABLE
+                ball.reservation_id = None
+                ball.updated_at_us = self.sim.sim_tick_us
+
+        if recovered > 0 or self.unavailable_lines or any(ts.tripped or ts.derated for ts in self.thermal_states.values()):
+            self.unavailable_lines.clear()
+            for ln in (1, 2, 3):
+                ts = self.thermal_states[ln]
+                if ts.tripped or ts.derated or reset_temps:
+                    ts.tripped = False
+                    ts.derated = False
+                    if reset_temps:
+                        ts.t_motor_mdeg = ts.t_ambient_mdeg
+            # Restore nominal conveyor speeds if a previous speed scenario mutated them
+            self.line_conveyor_speeds_mm_s = {ln: self.nominal_conveyor_speed_mm_s for ln in (1, 2, 3)}
+            self.main_conveyor_speed_mm_s = max(self.main_conveyor_speed_mm_s, 60.0)
+            for edge in self.graph.edges.values():
+                if edge.edge_type == EdgeType.MAIN_CONVEYOR:
+                    edge.speed_mm_per_s = self.main_conveyor_speed_mm_s
+                else:
+                    edge.speed_mm_per_s = self.nominal_conveyor_speed_mm_s
+            self._sync_and_step_asset_physics()
+
+        if persist and self.db_path:
+            try:
+                self.save_checkpoint_to_db()
+            except Exception as exc:
+                logger.warning(f"Failed persisting clean checkpoint after orphan recovery: {exc}")
+        return recovered
+
     def approve_asset_restart(self, raw_asset_id: str, actor_id: str = "admin", actor_role: str = "admin") -> Dict[str, Any]:
         """Authorized restart approval for a protected-stopped asset."""
         aid = resolve_asset_id(raw_asset_id) or raw_asset_id
@@ -1477,16 +1620,30 @@ class ProductionOrchestrator:
             raise ValueError(f"Unknown asset '{raw_asset_id}'")
 
         cal = get_health_calibration().asset_classes[gt.asset_type]
-        if gt.jam_active or gt.chute_blocked or gt.motor_unavailable:
-            raise ValueError(
-                f"Cannot restart {aid}: underlying fault still active "
-                f"(jam={gt.jam_active}, chute_blocked={gt.chute_blocked}, unavailable={gt.motor_unavailable})"
-            )
         t_reset = cal.thresholds["temperature_c"].reset
-        if gt.temperature_c > t_reset:
-            raise ValueError(
-                f"Cannot restart {aid}: motor temperature {gt.temperature_c:.1f}°C exceeds reset threshold {t_reset:.1f}°C"
-            )
+        live_critical_active = self._is_live_critical_scenario_active_for(aid)
+        if live_critical_active:
+            if gt.jam_active or gt.chute_blocked or gt.motor_unavailable or bool(gt.latched_critical_metrics):
+                raise ValueError(
+                    f"Cannot restart {aid}: underlying fault still active "
+                    f"(jam={gt.jam_active}, chute_blocked={gt.chute_blocked}, unavailable={gt.motor_unavailable}, latched={list(gt.latched_critical_metrics.keys())})"
+                )
+            if gt.temperature_c > t_reset:
+                raise ValueError(
+                    f"Cannot restart {aid}: motor temperature {gt.temperature_c:.1f}°C exceeds reset threshold {t_reset:.1f}°C"
+                )
+        else:
+            # No live critical scenario is active: clear any stale latch or orphaned fault overrides
+            gt.jam_active = False
+            gt.chute_blocked = False
+            gt.misfeed_active = False
+            gt.motor_unavailable = False
+            gt.latched_critical_metrics.clear()
+            if gt.temperature_c > t_reset:
+                gt.temperature_c = float(gt.ambient_temp_c)
+            gt.vibration_mms = 0.05
+            gt.current_amps = 0.0
+            gt.continuous_run_s = 0.0
 
         gt.protected_stopped = False
         gt.restart_approved = True
@@ -1495,6 +1652,12 @@ class ProductionOrchestrator:
         gt.diagnosis = None
         gt.recommended_recovery = None
         gt.escalated_zone = None
+        gt.cooling_factor = 1.0
+        gt.mechanical_resistance = 1.0
+        gt.imbalance_factor = 0.0
+        gt.speed_deviation_factor = 1.0
+        gt.scenario_warning = False
+        gt.scenario_warning_reason = None
 
         if gt.line_number is not None:
             ln = gt.line_number
@@ -1502,6 +1665,8 @@ class ProductionOrchestrator:
             if ts.tripped and (gt.asset_type == "production_conveyor"):
                 ts.tripped = False
                 ts.derated = False
+                if ts.t_motor_mdeg > int(t_reset * 1000):
+                    ts.t_motor_mdeg = ts.t_ambient_mdeg
             pc = self.asset_states.get(f"L{ln}_PRODUCT_CONVEYOR")
             br = self.asset_states.get(f"L{ln}_BOX_BRANCH")
             if (pc and not pc.protected_stopped and not pc.motor_unavailable) and (br and not br.protected_stopped and not br.motor_unavailable):
@@ -1521,6 +1686,11 @@ class ProductionOrchestrator:
             entity=aid,
             payload={"actor_id": actor_id, "actor_role": actor_role},
         )
+        if self.db_path:
+            try:
+                self.save_checkpoint_to_db()
+            except Exception as exc:
+                logger.warning(f"Failed persisting checkpoint after restart approval for {aid}: {exc}")
         return {"ok": True, "asset_id": aid, "fault_state": gt.fault_state, "approved_by": actor_id}
 
     def get_asset_ground_truth(self) -> Dict[str, Any]:
@@ -1934,6 +2104,7 @@ class ProductionOrchestrator:
                     "current_amps": gt.current_amps,
                     "health_score": gt.health_score,
                     "cumulative_operating_s": gt.cumulative_operating_s,
+                    "continuous_run_s": gt.continuous_run_s,
                     "start_stop_cycles": gt.start_stop_cycles,
                     "fault_state": gt.fault_state,
                     "protected_stopped": gt.protected_stopped,
@@ -1949,6 +2120,7 @@ class ProductionOrchestrator:
                     "speed_deviation_factor": gt.speed_deviation_factor,
                     "scenario_warning": gt.scenario_warning,
                     "scenario_warning_reason": gt.scenario_warning_reason,
+                    "latched_critical_metrics": dict(gt.latched_critical_metrics),
                     "dispensed_count": gt.dispensed_count,
                     "optical_count": gt.optical_count,
                     "conveyor_position_mm": gt.conveyor_position_mm,
@@ -2110,4 +2282,11 @@ class ProductionOrchestrator:
         data = load_simulation_checkpoint_sync(db_path)
         if data:
             orch.restore_checkpoint(data)
+        recovered = orch.recover_all_orphaned_faults(reset_temps=True, persist=True)
+        if recovered:
+            try:
+                from ..alarms.service import get_alarm_service
+                get_alarm_service().clear_fault_alarms(db_path)
+            except Exception:
+                pass
         return orch

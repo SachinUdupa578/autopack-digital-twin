@@ -1,0 +1,164 @@
+{
+  "metadata": {
+    "format": "autopack",
+    "format_version": "1.0.0",
+    "project_name": "restart_safety_test_1796952583",
+    "exported_at": 1796952583.9932933,
+    "exported_iso": "2026-12-11T01:29:43Z",
+    "platform_version": "10.1.0"
+  },
+  "conditions": {
+    "ambient_temp_mdeg": 25000,
+    "nominal_dispense_rate": 10,
+    "nominal_conveyor_speed": 50.0,
+    "active_agent": "rule_based",
+    "clock_multiplier": 1.0,
+    "provisional_hold_timeout_s": 120.0
+  },
+  "path_graph": {
+    "nodes": [
+      {
+        "node_id": "node-storage",
+        "node_type": "NodeType.STORAGE",
+        "line": null
+      },
+      {
+        "node_id": "jct-branch-L1",
+        "node_type": "NodeType.JUNCTION",
+        "line": 1
+      },
+      {
+        "node_id": "jct-branch-L2",
+        "node_type": "NodeType.JUNCTION",
+        "line": 2
+      },
+      {
+        "node_id": "jct-branch-L3",
+        "node_type": "NodeType.JUNCTION",
+        "line": 3
+      },
+      {
+        "node_id": "terminal-sink",
+        "node_type": "NodeType.SINK",
+        "line": null
+      },
+      {
+        "node_id": "fill-L1",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 1
+      },
+      {
+        "node_id": "fill-L2",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 2
+      },
+      {
+        "node_id": "fill-L3",
+        "node_type": "NodeType.FILLING_STATION",
+        "line": 3
+      }
+    ],
+    "edges": [
+      {
+        "edge_id": "e-storage-L1",
+        "from_node": "node-storage",
+        "to_node": "jct-branch-L1",
+        "speed_mm_s": 50.0,
+        "capacity": 2,
+        "length_mm": 55.0
+      },
+      {
+        "edge_id": "e-main-L1-L2",
+        "from_node": "jct-branch-L1",
+        "to_node": "jct-branch-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 57.0
+      },
+      {
+        "edge_id": "e-main-L2-L3",
+        "from_node": "jct-branch-L2",
+        "to_node": "jct-branch-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 57.0
+      },
+      {
+        "edge_id": "e-main-L3-sink",
+        "from_node": "jct-branch-L3",
+        "to_node": "terminal-sink",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 18.0
+      },
+      {
+        "edge_id": "e-br1-enter",
+        "from_node": "jct-branch-L1",
+        "to_node": "fill-L1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br1-return",
+        "from_node": "fill-L1",
+        "to_node": "jct-branch-L1",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br2-enter",
+        "from_node": "jct-branch-L2",
+        "to_node": "fill-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br2-return",
+        "from_node": "fill-L2",
+        "to_node": "jct-branch-L2",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br3-enter",
+        "from_node": "jct-branch-L3",
+        "to_node": "fill-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      },
+      {
+        "edge_id": "e-br3-return",
+        "from_node": "fill-L3",
+        "to_node": "jct-branch-L3",
+        "speed_mm_s": 50.0,
+        "capacity": 1,
+        "length_mm": 31.4
+      }
+    ]
+  },
+  "inventory": {
+    "hoppers": {
+      "hopper-L1-P1": 216,
+      "hopper-L1-P2": 216,
+      "hopper-L1-P3": 179,
+      "hopper-L1-P4": 249,
+      "hopper-L2-P1": 159,
+      "hopper-L2-P2": 182,
+      "hopper-L2-P3": 222,
+      "hopper-L2-P4": 211,
+      "hopper-L3-P1": 217,
+      "hopper-L3-P2": 177,
+      "hopper-L3-P3": 227,
+      "hopper-L3-P4": 171
+    },
+    "total_balls": 2426,
+    "conservation_verified": true
+  },
+  "orders": [],
+  "wallets": []
+}

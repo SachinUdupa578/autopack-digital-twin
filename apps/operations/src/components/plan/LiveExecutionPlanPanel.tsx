@@ -1,17 +1,20 @@
 import {
   ExecutionFeedEvent,
   ExecutionOrderView,
+  ExecutionPipelineState,
 } from '../../utils/executionPlan'
 
 interface LiveExecutionPlanPanelProps {
   activeOrders: ExecutionOrderView[]
   feedEvents: ExecutionFeedEvent[]
+  pipeline?: ExecutionPipelineState | null
   onViewAllOrders?: () => void
 }
 
 export default function LiveExecutionPlanPanel({
   activeOrders,
   feedEvents,
+  pipeline,
   onViewAllOrders,
 }: LiveExecutionPlanPanelProps) {
   return (
@@ -45,8 +48,25 @@ export default function LiveExecutionPlanPanel({
         </div>
 
         {activeOrders.length === 0 ? (
-          <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-5 text-center text-xs font-mono text-zinc-500">
-            No orders currently executing. Active line assignments and progress appear here.
+          <div className="bg-[#09090B] border border-[#27272A] rounded-xl p-5 text-center text-xs font-mono text-zinc-500 space-y-1.5">
+            {pipeline?.stage === 'TWIN_SIMULATING' ? (
+              <>
+                <div className="text-cyan-300 font-semibold">
+                  Stage 1 · Trial {pipeline.candidate_index ?? 1}/{pipeline.candidate_total ?? 2} (
+                  {pipeline.active_candidate === 'RL_AGENT' ? 'RL Agent' : 'Rule-Based Agent'}):{' '}
+                  {pipeline.candidate_progress_pct ?? pipeline.twin_progress_pct}%
+                </div>
+                <div className="text-zinc-400">
+                  Digital Twin testing batch ({pipeline.twin_progress_pct}% overall) — Production held.
+                </div>
+              </>
+            ) : pipeline?.stage === 'AGENT_EVALUATING' ? (
+              <div className="text-amber-300">
+                Stage 2: Main Agent comparing both Twin trials ({pipeline.evaluation?.selected_plan_summary || 'scoring'}) — Production held.
+              </div>
+            ) : (
+              <div>No orders currently executing. Active line assignments and progress appear here.</div>
+            )}
           </div>
         ) : (
           <div className="space-y-2.5">

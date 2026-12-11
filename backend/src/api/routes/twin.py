@@ -7,9 +7,11 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from ...agents.coordinator import get_batch_planning_coordinator
 from ...orchestrator.instance import get_orchestrator
 from ...security import require_roles
 from ...system.lifecycle import get_lifecycle_manager
+from ...system.twin_gate import get_twin_execution_gate
 from ...telemetry.ingestion import get_ingestion_service
 
 router = APIRouter(prefix="/twin", tags=["twin"])
@@ -31,9 +33,23 @@ async def get_twin_state(
     svc = get_ingestion_service()
     try:
         orch = get_orchestrator()
-        return svc.twin_state(orchestrator=orch)
+        state = svc.twin_state(orchestrator=orch)
     except Exception:
-        return svc.twin_state(orchestrator=None)
+        state = svc.twin_state(orchestrator=None)
+
+    try:
+        gate = get_twin_execution_gate()
+        coord = get_batch_planning_coordinator()
+        dual = gate.build_dual_payload(
+            base_production_state=state,
+            queued_batches_count=len(coord._queue),
+        )
+        state["digital_twin_state"] = dual["digital_twin_state"]
+        state["production_state"] = dual["production_state"]
+        state["execution_pipeline"] = dual["execution_pipeline"]
+    except Exception:
+        pass
+    return state
 
 
 @router.post("/command")

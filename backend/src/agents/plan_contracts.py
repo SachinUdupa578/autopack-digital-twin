@@ -365,6 +365,7 @@ def capture_batch_baseline_snapshot(
                 "jam_active": bool(gt.jam_active),
                 "chute_blocked": bool(gt.chute_blocked),
                 "motor_unavailable": bool(gt.motor_unavailable),
+                "latched_critical_metrics": dict(gt.latched_critical_metrics),
                 "sensor_condition": twin_a.get("condition", "HEALTHY"),
             }
 
