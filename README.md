@@ -1,318 +1,288 @@
-# AutoPack Digital Twin — Closed-Loop Multi-Agent Production Scheduling Platform
+<div align="center">
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](#technology-stack)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Real--Time%20WS%20%26%20REST-009688?logo=fastapi&logoColor=white)](#technology-stack)
-[![React](https://img.shields.io/badge/React%20%2B%20TypeScript-Operations%20Portal-61DAFB?logo=react&logoColor=black)](#technology-stack)
-[![Three.js](https://img.shields.io/badge/3D%20Visualization-Dual%20Factory%20Viewports-000000?logo=threedotjs&logoColor=white)](#operations-portal--dual-3d-visualization)
-[![Reinforcement Learning](https://img.shields.io/badge/AI%20Scheduling-PPO%20RL%20%2B%20Rule--Based%20%2B%20Main%20Agent-F97316)](#multi-agent-scheduling--safety-evaluation)
+# AutoPack Digital Twin
 
-**AutoPack Digital Twin** is a full-stack, closed-loop cyber-physical production scheduling system for a multi-line automated packaging and dispensing factory.
+### A closed-loop, multi-agent production scheduling simulator with reinforcement learning, virtual factory physics and live operational telemetry
 
-Instead of sending unverified AI schedules directly to physical machinery, every incoming order batch is first **simulated and stress-tested across competing AI schedulers inside an isolated Digital Twin**, evaluated for safety and efficiency by a **Main Agent Coordinator**, and only then released to the **Physical Production Model**—with strict non-simultaneous execution separation, physics-driven equipment telemetry, automated protection stops, and 34+ interactive what-if fault and demand scenarios.
+<p>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=202124" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Three.js-111111?style=for-the-badge&logo=threedotjs&logoColor=white" alt="Three.js" />
+  <img src="https://img.shields.io/badge/PPO_Reinforcement_Learning-8B5CF6?style=for-the-badge&logoColor=white" alt="PPO reinforcement learning" />
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/SIMULATION-2563EB?style=flat-square" alt="Simulation" />
+  <img src="https://img.shields.io/badge/SAFETY--GATED-16A34A?style=flat-square" alt="Safety gated" />
+  <img src="https://img.shields.io/badge/WHAT--IF_SCENARIOS-F59E0B?style=flat-square" alt="What-if scenarios" />
+  <img src="https://img.shields.io/badge/CRITICAL_ALERTS-EF4444?style=flat-square" alt="Critical alerts" />
+</p>
+
+<a href="https://github.com/SachinUdupa578/autopack-digital-twin">Repository</a>
+
+</div>
 
 ---
 
-## Why This Project Exists
+## 1. The idea: prove a schedule in the twin before executing it in the production model
 
-Traditional factory schedulers suffer from two major flaws:
-1. **Static rule engines** struggle to adapt dynamically to uneven hopper stock, thermal buildup, degraded equipment, and multi-line fault disruptions.
-2. **Unconstrained AI/RL schedulers** cannot be trusted directly on live industrial equipment because a single bad routing decision can overload a hot motor, route orders into a jammed conveyor, or deadlock branch junctions.
+AutoPack Digital Twin is a full-stack cyber-physical **factory simulation and scheduling platform** for a multi-line automated packaging and dispensing environment.
 
-**AutoPack Digital Twin solves both** by enforcing a **Digital Twin Execution Gate** between decision-making and physical execution. Every candidate plan proves itself in virtual physics before a single physical box moves.
+For every incoming order batch, the system compares candidate schedules inside an isolated Digital Twin. A Main Agent Coordinator evaluates the plans for safety and operational performance. Only a plan that passes the gate is dispatched to the separate Production Model for simulated execution.
 
----
+The central design rule is simple:
 
-## Closed-Loop 3-Stage Sequential Execution Gate
+> **A candidate schedule must be simulated, compared and approved before the production model is allowed to execute it.**
 
-Every order batch (and every live demand-spike scenario) passes through a strict **3-stage sequential pipeline** enforced by `TwinExecutionGate` (`backend/src/system/twin_gate.py`) and `BatchPlanningCoordinator` (`backend/src/agents/coordinator.py`). The **Digital Twin Model** and **Production Model** **never execute the same plan simultaneously**.
+This is not a connection to or controller for real factory machinery. The factory, equipment, sensors, faults and production execution represented here are software models.
+
+## 2. The closed-loop execution gate
+
+The `TwinExecutionGate` and `BatchPlanningCoordinator` enforce three sequential stages. The Digital Twin and Production Model do not execute the same plan at the same time.
 
 ```mermaid
 flowchart LR
-    A[Incoming Order Batch / Demand Burst] --> B
-
-    subgraph S1[Stage 1: Digital Twin Simulation - ACTIVE: DIGITAL TWIN]
-        B[Clone Exact Factory Snapshot] --> C[Trial 1/2: Rule-Based Plan]
-        C --> D[Reset Twin to Identical Batch Start]
-        D --> E[Trial 2/2: PPO RL Agent Plan]
+    A([📦 Incoming batch or demand burst]) --> B
+    subgraph S1[01 · DIGITAL TWIN SIMULATION]
+      B[Clone identical factory snapshot] --> C[Trial 1 · Rule-based scheduler]
+      C --> D[Reset to batch-start snapshot]
+      D --> E[Trial 2 · PPO reinforcement-learning scheduler]
     end
-
-    subgraph S2[Stage 2: Main Agent Evaluation - BOTH MODELS PAUSED]
-        E --> F[Compare Safety, Makespan, Throughput & Health]
-        F --> G[Select Winning Safe Plan]
+    subgraph S2[02 · MAIN AGENT EVALUATION]
+      E --> F[Compare safety, makespan, throughput and health]
+      F --> G{Safe winning plan?}
     end
-
-    subgraph S3[Stage 3: Production Execution - ACTIVE: PRODUCTION]
-        G --> H[Dispatch Winner to Physical Factory Floor]
-        H --> I[Parallel Multi-Line Execution]
+    subgraph S3[03 · PRODUCTION MODEL EXECUTION]
+      G -->|Approved| H[Dispatch winning plan]
+      H --> I[Parallel execution across healthy lines]
     end
+    G -->|Rejected| J([Blocked · no dispatch])
 
-    S1 -. Production Model Holds Idle .-> S2
-    S3 -. Digital Twin Locked on Standby .-> S3
+    classDef twin fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:1.5px;
+    classDef evaluate fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:1.5px;
+    classDef production fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:1.5px;
+    classDef blocked fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D,stroke-width:1.5px;
+    class A,B,C,D,E twin;
+    class F,G evaluate;
+    class H,I production;
+    class J blocked;
 ```
 
-| Stage | Pipeline State | Active 3D Model | What Happens |
-| :--- | :--- | :--- | :--- |
-| **Stage 1 — Trial 1/2** | `TWIN_SIMULATING` | **Digital Twin (Left)** | Runs the **Rule-Based** plan inside an isolated `clone_isolated_sandbox()` snapshot (~4.0s visual playback). Production stays on `HOLDING — AWAITING TWIN & AGENT APPROVAL`. |
-| **Stage 1 — Trial 2/2** | `TWIN_SIMULATING` | **Digital Twin (Left)** | Resets the Digital Twin back to the exact initial batch-start state and runs the **PPO RL Agent** plan (~4.0s playback) for direct apples-to-apples comparison. Production remains held. |
-| **Stage 2 — Evaluation** | `AGENT_EVALUATING` | **None (Paused)** | Both models hold stationary (~2.75s) while the **Main Agent** displays side-by-side KPIs, safety classifications, projected makespan, and tags the `WINNER`. |
-| **Stage 3 — Execution** | `PRODUCTION_EXECUTING` | **Production (Right)** | Dispatches **only the winning safe plan** to the physical `ProductionOrchestrator` for real-time parallel execution across healthy lines. Digital Twin remains strictly idle (`VERIFIED — STANDBY`, `0.0` speed, `0` active balls). |
+| Stage | State | Active model | What happens |
+|---|---|---|---|
+| 1 · Rule-based trial | `TWIN_SIMULATING` | Digital Twin | Runs a deterministic baseline plan in an isolated snapshot. |
+| 1 · PPO trial | `TWIN_SIMULATING` | Digital Twin | Resets to the same batch-start state and evaluates the RL plan for an apples-to-apples comparison. |
+| 2 · Agent evaluation | `AGENT_EVALUATING` | Both paused | Compares safety, makespan, throughput and equipment health; selects a safe winner. |
+| 3 · Production execution | `PRODUCTION_EXECUTING` | Production Model | Executes only the approved winning plan across available lines; the Digital Twin returns to standby. |
 
----
+The documented visual playback uses approximately 4 seconds for each trial and approximately 2.75 seconds for the evaluation pause. Those timings are presentation behaviour, not real factory cycle-time guarantees.
 
-## Factory Topology (19 Monitored Industrial Assets)
+## 3. The simulated factory at a glance
 
-The simulated packaging plant models a complete 3-line dispensing and box-routing floor with strict inventory conservation (3,528 tracked material units) and conflict-zone routing:
+<details>
+<summary><strong>Factory topology and monitored assets</strong></summary>
 
-* **3 Parallel Production Lines (`Line 1`, `Line 2`, `Line 3`)**:
-  * **Feed Units (`L1_FEED_UNIT` – `L3_FEED_UNIT`)**: Material chutes and hoppers dispensing SKUs into boxes with real-time `hopper_level` / `hopper_fill_pct` depletion tracking.
-  * **Product Conveyors (`L1_PRODUCT_CONVEYOR` – `L3_PRODUCT_CONVEYOR`)**: Line-level transport belts monitored for temperature, vibration, current draw, speed, and wear.
-  * **Transfer Branches (`L1_TRANSFER_BRANCH` – `L3_TRANSFER_BRANCH`)**: Diverter/fill branches connecting each line to the shared main backbone.
-* **Shared Backbone (`MAIN_BOX_CONVEYOR`)**:
-  * Connects all three line junctions (`jct-branch-L1`, `jct-branch-L2`, `jct-branch-L3`).
-  * Uses **conflict-zone pre-reservation (`CZ_BRANCH_k`)** before stepping onto branch junctions to prevent bidirectional entry/exit box deadlocks during simultaneous multi-line runs.
+The simulated plant models three parallel production lines and a shared box-conveyor backbone. The current model documents 19 monitored industrial assets and 3,528 tracked material units.
 
----
+| Asset group | Role | Example signals |
+|---|---|---|
+| Feed units | Dispense material into boxes | Hopper level and fill percentage |
+| Product conveyors | Move boxes along each production line | Temperature, vibration, current, speed and wear |
+| Transfer branches | Connect each line to the shared backbone | Routing state and branch occupancy |
+| Main box conveyor | Shared transport backbone | Jam state and conflict-zone occupancy |
 
-## Core Engineering Capabilities
+Conflict-zone pre-reservation is used at shared branch junctions to prevent opposing box movements from entering a junction in a deadlock-producing order.
 
-### 1. Multi-Agent Scheduling & Safety Evaluation
-* **Rule-Based Scheduler (`backend/src/agents/rule_based/agent.py`)**: Deterministic industrial scheduler featuring idle-line preference, inter-order concurrency distribution (`order_penalty`), intra-order SKU consolidation, and real-time fault/health filtering.
-* **PPO Reinforcement Learning Agent (`backend/src/agents/rl_agent/ppo_scheduler.py`)**: Proximal Policy Optimization scheduler that extracts a normalized batch state vector (`extract_batch_state_vector`), applies real-time baseline fault/availability action masks (`compute_baseline_action_mask`), and decodes actions into full factory execution plans (`decode_action_to_plan`).
-* **Main Agent Coordinator & Relative Safety Validator (`backend/src/agents/main_agent/agent.py`, `backend/src/agents/coordinator.py`)**:
-  * Evaluates candidate plans inside isolated sandbox clones (`evaluate_plan_in_sandbox`) before physical dispatch.
-  * **Relative Fault Evaluation**: Snapshots pre-existing faulted/latched assets at rollout start so healthy bypass plans (e.g., routing across Lines 2 & 3 while Line 1 is overheated) are properly classified as **`SAFE`** without false penalties, while any plan that routes onto a faulted line, hits a jammed `MAIN_BOX_CONVEYOR`, or triggers a *new* critical fault/protected stop is classified **`UNSAFE`** and blocked via `SharedErrorLogService`.
-  * Enforces consistent faulted-line masking (`is_line_unavailable_in_baseline`) across the orchestrator, scenario engine, Rule-Based Agent, and RL Agent.
+</details>
 
-### 2. Physics-Driven Telemetry, Degradation & Protection
-* **Realistic Electromechanical & Thermal Dynamics (`backend/src/simulation/health/degradation.py`, `config/health_calibration.json`)**:
-  * Tracks `temperature_c`, `vibration_mms`, `current_amps`, `conveyor_speed`, `dispenser_rate`, `hopper_fill_pct`, and `box_position_mm`.
-  * **First-Order Inertia & Bounded Noise**: Models realistic rise/decay inertia on motor current and vibration with tightly calibrated sensor noise (`SensorChannelBuffer` in `backend/src/telemetry/ingestion.py`), eliminating artificial spikes during idle or short normal runs.
-  * **Sustained-Runtime Thermal/Mechanical Strain**: Normal intermittent runs stay cleanly in the healthy band (~25 °C ambient idle baseline); thermal soak, current drag, and mechanical vibration climb gradually only under prolonged uninterrupted load (`continuous_run_s > 180s`), with smooth exponential cooldown when idle.
-* **Automated Protection & Critical Scenario Latching**:
-  * Triggers `ASSET_PROTECTED_STOP` alarms and protective actions (`backend/src/alarms/service.py`) when thresholds are breached, with operator restart approval (`approve_asset_restart`).
-  * **Critical Scenario Persistence (`latched_critical_metrics`)**: While a critical what-if scenario is active, faulted telemetry stays continuously latched above the Critical threshold (even after protection stop) until the user explicitly ends/restores the scenario—at which point latches release and readings smoothly recover toward baseline.
-  * **Startup Orphan-Fault Recovery (`recover_all_orphaned_faults`)**: Automatically clears stale persisted scenario latches on backend restart if no live scenario is running, ensuring no production line can ever remain permanently locked across restarts.
-* **Fleet-Wide Health Summary**: Computes live `mean_temperature_c`, `min_temperature_c`, `max_temperature_c`, and `hottest_asset_id` across all 19 monitored assets.
+## 4. Core engineering capabilities
 
-### 3. Interactive What-If Scenario Engine (34+ Scenarios)
-Located in `backend/src/scenarios/engine.py` (`LiveScenarioController`), enabling real-time fault injection, live recovery, and resilience testing:
-* **Critical Physical Faults**: `machine_rapid_overheating`, `machine_high_vibration`, `machine_overcurrent`, `conveyor_belt_jam`, `branch_obstruction`, `material_chute_blockage`, and `MAIN_BOX_CONVEYOR` hard jams.
-* **Degradation & Stock Stress**: Slow-feed degradation, thermal cooling degradation, imbalance, and uneven hopper depletion.
-* **Demand Bursts**: Multi-order demand spikes routed directly into the sequential Digital Twin gate (`defer_demand_to_coordinator=True`) so the entire burst is evaluated and distributed across all available healthy lines.
+### 4.1 Multi-agent scheduling and evaluation
 
-### 4. Operations Portal & Dual 3D Visualization
-Built in `apps/operations/` with an enterprise **monochrome dark aesthetic** (`#09090B` surfaces, `#FAFAFA` crisp foregrounds, restrained semantic status colors):
-* **3-Step Closed-Loop Gate Banner (`ExecutionPipelineBanner.tsx`)**: Real-time visibility into `Trial 1/2: Rule-Based`, `Trial 2/2: RL Agent`, side-by-side `Main Agent Evaluation` with `WINNER` badge, and live `Production Execution` status.
-* **Side-by-Side Dual 3D Viewports (`DigitalTwin3DView.tsx`)**:
-  * **Left — `DIGITAL TWIN MODEL` (`Virtual Simulation & Plan Testing`)**: Driven exclusively by `digital_twin_state` with live trial badges (`SIMULATING 1/2 — RULE-BASED PLAN`, `SIMULATING 2/2 — RL AGENT PLAN`, `VERIFIED — STANDBY`) and an active order-to-line routing overlay.
-  * **Right — `PRODUCTION MODEL` (`Physical Factory Execution`)**: Driven exclusively by `production_state` with live status badges (`HOLDING — AWAITING TWIN & AGENT APPROVAL`, `ACTIVE — EXECUTING [WINNER] PLAN`, `IDLE`).
-  * Independent camera orbit/zoom controls and fullscreen expand buttons for both viewports, plus dual-model-aware simulation and critical alarm audio.
-* **Continuous Threshold-Gradient Telemetry Drawer (`MachineHealth.tsx`, `telemetrySeries.ts`)**:
-  * Slide-out right-edge **Graphs** drawer supporting **Asset Drill-Down** (`AreaChart`), **3-Line Comparison** (`LineChart`), **Hopper Level Only**, and **System Mean / Peak Temp** readouts.
-  * Uses 500 ms timestamp bucket alignment, per-metric gap-free numeric arrays, `connectNulls={true}`, `isAnimationActive={false}`, and `dot={false}` (zero beaded-dot artifacts).
-  * Renders vertical SVG `<linearGradient>` strokes transitioning cleanly from **Blue** (`#3B82F6` Normal) to **Orange** (`#F97316` Warning) to **Red** (`#EF4444` Critical) for both upper-bound metrics (temperature, vibration, current) and lower-bound metrics (hopper fill %).
+- **Rule-based scheduler:** A deterministic industrial baseline with idle-line preference, order-level concurrency distribution, SKU consolidation and equipment-health filtering.
+- **PPO reinforcement-learning scheduler:** Builds a normalized batch-state representation, applies baseline fault/availability action masks and decodes policy actions into complete factory execution plans.
+- **Main Agent Coordinator:** Evaluates both candidate plans in isolated sandbox clones before dispatch.
+- **Relative safety validation:** Accounts for faults that already existed at rollout start. A plan that safely routes around a pre-existing fault can remain eligible; a plan that introduces a critical fault or dispatches onto unavailable equipment is blocked.
 
----
+### 4.2 Virtual equipment physics and telemetry
 
-## Repository Structure
+The simulation models equipment condition over time rather than treating sensors as static labels.
+
+| Telemetry channel | What it represents |
+|---|---|
+| `temperature_c` | Motor / equipment temperature |
+| `vibration_mms` | Mechanical vibration |
+| `current_amps` | Electrical current draw |
+| `conveyor_speed` | Conveyor movement rate |
+| `dispenser_rate` | Material dispensing behaviour |
+| `hopper_fill_pct` | Remaining hopper material |
+| `box_position_mm` | Simulated box position |
+
+The degradation engine models first-order inertia, bounded sensor noise, sustained-load thermal/mechanical strain and cooldown when equipment becomes idle. Protection logic can latch critical conditions and require operator restart approval before an asset is returned to service.
+
+### 4.3 What-if fault and demand scenarios
+
+The scenario engine documents **34+ interactive scenarios**, including:
+
+- Critical equipment faults: rapid overheating, high vibration, overcurrent, conveyor jams, branch obstructions and material-chute blockages.
+- Degradation and stock stress: slow-feed behaviour, thermal-cooling degradation, uneven hopper depletion and line imbalance.
+- Demand bursts: multi-order spikes evaluated through the same sequential execution gate and distributed only across available healthy lines.
+
+### 4.4 Operations portal and dual 3D views
+
+The React + TypeScript portal presents the Digital Twin and Production Model side by side.
+
+- **Left viewport — Digital Twin:** Shows virtual trial execution, candidate-plan routing and verified standby state.
+- **Right viewport — Production Model:** Shows the approved execution plan, hold state, active dispatch or idle state.
+- **Execution pipeline banner:** Makes the trial → evaluation → execution stages visible.
+- **Machine-health drawer:** Provides asset drill-down, three-line comparison, hopper-level views and system mean/peak temperature readings.
+- **Telemetry gradients:** Use blue (`#3B82F6`) for normal, orange (`#F97316`) for warning and red (`#EF4444`) for critical conditions.
+
+## 5. Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Backend and real-time API | Python 3.10+, FastAPI, Uvicorn, WebSockets, Pydantic |
+| Scheduling and AI | PPO reinforcement-learning agent, deterministic rule-based scheduler, Main Agent evaluator |
+| Simulation | Custom discrete-event factory orchestrator, virtual equipment degradation and scenario engine |
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| 3D and charts | Three.js / React Three Fiber, Recharts and SVG telemetry gradients |
+| Persistence and authentication | SQLite for local checkpoints/history; Firebase Authentication and Firestore for configured identity/data workflows |
+| Testing | Pytest, Vitest, Firebase Emulator integration and TypeScript strict build |
+
+The current README documents 130+ backend tests and 17 frontend unit tests. These are project-reported suite sizes, not a claim that the suites were re-run while preparing this documentation.
+
+## 6. System architecture
+
+```mermaid
+flowchart TB
+    subgraph UI[Operations portal]
+      VIEW[React dashboard and dual 3D viewports]
+      CHART[Telemetry charts and scenario controls]
+    end
+    subgraph Services[FastAPI backend]
+      API[REST API and WebSocket state stream]
+      COORD[BatchPlanningCoordinator]
+      GATE[TwinExecutionGate]
+      RULE[Rule-based scheduler]
+      PPO[PPO scheduler]
+      MAIN[Main Agent safety evaluator]
+      TWIN[Isolated Digital Twin sandbox]
+      PROD[ProductionOrchestrator]
+      TELE[Telemetry and degradation engine]
+    end
+    subgraph Persistence[Persistence and identity]
+      DB[(SQLite checkpoints, alarms and history)]
+      FB[(Firebase Auth / Firestore when configured)]
+    end
+    VIEW <--> API
+    CHART <--> API
+    API --> COORD
+    COORD --> GATE
+    GATE --> TWIN
+    TWIN --> RULE
+    TWIN --> PPO
+    RULE --> MAIN
+    PPO --> MAIN
+    MAIN -->|Approved plan| PROD
+    PROD --> TELE
+    TELE --> API
+    API --> DB
+    API -. configured identity/data .-> FB
+
+    classDef ui fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:1.5px;
+    classDef orchestration fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:1.5px;
+    classDef execution fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:1.5px;
+    classDef persistence fill:#F3F4F6,stroke:#64748B,color:#1F2937,stroke-width:1.5px;
+    class VIEW,CHART ui;
+    class API,COORD,GATE,RULE,PPO,MAIN orchestration;
+    class TWIN,PROD,TELE execution;
+    class DB,FB persistence;
+```
+
+## 7. Repository structure
 
 ```text
 autopack-digital-twin/
 ├── apps/
-│   └── operations/                          # React + TypeScript + Vite Operations Portal
-│       ├── src/
-│       │   ├── App.tsx                      # Main dashboard, WebSocket state sync & audio controller
-│       │   ├── components/
-│       │   │   ├── twin/
-│       │   │   │   ├── DigitalTwin3DView.tsx        # 3D factory viewport (reused for Twin & Production)
-│       │   │   │   └── ExecutionPipelineBanner.tsx  # 3-stage Twin -> Evaluation -> Production banner
-│       │   │   ├── health/
-│       │   │   │   ├── MachineHealth.tsx            # Streaming telemetry & hopper gradient charts
-│       │   │   │   ├── telemetrySeries.ts           # 500ms bucketing, gradient stops & system mean
-│       │   │   │   └── telemetrySeries.test.ts      # Frontend telemetry unit tests
-│       │   │   └── plan/
-│       │   │       └── LiveExecutionPlanPanel.tsx   # Active routing, queue & standby panel
-│       │   └── utils/
-│       │       ├── executionPlan.ts                 # Dual-model view-state & badge derivation
-│       │       └── executionPlan.test.ts            # Gate transition & view-state unit tests
-│       └── package.json
+│   └── operations/              # React + TypeScript + Vite operations portal
+│       └── src/
+│           ├── components/
+│           │   ├── twin/         # Dual 3D views and execution pipeline banner
+│           │   ├── health/       # Telemetry drawer, charts and series helpers
+│           │   └── plan/         # Live execution plan panel
+│           └── utils/            # Execution state and view-state helpers
 ├── backend/
 │   ├── src/
-│   │   ├── main.py                          # FastAPI entrypoint, lifespan hydration & /ws/state
-│   │   ├── api/routes/                      # REST routes (twin, scenarios, telemetry, orders, auth)
-│   │   ├── orchestrator/
-│   │   │   └── engine.py                    # ProductionOrchestrator, parallel dispatch & checkpoints
-│   │   ├── system/
-│   │   │   ├── twin_gate.py                 # TwinExecutionGate (3-stage sequential state machine)
-│   │   │   └── lifecycle.py                 # Live server loop, WebSocket broadcast & startup recovery
-│   │   ├── agents/
-│   │   │   ├── coordinator.py               # BatchPlanningCoordinator (gated & sync pipelines)
-│   │   │   ├── plan_contracts.py            # Baseline snapshots, plan schemas & contracts
-│   │   │   ├── plan_builder.py              # Shared line availability & plan assembly helpers
-│   │   │   ├── rule_based/agent.py          # Parallel fault-aware RuleBasedAgent
-│   │   │   ├── rl_agent/ppo_scheduler.py    # PPO RL scheduler, masking & action decoder
-│   │   │   └── main_agent/agent.py          # Isolated sandbox evaluator & relative safety validator
-│   │   ├── simulation/health/
-│   │   │   └── degradation.py               # 19-asset thermal, vibration, current & latch physics
-│   │   ├── telemetry/
-│   │   │   └── ingestion.py                 # Virtual sensor buffering, noise & history persistence
-│   │   ├── scenarios/
-│   │   │   └── engine.py                    # LiveScenarioController (34+ fault & demand scenarios)
-│   │   └── alarms/
-│   │       └── service.py                   # Alarm lifecycle & protective action approvals
-│   ├── tests/                               # Pytest suite (unit, agents, simulation, integration, e2e)
-│   └── autopack.db                          # Local SQLite persistence (checkpoints, alarms, history)
-├── config/
-│   └── health_calibration.json              # Sensor noise sigmas, thresholds & ambient baselines
-├── firebase.json                            # Firebase Auth & Firestore local emulator configuration
-└── .env.example                             # Environment variable template
+│   │   ├── api/routes/           # REST, scenario, telemetry and auth routes
+│   │   ├── orchestrator/         # Production orchestration and checkpoints
+│   │   ├── system/               # Twin gate and application lifecycle
+│   │   ├── agents/               # Rule-based, PPO and Main Agent logic
+│   │   ├── simulation/health/    # Virtual equipment degradation
+│   │   ├── telemetry/            # Sensor buffering and history
+│   │   ├── scenarios/            # Fault and demand scenario engine
+│   │   └── alarms/               # Alarm lifecycle and protective actions
+│   └── tests/                    # Backend test suites
+├── cad/                          # CAD-related project assets
+├── config/                       # Equipment health calibration
+├── docs/                         # Supporting documentation
+├── projects/                     # Project-level resources
+├── scripts/                      # Automation and diagnostic scripts
+├── .env.example
+├── package.json
+├── firebase.json
+└── README.md
 ```
 
----
-
-## Technology Stack
-
-| Layer | Technologies |
-| :--- | :--- |
-| **Backend & Real-Time API** | Python 3.10+, FastAPI, Uvicorn, WebSockets (10 Hz dual-state streaming), Pydantic |
-| **AI & Optimization** | Proximal Policy Optimization (PPO) RL Agent, Deterministic Rule-Based Scheduler, Sandbox Main Agent Evaluator |
-| **Simulation & Physics** | Custom Discrete-Event Factory Orchestrator, Electromechanical/Thermal Degradation Engine, 34+ What-If Scenario Controller |
-| **Frontend & 3D Visualization** | React, TypeScript, Vite, Tailwind CSS, Three.js / React Three Fiber, Recharts (SVG gradient streaming charts) |
-| **Persistence & Auth** | SQLite (`autopack.db` checkpoints, alarms & telemetry history), Firebase Auth & Firestore (RBAC + Local Emulators) |
-| **Testing & Quality** | Pytest (130+ backend tests with Firebase Emulator integration), Vitest (17 frontend unit tests), TypeScript strict build |
-
----
-
-## Getting Started
+## 8. Getting started
 
 ### Prerequisites
-* **Python 3.10+**
-* **Node.js 18+** & **npm**
-* **Firebase CLI** (`npm install -g firebase-tools`) + **Java 11+** (required to run local Auth & Firestore emulators)
 
-### 1. Clone & Configure Environment
+- Python 3.10 or newer.
+- Node.js and npm for the operations portal.
+- Git.
+- Firebase CLI only when using the repository's Firebase emulator / authentication workflows.
+
+### Configure environment values
+
+Start from the tracked template:
+
 ```bash
-git clone [https://github.com/SachinUdupa578/autopack-digital-twin.git](https://github.com/SachinUdupa578/autopack-digital-twin.git)
-cd autopack-digital-twin
+cp .env.example .env
 ```
 
-Copy `.env.example` to `.env` and adjust any local ports or emulator variables if needed:
-```bash
-# macOS / Linux
-cp .env.example .env
+On Windows PowerShell:
 
-# Windows PowerShell
+```powershell
 Copy-Item .env.example .env
 ```
 
-### 2. Install Backend Dependencies
-```bash
-# Create and activate virtual environment
-python -m venv .venv
+Review the variable names and comments in `.env.example` before starting services. Do not paste real credentials into the README, source code or committed files.
 
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-# macOS / Linux
-source .venv/bin/activate
+> **Run-command note:** The repository contains multiple independently run components (backend service and operations frontend). Use the scripts and entrypoints declared by the checked-out `package.json` and backend configuration rather than assuming the frontend and API share one start command.
 
-# Install Python packages
-pip install -r backend/requirements.txt
-```
+## 9. Testing and quality checks
 
-### 3. Install Frontend Dependencies
-```bash
-npm --prefix apps/operations install
-```
+The project includes backend tests, frontend unit tests, integration coverage and a strict TypeScript build. The existing project documentation reports 130+ backend tests and 17 frontend unit tests.
 
----
+Before publishing changes, run the test commands declared by the backend test configuration and `apps/operations/package.json`, and verify that the frontend production build completes. Firebase-dependent tests may require the Firebase Emulator Suite to be available.
 
-## Running Locally (Full Stack)
+## 10. Safety model and scope
 
-Open **three terminals** from the repository root:
+AutoPack demonstrates how a digital-twin workflow can compare candidate schedules before execution in a separate production model. Its safety gate is an application-level simulation mechanism—not a certified industrial safety controller.
 
-### Terminal 1 — Start Firebase Auth & Firestore Emulators
-```bash
-firebase emulators:start --project autopack-demo --only auth,firestore
-```
-
-### Terminal 2 — Start the FastAPI Backend
-```bash
-# Windows PowerShell
-.\.venv\Scripts\python.exe -m uvicorn backend.src.main:app --host 0.0.0.0 --port 8000 --reload
-
-# macOS / Linux
-.venv/bin/python -m uvicorn backend.src.main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-### Terminal 3 — Start the Operations Portal Frontend
-```bash
-npm --prefix apps/operations run dev
-```
-
-Open the Operations Portal in your browser (typically `http://localhost:5173`).
+- The factory topology, physical behaviour, telemetry and faults are simulated.
+- The Production Model is a software execution model, not a live PLC or machinery connection.
+- PPO output is not dispatched directly; it is evaluated through the gate.
+- The simulation's thresholds and outcomes should not be treated as validated real-world engineering limits.
+- Real industrial deployment would require domain validation, hardware-in-the-loop testing, independent safety engineering, cybersecurity review and regulatory assessment.
 
 ---
 
-## Key API & WebSocket Endpoints
+<div align="center">
 
-| Protocol / Route | Purpose |
-| :--- | :--- |
-| `WS /ws/state` | Real-time 10 Hz stream pushing `digital_twin_state`, `production_state`, `execution_pipeline`, and `fleet_health`. |
-| `GET /api/v1/twin/state` | Snapshot of both 3D model states, active gate stage, candidate trial metrics, and evaluation winner. |
-| `GET /telemetry/snapshot` | Current 19-asset telemetry readings plus fleet `mean_temperature_c`, `min_temperature_c`, `max_temperature_c`, and `hottest_asset_id`. |
-| `GET /telemetry/history` | Time-series telemetry history for Asset Drill-Down, 3-Line Comparison, and Hopper Level charts. |
-| `POST /scenarios/live/apply` | Activates a live what-if fault, degradation, or demand-burst scenario. |
-| `POST /scenarios/live/restore` | Ends the active scenario, releases critical telemetry latches, resets fault overrides, and restores healthy operation. |
+**Simulate first. Evaluate carefully. Execute only the approved plan.**
 
----
-
-## Live Demo Walkthrough
-
-Follow this 3-minute sequence to observe every core feature of the platform:
-
-1. **Verify Clean Baseline**:
-   * Confirm all three lines (`Line 1`, `Line 2`, `Line 3`) start healthy at ~25 °C with zero active alarms.
-   * Open the right-edge **Graphs** drawer and verify smooth, flat blue baseline lines across Asset Drill-Down and Line Comparison.
-2. **Demonstrate the 3-Stage Dual-Model Gate**:
-   * Submit a batch of 2–3 orders.
-   * Watch the **Left Viewport (`DIGITAL TWIN MODEL`)** execute **Trial 1/2 (`Rule-Based Plan`)**, reset to the exact batch start, and execute **Trial 2/2 (`RL Agent Plan`)** while the **Right Viewport (`PRODUCTION MODEL`)** stays stationary on `HOLDING — AWAITING TWIN & AGENT APPROVAL`.
-   * Watch both models pause briefly during **Stage 2 (`Main Agent Evaluation`)** while the top banner compares both runs and highlights the `WINNER`.
-   * Watch **Stage 3 (`Production Execution`)** run only the winning plan in parallel across Lines 1–3 on the **Right Viewport**, while the **Left Viewport** remains locked on `VERIFIED — STANDBY`.
-3. **Demonstrate Critical Scenario Latching & Safe Fault Bypass**:
-   * Activate a Line 1 critical scenario (e.g., `Line 1 Rapid Overheating` or `Line 1 Conveyor Jam`).
-   * Open the **Graphs** drawer: confirm Line 1 climbs smoothly into the red Critical zone and **stays latched above Critical** for as long as the scenario remains active (with zero beaded-dot artifacts).
-   * Submit 3 new orders while the Line 1 fault is active: confirm both Digital Twin trials automatically mask out Line 1, distribute orders across **both healthy Lines 2 and 3**, pass evaluation as **`SAFE`**, and execute cleanly on the Production Model.
-   * Click **Restore / End Scenario**: confirm the latch releases and Line 1 smoothly cools back down toward its ~25 °C normal baseline.
-
----
-
-## Testing & Verification
-
-### Full Backend Suite (with Firebase Auth & Firestore Emulators)
-```bash
-# Windows PowerShell
-firebase.cmd emulators:exec --project autopack-demo --only auth,firestore ".\.venv\Scripts\python.exe -m pytest backend/tests -q"
-
-# macOS / Linux
-firebase emulators:exec --project autopack-demo --only auth,firestore ".venv/bin/python -m pytest backend/tests -q"
-```
-Covers 130+ unit, agent, simulation, integration, and acceptance tests including:
-* Strict 3-stage sequential Twin-to-Production gating & zero simultaneous execution (`test_dual_model_twin_gate.py`)
-* Scenario safety classification, relative bypass validation, faulted-line masking & branch deadlock prevention (`test_scenario_safety_and_routing.py`)
-* Electromechanical/thermal inertia, bounded noise, critical fault latching & startup orphan-fault recovery (`test_telemetry_physics_and_latching.py`)
-* RBAC, Firestore persistence, checkpoint restart integrity, and saga outbox behavior
-
-### Frontend Unit Tests & Production Build
-```bash
-# Run Vitest unit tests (17 tests: dual-model gate state, gradient series, hopper layout)
-npm --prefix apps/operations run test
-
-# Verify TypeScript compilation and Vite production bundle
-npm --prefix apps/operations run build
-```
-
----
-
-## License
-
-Developed as a Digital Twin-Based Production Scheduling platform (`autopack-digital-twin`). See repository license terms for usage and distribution details.
+</div>
